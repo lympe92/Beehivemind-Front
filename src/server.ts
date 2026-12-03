@@ -100,6 +100,25 @@ const angularApp = new AngularNodeAppEngine();
 // Express announces itself on every response; nothing reads it but scanners.
 app.disable('x-powered-by');
 
+/**
+ * @angular/ssr (21.2.2x and later) answers with the CSR shell, for every route,
+ * when a request carries an `X-Forwarded-*` header it was not told to trust,
+ * and nginx adds `X-Forwarded-For` to all of them. Nothing here reads the
+ * forwarded address, port or prefix, so they are dropped before Angular sees
+ * them rather than trusted. Host and proto stay: Angular trusts those two by
+ * default and checks the host against `allowedHosts`.
+ */
+const KEPT_FORWARDED_HEADERS = new Set(['x-forwarded-host', 'x-forwarded-proto']);
+
+app.use((req, _res, next) => {
+  for (const name of Object.keys(req.headers)) {
+    if (name.startsWith('x-forwarded-') && !KEPT_FORWARDED_HEADERS.has(name)) {
+      delete req.headers[name];
+    }
+  }
+  next();
+});
+
 app.use(compression());
 
 /* ---------------------------------------------------------- canonical URLs */
