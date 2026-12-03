@@ -101,6 +101,5 @@ export class AdminLayoutComponent implements OnInit {
 
   logout(): void {
     this.store.dispatch(EmployeeAuthActions.logout());
-    this.router.navigate(['/admin/login']);
   }
 }

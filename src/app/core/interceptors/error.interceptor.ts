@@ -31,6 +31,8 @@ const AUTH_PATHS = [
   'user/logout',
   'employee/login',
   'employee/2fa',
+  // Same loop as user/logout: a dead session answers 401 to its own sign-out.
+  'employee/logout',
 ];
 
 /**

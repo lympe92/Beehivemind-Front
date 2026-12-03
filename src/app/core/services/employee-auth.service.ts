@@ -57,4 +57,8 @@ export class EmployeeAuthService {
       new_password_confirmation: newPassword,
     });
   }
+
+  logout(): Observable<void> {
+    return this.request.postRequest('employee/logout').pipe(map(() => void 0));
+  }
 }

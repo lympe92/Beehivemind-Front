@@ -48,6 +48,13 @@ describe('errorInterceptor', () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
+  it('does not answer a 401 from the admin logout request with another logout', () => {
+    fail('employee/logout', 401);
+
+    expect(store.dispatch).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it('sends a removed account to the login notice instead of logging out', () => {
     fail('apiaries', 401, { success: false, code: 'account_removed' });
 
