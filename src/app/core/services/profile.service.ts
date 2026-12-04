@@ -41,7 +41,8 @@ export class ProfileService {
     return this.request.deleteRequest<void>('user/account', password ? { password } : {});
   }
 
-  regenerateBackupCodes(): Observable<ApiResponse<{ backup_codes: string[] }>> {
-    return this.request.postRequest<{ backup_codes: string[] }>('user/2fa/backup-codes/regenerate');
+  /** New codes replace the old ones, so the API asks for a current authenticator code first. */
+  regenerateBackupCodes(code: string): Observable<ApiResponse<{ backup_codes: string[] }>> {
+    return this.request.postRequest<{ backup_codes: string[] }>('user/2fa/backup-codes/regenerate', { code });
   }
 }

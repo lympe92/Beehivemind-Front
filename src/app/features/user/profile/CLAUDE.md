@@ -29,7 +29,7 @@ Account + Details (one row) · Security · **Team members** (owner only) · **Pl
   - When `tfaOtpauth()` arrives (browser only) → generate a QR via the `qrcode` lib into `tfaQrDataUrl`, move to `'setup'` step.
   - When `backupCodes()` arrive → move to `'backup'` step.
   - When 2FA gets disabled → return to `'idle'`.
-- **`tfaStep` signal** = `'idle' | 'setup' | 'backup' | 'disable'` — a local state machine for the 2FA wizard, rendered inline under the Security row.
+- **`tfaStep` signal** = `'idle' | 'setup' | 'backup' | 'disable' | 'regenerate'` — a local state machine for the 2FA wizard, rendered inline under the Security row. `'regenerate'` asks for a current authenticator code: the API refuses to issue new backup codes to a session alone (and refuses `2fa/setup` while 2FA is on, so re-enrolling goes through Disable and its password).
 - **SSR-safe:** QR generation guarded with `isPlatformBrowser(PLATFORM_ID)`.
 - **Change password is a dialog** — `openChangePassword()` opens `FormModalComponent` with a `DynamicField[]` config (current password only when `has_password`; new password with `pattern` validators; confirm with `crossFieldValidators.equalTo`) and dispatches `changePassword` with the result. Details use `FormsModule` + `[(ngModel)]`.
 - The Security rows keep the kit's terse subtitles ("Not enabled" / "Enabled"); the password row says what the button does because the API has no "last changed" date.

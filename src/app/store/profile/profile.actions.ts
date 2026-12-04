@@ -35,7 +35,7 @@ export const ProfileActions = createActionGroup({
     'Disable 2FA Failure': props<{ error: string }>(),
 
     // Backup codes
-    'Regenerate Backup Codes': emptyProps(),
+    'Regenerate Backup Codes': props<{ code: string }>(),
     'Regenerate Backup Codes Success': props<{ backupCodes: string[] }>(),
     'Regenerate Backup Codes Failure': props<{ error: string }>(),
 

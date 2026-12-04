@@ -105,8 +105,8 @@
             }
             @if (tfaStep() === 'idle' && profile()?.two_factor_enabled) {
               <div class="app-tile__actions">
-                <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="regenerateBackupCodes()" [disabled]="saving()">
-                  {{ saving() ? 'Loading...' : 'Regenerate backup codes' }}
+                <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="startRegenerateBackupCodes()">
+                  Regenerate backup codes
                 </button>
                 <button type="button" class="app-btn app-btn--danger app-btn--sm" (click)="startDisable2FA()">Disable 2FA</button>
               </div>
@@ -153,6 +153,22 @@
               </div>
               <div>
                 <button type="button" class="app-btn app-btn--primary app-btn--sm" (click)="finishSetup()">I've saved my codes</button>
+              </div>
+            </div>
+          }
+
+          @if (tfaStep() === 'regenerate') {
+            <div class="prof__stack prof__stack--narrow">
+              <div class="app-field">
+                <label class="app-field__label" for="prof-regen-code">Enter a 6-digit code from your authenticator app. The new backup codes replace the old ones.</label>
+                <input id="prof-regen-code" class="app-input tfa-code-input" type="text" inputmode="numeric" maxlength="6"
+                       [(ngModel)]="tfaRegenerateCode" name="regen_code" placeholder="000000" autocomplete="one-time-code" />
+              </div>
+              <div class="app-tile__actions">
+                <button type="button" class="app-btn app-btn--primary app-btn--sm" (click)="regenerateBackupCodes()" [disabled]="saving() || tfaRegenerateCode.length !== 6">
+                  {{ saving() ? 'Loading...' : 'Regenerate backup codes' }}
+                </button>
+                <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="cancelRegenerateBackupCodes()">Cancel</button>
               </div>
             </div>
           }

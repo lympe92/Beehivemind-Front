@@ -40,7 +40,7 @@ const UNITS = [
   { value: 'libre', label: 'Libre / Gallon (Imperial)' },
 ];
 
-type TfaStep = 'idle' | 'setup' | 'backup' | 'disable';
+type TfaStep = 'idle' | 'setup' | 'backup' | 'disable' | 'regenerate';
 
 @Component({
   selector: 'app-profile',
@@ -158,6 +158,7 @@ export class ProfileComponent implements OnInit {
   tfaQrDataUrl = signal<string>('');
   tfaCode = '';
   tfaDisablePassword = '';
+  tfaRegenerateCode = '';
 
   constructor() {
     // When profile arrives from store, populate the form
@@ -457,7 +458,19 @@ export class ProfileComponent implements OnInit {
     this.tfaDisablePassword = '';
   }
 
+  startRegenerateBackupCodes(): void {
+    this.tfaRegenerateCode = '';
+    this.tfaStep.set('regenerate');
+  }
+
+  cancelRegenerateBackupCodes(): void {
+    this.tfaStep.set('idle');
+  }
+
+  /** Stays on this step after a wrong code; the new codes arriving move it to 'backup'. */
   regenerateBackupCodes(): void {
-    this.store.dispatch(ProfileActions.regenerateBackupCodes());
+    if (this.tfaRegenerateCode.length !== 6) { this.toast.error('Enter the 6-digit code.'); return; }
+    this.store.dispatch(ProfileActions.regenerateBackupCodes({ code: this.tfaRegenerateCode }));
+    this.tfaRegenerateCode = '';
   }
 }

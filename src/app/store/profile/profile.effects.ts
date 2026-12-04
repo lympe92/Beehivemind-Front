@@ -119,11 +119,11 @@ export class ProfileEffects {
   regenerateBackupCodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProfileActions.regenerateBackupCodes),
-      exhaustMap(() =>
-        this.profileService.regenerateBackupCodes().pipe(
+      exhaustMap(({ code }) =>
+        this.profileService.regenerateBackupCodes(code).pipe(
           map((res) => ProfileActions.regenerateBackupCodesSuccess({ backupCodes: res.data.backup_codes })),
           catchError((err) => {
-            this.toast.error('Something went wrong.');
+            this.toast.error(err?.error?.message ?? 'Something went wrong.');
             return of(ProfileActions.regenerateBackupCodesFailure({ error: err?.error?.message ?? '' }));
           }),
         ),
