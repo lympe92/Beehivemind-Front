@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { environment } from './environments/environment';
 import { APP_STORE_URL, PLAY_STORE_URL } from './app/core/data/app-stores';
 import { canonicalPath } from './app/core/utils/canonical-path';
+import { AnswerCache, namesImpossibleSlug } from './app/core/utils/answer-cache';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -47,7 +48,23 @@ interface CachedAnswer {
   storedAt: number;
 }
 
-const blogCache = new Map<string, CachedAnswer>();
+// What the API found and what it did not are kept apart, so a run of invented
+// addresses cannot push the real articles out (see answer-cache.ts).
+const BLOG_CACHE_MAX_MISSING = 200;
+const blogCache = new AnswerCache<CachedAnswer>(BLOG_CACHE_MAX_ENTRIES, BLOG_CACHE_MAX_MISSING);
+
+const NOT_FOUND_BODY = JSON.stringify({ success: false, message: 'Not found' });
+
+/** An answer with nothing in it: a 404, or a list the API returned empty. */
+const foundNothing = (status: number, body: string): boolean => {
+  if (status !== 200) return true;
+  try {
+    const data = (JSON.parse(body) as { data?: unknown }).data;
+    return Array.isArray(data) && data.length === 0;
+  } catch {
+    return false;
+  }
+};
 
 const answerFrom = (entry: CachedAnswer): Response =>
   new Response(entry.body, { status: entry.status, headers: entry.headers });
@@ -59,6 +76,12 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
   const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
   if (method !== 'GET' || !url.startsWith(BLOG_API_PREFIX)) {
     return originalFetch(input, init);
+  }
+
+  // A slug no article can have is answered here: asking the API about every
+  // `/blog/chunk-….js` a crawler invents spent the limit the real pages share.
+  if (namesImpossibleSlug(url, BLOG_API_PREFIX)) {
+    return new Response(NOT_FOUND_BODY, { status: 404, headers: { 'content-type': 'application/json' } });
   }
 
   const now = Date.now();
@@ -82,10 +105,7 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
       body: await response.text(),
       storedAt: now,
     };
-    blogCache.set(url, entry);
-    if (blogCache.size > BLOG_CACHE_MAX_ENTRIES) {
-      blogCache.delete(blogCache.keys().next().value as string);
-    }
+    blogCache.set(url, entry, foundNothing(entry.status, entry.body) ? 'missing' : 'found');
     return answerFrom(entry);
   } catch (error) {
     if (stale) {
@@ -100,6 +120,20 @@ const angularApp = new AngularNodeAppEngine();
 
 // Express announces itself on every response; nothing reads it but scanners.
 app.disable('x-powered-by');
+
+/**
+ * The part of a content security policy that needs no list of script hosts:
+ * no `<base>` pointing elsewhere, no plugins, and no other site framing this
+ * one. A `script-src` is the larger half and is not here: the tag manager,
+ * Clarity, Maps and Google sign-in each need their hosts and a nonce for the
+ * inline bootstrap, and a wrong one blanks the page.
+ */
+const CONTENT_SECURITY_POLICY = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'";
+
+app.use((_req, res, next) => {
+  res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  next();
+});
 
 /**
  * @angular/ssr (21.2.2x and later) answers with the CSR shell, for every route,
@@ -212,15 +246,20 @@ interface BlogIndex {
  */
 const INDEXABLE_CATEGORY_MIN_POSTS = 3;
 
+// The last index the API gave. When it refuses or fails, the sitemap and the
+// feed keep the articles they had instead of being stored empty for an hour.
+let lastBlogIndex: BlogIndex = { posts: [], categories: [] };
+
 const blogIndex = async (): Promise<BlogIndex> => {
   try {
     const response = await fetch(`${environment.apiUrl}blog/sitemap`);
-    if (!response.ok) return { posts: [], categories: [] };
+    if (!response.ok) return lastBlogIndex;
 
     const body = (await response.json()) as { data?: Partial<BlogIndex> };
-    return { posts: body.data?.posts ?? [], categories: body.data?.categories ?? [] };
+    lastBlogIndex = { posts: body.data?.posts ?? [], categories: body.data?.categories ?? [] };
+    return lastBlogIndex;
   } catch {
-    return { posts: [], categories: [] };
+    return lastBlogIndex;
   }
 };
 
