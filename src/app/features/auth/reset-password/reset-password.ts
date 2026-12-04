@@ -1,10 +1,14 @@
+import { Location } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { forgetLinkToken, takeLinkToken } from '../../../core/utils/link-token';
 import { getFailedPasswordRules, passwordStrengthValidator, PasswordRule } from '../../../shared/components/ui/form/password-rules';
 import { AuthCardComponent } from '../../../shared/components/forms/auth-card/auth-card';
 import { InputComponent } from '../../../shared/components/form-fields/input/input.component';
+
+const RESET_TOKEN_KEY = 'bhm_reset_token';
 
 @Component({
   selector: 'app-auth-reset-password',
@@ -14,6 +18,7 @@ import { InputComponent } from '../../../shared/components/form-fields/input/inp
 })
 export class ResetPasswordComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private location = inject(Location);
   private authService = inject(AuthService);
   private fb = inject(FormBuilder);
 
@@ -37,8 +42,8 @@ export class ResetPasswordComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const token = this.route.snapshot.queryParamMap.get('token');
-    this.token.set(token);
+    // Off the address bar at once; kept for this tab so a reload still has it.
+    this.token.set(takeLinkToken(this.route, this.location, RESET_TOKEN_KEY));
   }
 
   submitRequest(): void {
@@ -67,9 +72,12 @@ export class ResetPasswordComponent implements OnInit {
       next: () => {
         this.loading.set(false);
         this.success.set(true);
+        forgetLinkToken(RESET_TOKEN_KEY);
       },
       error: (err) => {
         this.loading.set(false);
+        // A link the API refused is not offered again on the next visit.
+        forgetLinkToken(RESET_TOKEN_KEY);
         this.error.set(err?.error?.message ?? 'Invalid or expired token.');
       },
     });

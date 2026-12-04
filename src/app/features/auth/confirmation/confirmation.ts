@@ -1,6 +1,8 @@
+import { Location } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { takeLinkToken } from '../../../core/utils/link-token';
 import { AnalyticsService } from '../../../core/services/analytics.service';
 import { AuthCardComponent } from '../../../shared/components/forms/auth-card/auth-card';
 
@@ -12,13 +14,15 @@ import { AuthCardComponent } from '../../../shared/components/forms/auth-card/au
 })
 export class ConfirmationComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private location = inject(Location);
   private authService = inject(AuthService);
   private analytics = inject(AnalyticsService);
 
   state = signal<'loading' | 'success' | 'error'>('loading');
 
   ngOnInit(): void {
-    const token = this.route.snapshot.queryParamMap.get('token');
+    // Spent right here, so it is taken off the address bar and kept nowhere.
+    const token = takeLinkToken(this.route, this.location);
 
     if (!token) {
       this.state.set('error');

@@ -1,6 +1,7 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
+import { withoutToken } from '../utils/link-token';
 import { User } from '../../store/auth/auth.state';
 
 type Primitive = string | number | boolean | null | undefined;
@@ -209,15 +210,17 @@ export class AnalyticsService {
     const referrer = this.lastUrl || document.referrer;
 
     this.lastTitle = document.title;
-    this.lastUrl = location.href;
+    // The emailed links carry a one-time token: it never leaves with a page view.
+    const url = withoutToken(location.href);
+    this.lastUrl = url;
     this.setContext({
       page_type: this.pageType(),
       content_group: this.contentGroup(),
     });
     this.event('page_view', {
-      page_location: location.href,
+      page_location: url,
       page_title: document.title,
-      page_referrer: referrer || undefined,
+      page_referrer: withoutToken(referrer) || undefined,
     });
   }
 

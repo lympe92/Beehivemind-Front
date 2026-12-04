@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, PLATFORM_ID, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { AuthActions } from '../../../store/auth/auth.actions';
 import { selectAuthError, selectCurrentUser, selectIsLoggedIn } from '../../../store/auth/auth.selectors';
 import { AuthService } from '../../../core/services/auth.service';
 import { TeamService } from '../../../core/services/team.service';
+import { forgetLinkToken, takeLinkToken } from '../../../core/utils/link-token';
 import { AnalyticsService } from '../../../core/services/analytics.service';
 import { InviteState } from '../../../core/models/team.model';
 import { environment } from '../../../../environments/environment';
@@ -17,6 +18,8 @@ import { COUNTRIES, Country } from '../../../core/data/countries';
 import { getFailedPasswordRules, passwordStrengthValidator, PasswordRule } from '../../../shared/components/ui/form/password-rules';
 import { AuthCardComponent } from '../../../shared/components/forms/auth-card/auth-card';
 import { InputComponent } from '../../../shared/components/form-fields/input/input.component';
+
+const INVITE_TOKEN_KEY = 'bhm_invite_token';
 
 /**
  * `/auth/invite?token=…` — the link in an invitation email.
@@ -43,6 +46,7 @@ export class InviteComponent implements OnInit {
   private store       = inject(Store);
   private route       = inject(ActivatedRoute);
   private router      = inject(Router);
+  private location    = inject(Location);
   private fb          = inject(FormBuilder);
   private teams       = inject(TeamService);
   private authService = inject(AuthService);
@@ -82,7 +86,8 @@ export class InviteComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.token = this.route.snapshot.queryParamMap.get('token') ?? '';
+    // Off the address bar at once; kept for this tab so a reload still has it.
+    this.token = takeLinkToken(this.route, this.location, INVITE_TOKEN_KEY) ?? '';
     if (!this.token) {
       this.state.set('invalid');
       return;
@@ -118,12 +123,14 @@ export class InviteComponent implements OnInit {
       next: res => {
         this.loading.set(false);
         this.analytics.event('sign_up', { method: 'invite' });
+        forgetLinkToken(INVITE_TOKEN_KEY);
         this.store.dispatch(AuthActions.loginSuccess({ user: res.data.user, token: res.data.token }));
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         const code = (err.error as { meta?: { code?: string } } | null)?.meta?.code;
         if (code === 'used' || code === 'expired' || code === 'invalid') {
+          forgetLinkToken(INVITE_TOKEN_KEY);
           this.state.set(code);
         } else {
           this.error.set(err.error?.message ?? 'Something went wrong. Please try again.');
