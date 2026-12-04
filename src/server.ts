@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { environment } from './environments/environment';
 import { APP_STORE_URL, PLAY_STORE_URL } from './app/core/data/app-stores';
+import { canonicalPath } from './app/core/utils/canonical-path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -130,6 +131,9 @@ app.use(compression());
  * The canonical tag only *asks* Google to consolidate them; a 301 settles it,
  * and moves whatever links point at the variants onto the one that counts.
  *
+ * The path is rebuilt by `canonicalPath`, which also keeps a request for
+ * `//another.site/` from being answered with a redirect to it.
+ *
  * Only GET and HEAD, only the host and the path — the query string travels
  * with the visitor. `www` is always sent to https: nothing behind this proxy
  * speaks plain http.
@@ -140,9 +144,7 @@ app.use((req, res, next) => {
   const host = req.headers.host ?? '';
   const apex = host.startsWith('www.') ? host.slice(4) : null;
 
-  let path = req.path;
-  if (path === '/index.html') path = '/';
-  else if (path.length > 1 && path.endsWith('/')) path = path.replace(/\/+$/, '');
+  const path = canonicalPath(req.path);
 
   if (apex === null && path === req.path) return next();
 
