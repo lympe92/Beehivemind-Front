@@ -7,6 +7,7 @@ import { DataTableComponent, ColumnDef } from '../../../shared/components/ui/dat
 import { CardComponent } from '../../../shared/components/ui/card/card';
 import { AppErrorComponent } from '../../../shared/components/ui/app-error/app-error';
 import { ModalService } from '../../../core/modal/modal.service';
+import { ToastService } from '../../../shared/components/ui/toast/toast.service';
 import { FormModalComponent } from '../../../shared/components/ui/modal/form-modal/form-modal';
 import { DynamicField } from '../../../core/models/form.model';
 import { syncValidators } from '../../../shared/components/ui/form/validators.config';
@@ -39,6 +40,7 @@ const ROLES: EmployeeRole[] = ['support', 'moderator', 'admin', 'superadmin'];
 export class EmployeeManagementComponent implements OnInit {
   private request = inject(RequestService);
   private modal = inject(ModalService);
+  private toast = inject(ToastService);
 
   employees = signal<AdminEmployee[]>([]);
   loading = signal(true);
@@ -78,10 +80,11 @@ export class EmployeeManagementComponent implements OnInit {
       { name: 'email', type: 'email', label: 'Email', size: 'full', value: row?.email ?? '', syncValidators: [syncValidators.required(), syncValidators.email()] },
       {
         name: 'password', type: 'password', size: 'full',
-        label: row ? 'Password (leave blank to keep)' : 'Password',
-        placeholder: 'Min. 8 characters',
+        label: row ? 'Password (leave blank to keep)' : 'Password (leave blank to email a link)',
+        placeholder: 'Min. 10 characters',
         value: '',
-        syncValidators: row ? [] : [syncValidators.required(), syncValidators.minLength(8)],
+        // Blank on a new employee: the API mails them a link and they choose it.
+        syncValidators: [],
       },
       {
         name: 'role', type: 'select', label: 'Role', size: 'half',
@@ -99,7 +102,10 @@ export class EmployeeManagementComponent implements OnInit {
     });
     if (!result) return;
     this.request.postRequest('admin/employees', result).subscribe({
-      next: () => this.loadEmployees(),
+      next: () => {
+        this.loadEmployees();
+        if (!result.password) this.toast.success('A link to set a password was emailed to ' + result.email + '.');
+      },
     });
   }
 

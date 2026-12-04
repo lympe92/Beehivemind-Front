@@ -58,4 +58,9 @@ export class EmployeeAuthService {
   logout(): Observable<void> {
     return this.request.postRequest('employee/logout').pipe(map(() => void 0));
   }
+
+  /** A new employee's own password, with the link they were mailed. */
+  setPassword(token: string, password: string): Observable<void> {
+    return this.request.postRequest('employee/set-password', { token, password }).pipe(map(() => void 0));
+  }
 }

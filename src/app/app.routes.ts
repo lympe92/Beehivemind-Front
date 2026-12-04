@@ -25,6 +25,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/admin/login/login').then((m) => m.AdminLoginComponent),
   },
+  // A new employee's link (standalone, no layout)
+  {
+    path: 'admin/set-password',
+    loadComponent: () =>
+      import('./features/admin/set-password/set-password').then((m) => m.AdminSetPasswordComponent),
+  },
   // Admin panel (employee-protected)
   {
     path: 'admin',

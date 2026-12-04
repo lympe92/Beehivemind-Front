@@ -20,3 +20,7 @@ CRUD for admin-panel employees and their roles.
 
 ## Related
 [Root](../../../../CLAUDE.md) · [User Management](../user-management/CLAUDE.md) (admin conventions) · `store/employee-auth/`.
+
+## Passwords
+
+An admin does not choose a new employee's password. Left blank on **Add employee**, the API mails the employee a link (one use, 48 hours) to `/admin/set-password?token=` (`features/admin/set-password/`, standalone like the login), where they choose it themselves; two-factor setup follows on their first login. A password typed into the form still works and sends no mail. Passwords are at least 10 characters with upper case, lower case and a number.
