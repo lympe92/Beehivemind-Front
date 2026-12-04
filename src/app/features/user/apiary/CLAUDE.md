@@ -24,6 +24,7 @@ Manage apiaries (μελισσοκομεία) — locations with GPS coordinates 
 ## Patterns / gotchas
 - **Mutations reload BOTH slices:** `private reload()` dispatches `ApiariesActions.reload()` **and** `BeehivesActions.reload()` (deleting an apiary cascades to its beehives).
 - **Duplicate-name guard:** before create, checks `existingNames.includes(value.name.trim())` → `toast.warning`, returns early.
+- **The map's info window is DOM nodes, never an HTML string** (`apiary-map-info.ts`, values through `textContent`). Google Maps renders a string as HTML outside Angular's sanitizer, and the name and location are what any team member typed.
 - `apiary.ts` paginates **client-side** via a `page` signal + `computed` slice (`perPage = 10`).
 - `apiary-view` edits the apiary through the same `ApiaryFormModal` as the list (then reloads the apiary and the `apiaries` slice) and deletes sessions through `TreatmentSessionService.delete` + `TreatmentSessionsActions.reload()`. Marking a dose done lives on the to-do list, not here.
 

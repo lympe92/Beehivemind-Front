@@ -6,8 +6,8 @@
 }
 
 // The frame itself is `.app-map` from styles/components/app/app.css; the map
-// library fills it. Only the InfoWindow content — injected as an HTML string
-// by Google Maps, outside Angular's encapsulation — needs a rule here.
+// library fills it. Only the InfoWindow content (nodes built in apiary-map-info.ts
+// and placed by Google Maps, outside Angular's encapsulation) needs a rule here.
 :host ::ng-deep .am-info {
   font-family: inherit;
   padding: 4px 2px;

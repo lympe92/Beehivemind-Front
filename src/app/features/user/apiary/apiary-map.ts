@@ -4,6 +4,7 @@ import { GoogleMapsLoaderService } from '../../../core/services/google-maps-load
 import { ApiariesActions } from '../../../store/apiaries/apiaries.actions';
 import { selectAllApiaries } from '../../../store/apiaries/apiaries.selectors';
 import { Apiary } from '../../../core/models/apiary.model';
+import { apiaryInfoContent } from './apiary-map-info';
 
 @Component({
   selector: 'app-apiary-map',
@@ -122,7 +123,7 @@ export class ApiaryMapComponent implements OnInit {
       this.markers.push(marker);
 
       marker.addListener('click', () => {
-        this.infoWindow!.setContent(this.buildInfoContent(apiary));
+        this.infoWindow!.setContent(apiaryInfoContent(apiary, document));
         this.infoWindow!.open(this.map!, marker);
       });
     });
@@ -133,19 +134,5 @@ export class ApiaryMapComponent implements OnInit {
       this.map.setCenter(bounds.getCenter());
       this.map.setZoom(12);
     }
-  }
-
-  private buildInfoContent(apiary: Apiary): string {
-    const location = apiary.location ? `<div class="am-info__location">${apiary.location}</div>` : '';
-    const date     = apiary.dateEstablished
-      ? `<div class="am-info__date">Est. ${apiary.dateEstablished}</div>`
-      : '';
-    return `
-      <div class="am-info">
-        <div class="am-info__name">${apiary.name}</div>
-        <div class="am-info__hives">${apiary.hivesNumber} hive${apiary.hivesNumber !== 1 ? 's' : ''}</div>
-        ${location}
-        ${date}
-      </div>`;
   }
 }
