@@ -5,12 +5,12 @@ export const AuthActions = createActionGroup({
   source: 'Auth',
   events: {
     Login: props<{ email: string; password: string }>(),
-    'Login Success': props<{ user: User; token: string }>(),
+    'Login Success': props<{ user: User }>(),
     'Login Failure': props<{ error: string; retryAfterMinutes?: number }>(),
     'Login With Google': props<{ credential: string; inviteToken?: string }>(),
     // Apple sends the name with the first sign-in only, outside the token.
     'Login With Apple': props<{ credential: string; givenName: string; familyName: string }>(),
-    'Login Needs Country': props<{ user: User; token: string }>(),
+    'Login Needs Country': props<{ user: User }>(),
 
     // 2FA during login
     'Login Requires 2FA': props<{ twoFactorToken: string }>(),

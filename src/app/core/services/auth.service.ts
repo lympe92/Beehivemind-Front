@@ -8,23 +8,22 @@ export class AuthService {
   private request = inject(RequestService);
 
   login(email: string, password: string): Observable<{
-    user?: User; token?: string;
+    user?: User;
     requires_2fa?: boolean; twoFactorToken?: string;
   }> {
     return this.request
       .postRequest<{ token?: string; user?: User; requires_2fa?: boolean; two_factor_token?: string }>('user/login', { email, password })
       .pipe(map((res) => ({
         user: res.data.user,
-        token: res.data.token,
         requires_2fa: res.data.requires_2fa,
         twoFactorToken: res.data.two_factor_token,
       })));
   }
 
-  verify2FA(twoFactorToken: string, payload: { code?: string; backup_code?: string }): Observable<{ user: User; token: string }> {
+  verify2FA(twoFactorToken: string, payload: { code?: string; backup_code?: string }): Observable<{ user: User }> {
     return this.request
       .postRequest<{ token: string; user: User }>('user/2fa/verify', { two_factor_token: twoFactorToken, ...payload })
-      .pipe(map((res) => ({ user: res.data.user, token: res.data.token })));
+      .pipe(map((res) => ({ user: res.data.user })));
   }
 
   register(data: {
@@ -61,7 +60,7 @@ export class AuthService {
 
   /** With `inviteToken`, Google on `/auth/invite`: only the invited address is accepted. */
   loginWithGoogle(credential: string, inviteToken?: string): Observable<{
-    user?: User; token?: string;
+    user?: User;
     requires_2fa?: boolean; twoFactorToken?: string;
     /** True when this credential created the account — a sign-up, not a sign-in. */
     isNewUser?: boolean;
@@ -73,7 +72,6 @@ export class AuthService {
       )
       .pipe(map((res) => ({
         user: res.data.user,
-        token: res.data.token,
         requires_2fa: res.data.requires_2fa,
         twoFactorToken: res.data.two_factor_token,
         isNewUser: res.data.is_new_user,
@@ -82,7 +80,7 @@ export class AuthService {
 
   /** Sign in with Apple: the identity token, and the name Apple hands over on the first sign-in only. */
   loginWithApple(credential: string, givenName: string, familyName: string): Observable<{
-    user?: User; token?: string;
+    user?: User;
     requires_2fa?: boolean; twoFactorToken?: string;
     isNewUser?: boolean;
   }> {
@@ -93,7 +91,6 @@ export class AuthService {
       )
       .pipe(map((res) => ({
         user: res.data.user,
-        token: res.data.token,
         requires_2fa: res.data.requires_2fa,
         twoFactorToken: res.data.two_factor_token,
         isNewUser: res.data.is_new_user,

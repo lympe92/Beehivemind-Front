@@ -10,14 +10,12 @@ export class EmployeeAuthService {
 
   login(email: string, password: string): Observable<{
     employee?: Employee;
-    token?: string;
     requires_2fa?: boolean;
     requires_2fa_setup?: boolean;
     twoFactorToken?: string;
   }> {
     return this.request
       .postRequest<{
-        token?: string;
         employee?: Employee;
         requires_2fa?: boolean;
         requires_2fa_setup?: boolean;
@@ -25,7 +23,6 @@ export class EmployeeAuthService {
       }>('employee/login', { email, password })
       .pipe(map((res) => ({
         employee: res.data.employee,
-        token: res.data.token,
         requires_2fa: res.data.requires_2fa,
         requires_2fa_setup: res.data.requires_2fa_setup,
         twoFactorToken: res.data.two_factor_token,
@@ -38,16 +35,16 @@ export class EmployeeAuthService {
       .pipe(map((res) => ({ secret: res.data.secret, otpauthUrl: res.data.otpauth_url })));
   }
 
-  confirmSetup2FA(twoFactorToken: string, code: string): Observable<{ employee: Employee; token: string }> {
+  confirmSetup2FA(twoFactorToken: string, code: string): Observable<{ employee: Employee }> {
     return this.request
       .postRequest<{ token: string; employee: Employee }>('employee/2fa/setup/confirm', { two_factor_token: twoFactorToken, code })
-      .pipe(map((res) => ({ employee: res.data.employee, token: res.data.token })));
+      .pipe(map((res) => ({ employee: res.data.employee })));
   }
 
-  verify2FA(twoFactorToken: string, payload: { code?: string; backup_code?: string }): Observable<{ employee: Employee; token: string }> {
+  verify2FA(twoFactorToken: string, payload: { code?: string; backup_code?: string }): Observable<{ employee: Employee }> {
     return this.request
       .postRequest<{ token: string; employee: Employee }>('employee/2fa/verify', { two_factor_token: twoFactorToken, ...payload })
-      .pipe(map((res) => ({ employee: res.data.employee, token: res.data.token })));
+      .pipe(map((res) => ({ employee: res.data.employee })));
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<null>> {

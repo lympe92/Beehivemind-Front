@@ -5,12 +5,11 @@ import { initialAuthState } from './auth.state';
 export const authReducer = createReducer(
   initialAuthState,
 
-  on(AuthActions.loginNeedsCountry, (state, { user, token }) => ({
+  on(AuthActions.loginNeedsCountry, (state, { user }) => ({
     ...state,
     loading: false,
     error: null,
     pendingUser: user,
-    pendingToken: token,
   })),
 
   on(AuthActions.login, AuthActions.loginWithGoogle, AuthActions.loginWithApple, (state) => ({
@@ -19,16 +18,14 @@ export const authReducer = createReducer(
     error: null,
   })),
 
-  on(AuthActions.loginSuccess, (state, { user, token }) => ({
+  on(AuthActions.loginSuccess, (state, { user }) => ({
     ...state,
     user,
-    token,
     loading: false,
     error: null,
     twoFactorToken: null,
     twoFactorPending: null,
     pendingUser: null,
-    pendingToken: null,
   })),
 
   on(AuthActions.loginFailure, (state, { error, retryAfterMinutes }) => ({

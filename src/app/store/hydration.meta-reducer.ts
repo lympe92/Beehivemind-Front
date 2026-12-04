@@ -37,15 +37,12 @@ export function createHydrationMetaReducer(platformId: object) {
         const snapshot: PersistedState = {
           auth: {
             ...nextState.auth,
-            token: null,
-            pendingToken: null,
             twoFactorToken: null,
             loading: false,
             error: null,
           },
           employeeAuth: {
             ...nextState.employeeAuth,
-            token: null,
             twoFactorToken: null,
             loading: false,
             error: null,

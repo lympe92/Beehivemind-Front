@@ -23,7 +23,7 @@ export class EmployeeAuthEffects {
             if (res.requires_2fa) {
               return EmployeeAuthActions.loginRequires2FA({ twoFactorToken: res.twoFactorToken! });
             }
-            return EmployeeAuthActions.loginSuccess({ employee: res.employee!, token: res.token! });
+            return EmployeeAuthActions.loginSuccess({ employee: res.employee! });
           }),
           catchError((error) =>
             of(EmployeeAuthActions.loginFailure({ error: error?.error?.message ?? 'Login failed' })),

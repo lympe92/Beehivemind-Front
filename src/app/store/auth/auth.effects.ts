@@ -26,7 +26,7 @@ export class AuthEffects {
             if (res.requires_2fa) {
               return AuthActions.loginRequires2FA({ twoFactorToken: res.twoFactorToken! });
             }
-            return AuthActions.loginSuccess({ user: res.user!, token: res.token! });
+            return AuthActions.loginSuccess({ user: res.user! });
           }),
           catchError((err) =>
             of(AuthActions.loginFailure({
@@ -55,12 +55,11 @@ export class AuthEffects {
               this.analytics.event('sign_up', { method: 'google' });
             }
             const user = res.user!;
-            const token = res.token!;
             // An invitation's account goes straight to the team's dashboard:
             // country is optional on that form, so Google does not ask for it either.
             return user.country || inviteToken
-              ? AuthActions.loginSuccess({ user, token })
-              : AuthActions.loginNeedsCountry({ user, token });
+              ? AuthActions.loginSuccess({ user })
+              : AuthActions.loginNeedsCountry({ user });
           }),
           catchError((err) =>
             of(AuthActions.loginFailure({ error: err?.error?.message ?? 'Google sign-in failed' })),
@@ -85,10 +84,9 @@ export class AuthEffects {
               this.analytics.event('sign_up', { method: 'apple' });
             }
             const user = res.user!;
-            const token = res.token!;
             return user.country
-              ? AuthActions.loginSuccess({ user, token })
-              : AuthActions.loginNeedsCountry({ user, token });
+              ? AuthActions.loginSuccess({ user })
+              : AuthActions.loginNeedsCountry({ user });
           }),
           catchError((err) =>
             of(AuthActions.loginFailure({ error: err?.error?.message ?? 'Apple sign-in failed' })),
@@ -132,7 +130,7 @@ export class AuthEffects {
       ofType(AuthActions.verify2FA),
       exhaustMap(({ twoFactorToken, code }) =>
         this.authService.verify2FA(twoFactorToken, { code }).pipe(
-          map(({ user, token }) => AuthActions.loginSuccess({ user, token })),
+          map(({ user }) => AuthActions.loginSuccess({ user })),
           catchError((err) =>
             of(AuthActions.verify2FAFailure({ error: err?.error?.message ?? 'Invalid code' })),
           ),
@@ -146,7 +144,7 @@ export class AuthEffects {
       ofType(AuthActions.verify2FABackup),
       exhaustMap(({ twoFactorToken, backupCode }) =>
         this.authService.verify2FA(twoFactorToken, { backup_code: backupCode }).pipe(
-          map(({ user, token }) => AuthActions.loginSuccess({ user, token })),
+          map(({ user }) => AuthActions.loginSuccess({ user })),
           catchError((err) =>
             of(AuthActions.verify2FAFailure({ error: err?.error?.message ?? 'Invalid backup code' })),
           ),

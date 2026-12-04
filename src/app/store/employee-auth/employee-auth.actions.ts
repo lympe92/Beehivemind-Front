@@ -5,7 +5,7 @@ export const EmployeeAuthActions = createActionGroup({
   source: 'EmployeeAuth',
   events: {
     Login: props<{ email: string; password: string }>(),
-    'Login Success': props<{ employee: Employee; token: string }>(),
+    'Login Success': props<{ employee: Employee }>(),
     'Login Failure': props<{ error: string }>(),
     'Login Requires 2FA Setup': props<{ twoFactorToken: string }>(),
     'Login Requires 2FA': props<{ twoFactorToken: string }>(),

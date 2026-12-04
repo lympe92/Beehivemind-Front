@@ -24,5 +24,4 @@ export const selectTwoFactorToken = createSelector(selectAuthState, (state) => s
 export const selectTwoFactorPending = createSelector(selectAuthState, (state) => state.twoFactorPending);
 
 export const selectPendingUser = createSelector(selectAuthState, (state) => state.pendingUser);
-export const selectPendingToken = createSelector(selectAuthState, (state) => state.pendingToken);
 export const selectRetryAfterMinutes = createSelector(selectAuthState, (state) => state.retryAfterMinutes);

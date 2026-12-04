@@ -52,7 +52,7 @@ describe('CompleteProfileComponent', () => {
         provideMockStore({
           initialState: {
             auth: pending
-              ? { ...initialAuthState, pendingUser: opts.user, pendingToken: 'tok' }
+              ? { ...initialAuthState, pendingUser: opts.user }
               : { ...initialAuthState, user: opts.user },
             apiaries: opts.apiaries
               ? { ...initialApiariesState, apiaries: opts.apiaries, loaded: true }
@@ -94,7 +94,7 @@ describe('CompleteProfileComponent', () => {
 
     expect(component.step()).toBe(2);
     expect(store.dispatch).toHaveBeenCalledWith(
-      AuthActions.loginSuccess({ user: { ...owner, country: component.countries[0].name }, token: 'tok' }),
+      AuthActions.loginSuccess({ user: { ...owner, country: component.countries[0].name } }),
     );
     expect(navigate).not.toHaveBeenCalled();
   });

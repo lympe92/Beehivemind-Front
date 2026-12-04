@@ -11,10 +11,9 @@ export const employeeAuthReducer = createReducer(
     error: null,
   })),
 
-  on(EmployeeAuthActions.loginSuccess, (state, { employee, token }) => ({
+  on(EmployeeAuthActions.loginSuccess, (state, { employee }) => ({
     ...state,
     employee,
-    token,
     loading: false,
     error: null,
     twoFactorToken: null,

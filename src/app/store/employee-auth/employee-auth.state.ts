@@ -17,7 +17,6 @@ export interface Employee {
 
 export interface EmployeeAuthState {
   employee: Employee | null;
-  token: string | null;
   loading: boolean;
   error: string | null;
   twoFactorToken: string | null;
@@ -26,7 +25,6 @@ export interface EmployeeAuthState {
 
 export const initialEmployeeAuthState: EmployeeAuthState = {
   employee: null,
-  token: null,
   loading: false,
   error: null,
   twoFactorToken: null,

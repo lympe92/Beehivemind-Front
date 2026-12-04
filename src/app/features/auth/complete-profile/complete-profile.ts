@@ -4,13 +4,13 @@ import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validatio
 import { of } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 import { AuthActions } from '../../../store/auth/auth.actions';
 import { AnalyticsService } from '../../../core/services/analytics.service';
 import { ApiaryService } from '../../../core/services/apiary.service';
 import { Apiary } from '../../../core/models/apiary.model';
-import { selectCurrentUser, selectPendingUser, selectPendingToken } from '../../../store/auth/auth.selectors';
+import { selectCurrentUser, selectPendingUser } from '../../../store/auth/auth.selectors';
 import { ApiariesActions } from '../../../store/apiaries/apiaries.actions';
 import { selectAllApiaries, selectApiariesLoaded } from '../../../store/apiaries/apiaries.selectors';
 import { BeehivesActions } from '../../../store/beehives/beehives.actions';
@@ -72,7 +72,6 @@ export class CompleteProfileComponent implements OnInit {
 
   readonly countries: Country[] = COUNTRIES;
 
-  private readonly pendingToken = this.store.selectSignal(selectPendingToken);
   private readonly pendingUser  = this.store.selectSignal(selectPendingUser);
   private readonly currentUser  = this.store.selectSignal(selectCurrentUser);
   private readonly apiaries     = this.store.selectSignal(selectAllApiaries);
@@ -118,14 +117,14 @@ export class CompleteProfileComponent implements OnInit {
 
   ngOnInit(): void {
     const user = this.user();
-    if (!this.pendingToken() && !this.currentUser()) {
+    if (!this.pendingUser() && !this.currentUser()) {
       this.router.navigate(['/auth/login']);
       return;
     }
 
     this.countryForm.controls.country.setValue(this.countries.find(c => c.name === user?.country)?.code ?? null);
     // Signed in with a country already: the country step is behind them (a reload on step 2).
-    if (!this.pendingToken() && user?.country && this.offersApiaryStep()) {
+    if (!this.pendingUser() && user?.country && this.offersApiaryStep()) {
       this.step.set(2);
     }
 
@@ -143,14 +142,12 @@ export class CompleteProfileComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    const token = this.pendingToken();
-    const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
-
+    // The sign-in already set the session cookie; it signs this request.
     this.http.put(`${environment.apiUrl}user/profile`, {
       country: country.name,
       country_latitude: country.latitude,
       country_longitude: country.longitude,
-    }, { headers }).subscribe({
+    }).subscribe({
       next: () => {
         this.analytics.event('complete_profile', { skipped: false });
         this.loading.set(false);
@@ -188,11 +185,9 @@ export class CompleteProfileComponent implements OnInit {
   /** A pending sign-in becomes the session; one that already is stays as it is. */
   private signIn(country: string | null): void {
     const user = this.pendingUser();
-    const token = this.pendingToken();
-    if (!user || !token) return;
+    if (!user) return;
     this.store.dispatch(AuthActions.loginSuccess({
       user: country ? { ...user, country } : user,
-      token,
     }));
   }
 

@@ -108,9 +108,9 @@ export class AdminLoginComponent implements OnInit {
     this.setupLoading = true;
     this.setupError = '';
     this.employeeAuthService.confirmSetup2FA(twoFactorToken, this.setupCode).subscribe({
-      next: ({ employee, token }) => {
+      next: ({ employee }) => {
         this.setupLoading = false;
-        this.store.dispatch(EmployeeAuthActions.loginSuccess({ employee, token }));
+        this.store.dispatch(EmployeeAuthActions.loginSuccess({ employee }));
       },
       error: (err) => {
         this.setupLoading = false;
@@ -130,9 +130,9 @@ export class AdminLoginComponent implements OnInit {
 
     this.verifyLoading = true;
     this.employeeAuthService.verify2FA(twoFactorToken, payload).subscribe({
-      next: ({ employee, token }) => {
+      next: ({ employee }) => {
         this.verifyLoading = false;
-        this.store.dispatch(EmployeeAuthActions.loginSuccess({ employee, token }));
+        this.store.dispatch(EmployeeAuthActions.loginSuccess({ employee }));
       },
       error: (err) => {
         this.verifyLoading = false;

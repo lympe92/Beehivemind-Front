@@ -124,7 +124,7 @@ export class InviteComponent implements OnInit {
         this.loading.set(false);
         this.analytics.event('sign_up', { method: 'invite' });
         forgetLinkToken(INVITE_TOKEN_KEY);
-        this.store.dispatch(AuthActions.loginSuccess({ user: res.data.user, token: res.data.token }));
+        this.store.dispatch(AuthActions.loginSuccess({ user: res.data.user }));
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
