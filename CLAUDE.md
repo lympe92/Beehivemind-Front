@@ -167,7 +167,7 @@ The reset is not optional: GTM merges pushes, so without it `method` would ride 
 
 The banner is behind `@defer`, so only the visitors who are asked pay for it; the rest of the stack is ~5 kB in the initial bundle, which is why the budget is 510 kB rather than 500.
 
-Funnel events fired by hand: `sign_up {method}` (register success; Google sign-in when the API says `is_new_user`; `invite` when an invitation's form creates the account), `email_confirmed`, `login {method}` (`AuthEffects`), `complete_profile {skipped}`, `generate_lead {form}` (contact). **No PII**: the user id is the numeric key, user properties are `country` and `auth_method`. Key events, data retention and the Search Console link are GA4 admin settings, not code. The growth/SEO audit that defined these events lives outside the repo (this repo is public) in the `Beehivemind Software` folder on the Desktop.
+Funnel events fired by hand: `sign_up {method}` (register success; Google sign-in when the API says `is_new_user`; `invite` when an invitation's form creates the account), `email_confirmed`, `login {method}` (`AuthEffects`), `complete_profile {skipped}`, `generate_lead {form}` (contact). The API keeps its own record of what accounts do (its `Activity` module): a sign-up sends `signup_channel` / `signup_page` with it, from memory and only with consent (`core/utils/signup-origin.ts`), and the calendar page posts `user/activity`. **No PII**: the user id is the numeric key, user properties are `country` and `auth_method`. Key events, data retention and the Search Console link are GA4 admin settings, not code. The growth/SEO audit that defined these events lives outside the repo (this repo is public) in the `Beehivemind Software` folder on the Desktop.
 
 ---
 

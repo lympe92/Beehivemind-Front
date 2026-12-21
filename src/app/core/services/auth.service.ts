@@ -1,11 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { ConsentService } from './consent.service';
 import { RequestService } from './request.service';
+import { SignupOrigin, signupOrigin } from '../utils/signup-origin';
 import { User } from '../../store/auth/auth.state';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private request = inject(RequestService);
+  private consent = inject(ConsentService);
 
   login(email: string, password: string): Observable<{
     user?: User;
@@ -35,7 +38,7 @@ export class AuthService {
     country_latitude?: number | null;
     country_longitude?: number | null;
   }): Observable<void> {
-    return this.request.postRequest('user/register', data).pipe(map(() => void 0));
+    return this.request.postRequest('user/register', { ...data, ...this.origin() }).pipe(map(() => void 0));
   }
 
   confirmEmail(token: string): Observable<void> {
@@ -68,7 +71,7 @@ export class AuthService {
     return this.request
       .postRequest<{ token?: string; user?: User; requires_2fa?: boolean; two_factor_token?: string; is_new_user?: boolean }>(
         'user/auth/google',
-        inviteToken ? { credential, invite_token: inviteToken } : { credential },
+        inviteToken ? { credential, invite_token: inviteToken } : { credential, ...this.origin() },
       )
       .pipe(map((res) => ({
         user: res.data.user,
@@ -87,7 +90,7 @@ export class AuthService {
     return this.request
       .postRequest<{ token?: string; user?: User; requires_2fa?: boolean; two_factor_token?: string; is_new_user?: boolean }>(
         'user/auth/apple',
-        { credential, given_name: givenName, family_name: familyName },
+        { credential, given_name: givenName, family_name: familyName, ...this.origin() },
       )
       .pipe(map((res) => ({
         user: res.data.user,
@@ -99,5 +102,10 @@ export class AuthService {
 
   logout(): Observable<void> {
     return this.request.postRequest('user/logout').pipe(map(() => void 0));
+  }
+
+  /** Where the visit began, for a new account. The API ignores it for one that exists. */
+  private origin(): Partial<SignupOrigin> {
+    return signupOrigin(this.consent.analyticsAllowed());
   }
 }

@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { combineLatest, distinctUntilChanged, filter, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { runWhenIdle } from '../utils/run-when-idle';
+import { captureOrigin } from '../utils/signup-origin';
 import { selectCurrentUser } from '../../store/auth/auth.selectors';
 import { selectIsEmployeeLoggedIn } from '../../store/employee-auth/employee-auth.selectors';
 import { AnalyticsService } from './analytics.service';
@@ -35,6 +36,9 @@ export class GoogleTagManagerService {
 
   init(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+
+    // Before the first navigation, while the landing address is still there.
+    captureOrigin();
 
     // First, and for every browser that runs the app: no tag may write a cookie
     // before the defaults are on the dataLayer. It comes before both guards
