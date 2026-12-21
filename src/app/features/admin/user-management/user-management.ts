@@ -10,9 +10,10 @@ import { selectIsAtLeastAdmin } from '../../../store/employee-auth/employee-auth
 import { DataTableComponent, ColumnDef } from '../../../shared/components/ui/data-table/data-table';
 import { CardComponent } from '../../../shared/components/ui/card/card';
 import { AppErrorComponent } from '../../../shared/components/ui/app-error/app-error';
+import { CalloutComponent } from '../../../shared/components/ui/callout/callout';
 import { JourneyTrackComponent } from './journey-track/journey-track';
 import {
-  AdminUser, JOURNEY, JourneyStep, UserActivity, appVersion, lastActiveFrom, momentLabel, planLabel, sourceLabel, teamLine,
+  AdminUser, JOURNEY, JourneyStep, UserActivity, appVersion, countryLabel, lastActiveFrom, momentLabel, planLabel, segmentLabel, sourceLabel, teamLine,
 } from './user-activity';
 
 /** Counts over every account the filters match, not the page on screen. */
@@ -22,7 +23,7 @@ type UsersSummary = Record<JourneyStep | 'total' | 'stopped_before_apiary', numb
 
 type UsersResponse = ApiResponse<AdminUser[]> & { hidden_tests: number; summary: UsersSummary | null };
 
-const FILTERS = ['search', 'step', 'app', 'active', 'plan', 'status', 'tests'] as const;
+const FILTERS = ['search', 'step', 'app', 'active', 'plan', 'status', 'tests', 'country', 'segment', 'days'] as const;
 type Filter = (typeof FILTERS)[number];
 
 /**
@@ -33,7 +34,7 @@ type Filter = (typeof FILTERS)[number];
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink, DataTableComponent, CardComponent, AppErrorComponent, JourneyTrackComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, DataTableComponent, CardComponent, AppErrorComponent, CalloutComponent, JourneyTrackComponent],
   templateUrl: './user-management.html',
   styleUrl: './user-management.scss',
 })
@@ -57,6 +58,12 @@ export class UserManagementComponent {
   readonly filters = signal<Partial<Record<Filter, string>>>({});
 
   readonly pagination = computed(() => ({ page: this.page(), totalPages: this.totalPages(), total: this.total() }));
+
+  /** What the figure in Statistics that opened this list was counting. */
+  readonly fromStatistics = computed(() => {
+    const { segment, days, country } = this.filters();
+    return [segment && segmentLabel(segment, Number(days) || 30), country && `Country: ${countryLabel(country)}`].filter(Boolean).join('. ');
+  });
 
   readonly steps = JOURNEY;
   readonly teamLine = teamLine;
@@ -117,6 +124,10 @@ export class UserManagementComponent {
   setFilter(filter: Filter, event: Event): void {
     const value = (event.target as HTMLInputElement | HTMLSelectElement).value.trim();
     this.navigate({ [filter]: value || null, page: null });
+  }
+
+  showEveryone(): void {
+    this.navigate({ segment: null, days: null, country: null, page: null });
   }
 
   goToPage(page: number): void {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   JourneyStepDetail, UserEvent, dayLabel, elapsedLabel, eventText, eventsByDay, journeyCells, lastActiveFrom,
-  midSentence, momentLabel, recordSourceLabel, teamLine,
+  midSentence, momentLabel, recordSourceLabel, segmentLabel, teamLine,
 } from './user-activity';
 
 const now = new Date(2026, 11, 21, 12, 0);
@@ -83,6 +83,16 @@ describe('journey', () => {
   it('marks a step that was passed over', () => {
     const cells = journeyCells([step('signed_up', true), step('confirmed', false), step('signed_in', true)], 3, signup, now);
     expect(cells[1].when).toBe('Not done');
+  });
+});
+
+describe('the people behind a figure', () => {
+  it('reads as a sentence', () => {
+    expect(segmentLabel('new.apiary', 30)).toBe('Signed up in the last 30 days and have an apiary');
+    expect(segmentLabel('new.signed_up', 7)).toBe('Signed up in the last 7 days');
+    expect(segmentLabel('app_sent.iphone', 365)).toBe('Sent a record from the iPhone app in the last 12 months');
+    expect(segmentLabel('channel.google_ad.first_record', 90)).toBe('Signed up in the last 90 days, came from: Google ad, and sent a record');
+    expect(segmentLabel('joined.2027-04.7', 30)).toBe('Signed up in April 2027, and were there again after 7 days');
   });
 });
 

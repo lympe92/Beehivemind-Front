@@ -41,7 +41,7 @@ const PAGES = [
   ['user', '/user/todo/list'], ['user', '/user/todo/calendar'], ['user', '/user/ai-chat'],
   ['user', '/user/ai-chat/1'], ['user', '/user/profile'],
   ['none', '/admin/login'],
-  ['admin', '/admin/dashboard'], ['admin', '/admin/users'], ['admin', '/admin/users/1'], ['admin', '/admin/users/3'], ['admin', '/admin/moderation'],
+  ['admin', '/admin/dashboard'], ['admin', '/admin/users'], ['admin', '/admin/users/1'], ['admin', '/admin/users/3'], ['admin', '/admin/users?segment=new.apiary&days=30'], ['admin', '/admin/statistics'], ['admin', '/admin/moderation'],
   ['admin', '/admin/employees'], ['admin', '/admin/coupons'], ['admin', '/admin/ai-responses'], ['admin', '/admin/voice-quality'],
   ['admin', '/admin/blog'], ['admin', '/admin/blog/categories'],
   ['admin', '/admin/blog/new'], ['admin', '/admin/blog/1'],

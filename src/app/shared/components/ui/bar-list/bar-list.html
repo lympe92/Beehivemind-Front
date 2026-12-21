@@ -1,9 +1,16 @@
-<ul class="bars">
+<ul class="bars" [class.bars--shares]="shares()">
   @for (bar of bars(); track bar.label) {
     <li class="bars__row">
-      <span>{{ bar.label }}</span>
-      <span class="bars__track" aria-hidden="true"><span class="bars__fill" [style.width.%]="bar.width"></span></span>
+      @if (path() && bar.queryParams && bar.value) {
+        <a [routerLink]="path()" [queryParams]="bar.queryParams">{{ bar.label }}</a>
+      } @else {
+        <span>{{ bar.label }}</span>
+      }
+      <span class="bars__track" aria-hidden="true">
+        <span class="bars__fill" [class.bars__fill--accent]="bar.accent" [style.width.%]="bar.width"></span>
+      </span>
       <span class="bars__value">{{ bar.value | number }}</span>
+      @if (shares()) { <span class="bars__share">{{ bar.share }}</span> }
     </li>
   }
 </ul>

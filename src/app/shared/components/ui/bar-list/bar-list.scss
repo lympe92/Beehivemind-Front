@@ -15,6 +15,15 @@
     font-size: 0.875rem;
   }
 
+  &--shares &__row {
+    grid-template-columns: minmax(92px, 150px) minmax(0, 1fr) auto 40px;
+  }
+
+  &__share {
+    text-align: right;
+    color: var(--app-gray-600);
+  }
+
   &__track {
     height: 10px;
     border-radius: 3px;
@@ -28,7 +37,7 @@
     background: var(--app-text-primary);
   }
 
-  &__row:first-child &__fill {
+  &__fill--accent {
     background: var(--color-primary);
   }
 

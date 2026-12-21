@@ -18,6 +18,7 @@ Who signed up, how far each one got, and a page per account with what it did and
 ## State & Data
 - Direct `RequestService`, local signals: `GET admin/users` (20 a page, plus `summary` for the tiles and `hidden_tests`), `GET admin/users/:id` (`{ user, activity }`), `GET admin/users/:id/activity?source=app|website&before=ID` (30 lines at a time), `PATCH …/test`, `PATCH …/status`, `POST …/force-confirm`, `DELETE …`.
 - **The filters are the URL** (`search step app active plan status tests page`), so a list can be linked to. A row passes them on in the router state and "« Users" comes back to the same list.
+- `segment`, `days` and `country` come from a figure in [Statistics](../statistics/CLAUDE.md): the list holds exactly the people it counted, says so in a callout, and "Show everyone" drops them.
 - **Journey:** `step` (1 to 6) is where the account is, decided by the API's `Journey` class. Coming back counts as the sixth step only on top of a record: someone who returned without an apiary is stopped at "Signed in", with the last segment filled.
 - A moment that was never recorded reads "Time not recorded"; a last-active date with no source reads "or later". Never a guess and never a zero.
 - "Have the app" is everyone who ever signed in to it.

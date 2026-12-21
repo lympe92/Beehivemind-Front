@@ -259,3 +259,61 @@ export function eventsByDay(events: UserEvent[], now = new Date()): EventDay[] {
   }
   return days;
 }
+
+// ── Statistics ─────────────────────────────────────────────
+
+export const PERIODS = [
+  { days: 7, label: 'Last 7 days' },
+  { days: 30, label: 'Last 30 days' },
+  { days: 90, label: 'Last 90 days' },
+  { days: 365, label: 'Last 12 months' },
+] as const;
+
+export const SIGNUP_CHANNELS: Record<string, string> = {
+  google_ad: 'Google ad',
+  google_search: 'Google search',
+  store: 'App Store or Google Play',
+  other: 'Another website',
+  direct: 'Directly',
+  unknown: 'Not known',
+};
+export const SIGNUP_METHODS: Record<string, string> = {
+  email: 'Email', google: 'Google', apple: 'Apple', invite: 'An invitation', unknown: 'Not known',
+};
+export const FEATURES: Record<string, string> = {
+  diagnosis: 'Diagnosis', calendar: 'Calendar', treatments: 'Treatments', costs: 'Costs', export: 'Export',
+};
+const USED: Record<string, string> = {
+  diagnosis: 'Read a diagnosis', calendar: 'Opened the calendar', treatments: 'Applied a treatment', costs: 'Added a cost', export: 'Exported records',
+};
+const STEP_DONE: Record<string, string> = {
+  confirmed: 'confirmed the email', signed_in: 'signed in', apiary: 'have an apiary', first_record: 'sent a record', came_back: 'came back another day',
+};
+
+/** "2027-04" as "April 2027". */
+export const monthLabel = (month: string): string => formatDate(`${month}-01T12:00:00`, 'MMMM y', 'en-US');
+export const countryLabel = (country: string): string => (country === 'unknown' ? 'Not known' : country);
+
+/**
+ * The people behind a figure in Statistics, in words, over the Users list the
+ * figure opened. The names are the API's (UserSegments).
+ */
+export function segmentLabel(segment: string, days: number): string {
+  const [name, of, also] = segment.split('.');
+  const period = `in the ${(PERIODS.find((p) => p.days === days) ?? PERIODS[1]).label.toLowerCase()}`;
+  const app = of ? `the ${sourceLabel(of)} app` : 'the app';
+
+  switch (name) {
+    case 'new': return `Signed up ${period}${of && STEP_DONE[of] ? ` and ${STEP_DONE[of]}` : ''}`;
+    case 'active': return `Active ${period}`;
+    case 'app': return `Signed in to ${app}`;
+    case 'app_active': return `Used ${app} ${period}`;
+    case 'app_sent': return `Sent a record from ${app} ${period}`;
+    case 'used': return `${USED[of] ?? ''} ${period}`;
+    case 'channel': return `Signed up ${period}, came from: ${SIGNUP_CHANNELS[of] ?? ''}${also ? ', and sent a record' : ''}`;
+    case 'method': return `Signed up with: ${SIGNUP_METHODS[of] ?? ''}`;
+    case 'trial': return 'In the free trial';
+    case 'joined': return `Signed up in ${monthLabel(of)}${also ? `, and were there again after ${also} days` : ''}`;
+    default: return '';
+  }
+}

@@ -24,6 +24,12 @@ export const adminRoutes: Routes = [
       import('./user-management/user-detail/user-detail').then((m) => m.UserDetailComponent),
   },
   {
+    path: 'statistics',
+    canActivate: [employeeRoleGuard('admin')],
+    loadComponent: () =>
+      import('./statistics/statistics').then((m) => m.StatisticsComponent),
+  },
+  {
     // The sidebar has linked here for moderators since before the route existed.
     path: 'moderation',
     canActivate: [employeeRoleGuard('moderator')],

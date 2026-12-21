@@ -1,0 +1,69 @@
+// Layout the User Activity design (frames 3a and 3b) draws inline. Tokens only.
+.st {
+  &__tiles {
+    @media (max-width: 767px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  &__pair,
+  &__four {
+    display: grid;
+    gap: var(--app-gap);
+    align-items: start;
+    // A wide table scrolls in its card; it must not widen the page.
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__pair {
+    @media (min-width: 1200px) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+
+  &__four {
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  // Few and short columns: on a phone they fit once the first one wraps. Five do not, and scroll.
+  &__table:not(&__table--wide) {
+    @media (max-width: 767px) {
+      min-width: 0;
+
+      th,
+      td {
+        padding-inline: 8px;
+        white-space: normal;
+      }
+    }
+  }
+
+  &__table {
+    th:not(:first-child),
+    td:not(:first-child) {
+      text-align: right;
+    }
+  }
+
+  &__copy {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  &__note {
+    margin: 14px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--app-text-muted);
+
+    &--inset {
+      margin: 0;
+      padding: 12px 14px;
+      border-top: 1px solid var(--app-border);
+    }
+  }
+}

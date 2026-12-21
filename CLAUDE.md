@@ -278,6 +278,7 @@ Each row links to that feature's own `CLAUDE.md`.
 | Profile | `/user/profile` | `profile`, `team` | [↗](src/app/features/user/profile/CLAUDE.md) |
 | Getting started | — (a popup in `user-layout`; pages take `?add=`) | `onboarding` (registered on `/user`) | [below](#getting-started-tutorials) |
 | Admin · Users | `/admin/users` (+ `/:id`) | — (direct `RequestService`) | [↗](src/app/features/admin/user-management/CLAUDE.md) |
+| Admin · Statistics | `/admin/statistics` | — (direct `RequestService`) | [↗](src/app/features/admin/statistics/CLAUDE.md) |
 | Admin · Employees | `/admin/employees` | — | [↗](src/app/features/admin/employee-management/CLAUDE.md) |
 | Admin · Coupons | `/admin/coupons` | — | [↗](src/app/features/admin/coupons/CLAUDE.md) |
 | Admin · AI Responses | `/admin/ai-responses` | — (direct `RequestService`) | [↗](src/app/features/admin/ai-responses/CLAUDE.md) |

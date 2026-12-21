@@ -7,6 +7,10 @@
     </span>
   </div>
 
+  @if (fromStatistics(); as people) {
+    <app-callout tone="neutral" actionLabel="Show everyone" (action)="showEveryone()">{{ people }}</app-callout>
+  }
+
   <!-- The journey's six steps, counted over everyone the filters match -->
   @if (summary(); as s) {
     <div class="admin-stats um__stats">

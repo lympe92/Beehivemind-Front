@@ -261,6 +261,26 @@ const ADMIN_USER_EVENTS = {
   ].map((e, i) => ({ id: 90 - i, ...e })),
 };
 
+const STATISTICS = {
+  recorded_since: '2026-12-21',
+  users: { total: 240, new: 38, new_before: 31 }, active: { now: 112, before: 97 },
+  app: { signed_in: { total: 139, iphone: 78, android: 65 }, active: { total: 75, iphone: 42, android: 34 }, sent: { total: 61, iphone: 35, android: 27 } },
+  records: { total: 1420, by_source: [{ source: 'iphone', input: 'voice', count: 640 }, { source: 'android', input: 'voice', count: 410 }, { source: 'website', input: null, count: 370 }], by_type: { inspection: 1130, feeding: 210, harvest: 80 } },
+  active_months: [[12, 9, 17], [17, 13, 22], [22, 17, 25], [29, 22, 30], [35, 28, 34], [41, 34, 37]].map(([app, both, website], i) => ({ date: `2027-0${i + 1}-21`, full: i > 0, app, both, website, unknown: 0 })),
+  journey: { total: 38, signed_up: 38, confirmed: 34, signed_in: 33, apiary: 24, first_record: 17, came_back: 13 },
+  returning: [
+    { month: '2027-05', people: 31, after: { 7: { state: 'counted', count: 20 }, 30: { state: 'too_early', count: null }, 90: { state: 'too_early', count: null } } },
+    { month: '2027-04', people: 34, after: { 7: { state: 'counted', count: 21 }, 30: { state: 'counted', count: 15 }, 90: { state: 'too_early', count: null } } },
+    { month: '2026-12', people: 29, after: { 7: { state: 'not_recorded', count: null }, 30: { state: 'counted', count: 12 }, 90: { state: 'counted', count: 0 } } },
+  ],
+  channels: [['google_ad', 16, 5], ['google_search', 9, 5], ['store', 8, 5], ['other', 0, 0], ['direct', 2, 1], ['unknown', 3, 1]].map(([key, signed_up, first_record]) => ({ key, signed_up, first_record })),
+  features: [['diagnosis', 81], ['calendar', 46], ['treatments', 39], ['costs', 24], ['export', 17]].map(([key, count]) => ({ key, count })),
+  methods: [['email', 84], ['google', 118], ['apple', 38], ['invite', 0], ['unknown', 0]].map(([key, count]) => ({ key, count })),
+  countries: [['United States', 96], ['United Kingdom', 58], ['Canada', 31], ['Australia', 27], ['Bosnia and Herzegovina', 14], ['Ireland', 9], ['unknown', 5]].map(([key, count]) => ({ key, count })),
+  plans: [['free', 201], ['pro', 35], ['pro_unlimited', 4], ['enterprise', 0]].map(([key, count]) => ({ key, count })),
+  trial: 6, all_countries: ['United States', 'United Kingdom', 'Canada', 'Australia', 'Bosnia and Herzegovina', 'Ireland', 'unknown'],
+};
+
 const ADMIN_EMPLOYEES = [
   { id: 1, name: 'Anna', surname: 'Ioannou', email: 'anna@beehivemind.tech', role: 'superadmin', created_at: '2023-01-16T10:00:00Z' },
   { id: 2, name: 'Petros', surname: 'Rallis', email: 'petros@beehivemind.tech', role: 'admin', created_at: '2024-05-04T10:00:00Z' },
@@ -457,6 +477,7 @@ export function mock(method, path) {
   }
   if (route === 'admin/blog/categories') return ok(BLOG_CATEGORIES);
 
+  if (route === 'admin/statistics') return ok(STATISTICS);
   if (route === 'admin/stats') return ok(ADMIN_STATS);
   if (route === 'admin/users') return { ...page(ADMIN_USER_ROWS), hidden_tests: 7, summary: ADMIN_USERS_SUMMARY };
   if (/^admin\/users\/\d+$/.test(route)) {

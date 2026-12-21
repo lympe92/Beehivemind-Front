@@ -1,0 +1,209 @@
+<!-- A number of people, and the way to them. Nobody is not a link. -->
+<ng-template #count let-n let-segment="segment" let-params="params">
+  @if (n) {
+    <a routerLink="/admin/users" [queryParams]="params ?? people(segment)">{{ n | number }}</a>
+  } @else { 0 }
+</ng-template>
+
+<div class="app-page">
+  <div class="app-page-header">
+    <h1 class="app-page-title">Statistics</h1>
+    <span class="app-page-meta">Test accounts left out</span>
+  </div>
+
+  <div class="fb">
+    <div class="fb__group">
+      <label class="fb__label" for="st-days">Period</label>
+      <select id="st-days" class="fb__select" (change)="setFilter('days', $event)">
+        @for (p of periods; track p.days) {
+          <option [value]="p.days" [selected]="p.days === days()">{{ p.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="fb__group">
+      <label class="fb__label" for="st-country">Country</label>
+      <select id="st-country" class="fb__select" (change)="setFilter('country', $event)">
+        <option value="">All countries</option>
+        @for (c of countryOptions(); track c) {
+          <option [value]="c" [selected]="c === country()">{{ countryLabel(c) }}</option>
+        }
+      </select>
+    </div>
+    <div class="fb__group">
+      <label class="fb__label" for="st-plan">Plan</label>
+      <select id="st-plan" class="fb__select" (change)="setFilter('plan', $event)">
+        <option value="">All plans</option>
+        @for (p of plans; track p) {
+          <option [value]="p" [selected]="p === plan()">{{ planLabel(p) }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (error()) {
+    <app-error [message]="error()!" [retry]="true" (retried)="load()" />
+  } @else if (data(); as d) {
+    <div class="admin-stats st__tiles" [attr.aria-busy]="loading()">
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot admin-stat__dot--accent"></span>Users</span>
+        <span class="admin-stat__value"><ng-container *ngTemplateOutlet="count; context: { $implicit: d.users.total }" /></span>
+        <span class="admin-stat__sub">
+          <ng-container *ngTemplateOutlet="count; context: { $implicit: d.users.new, segment: 'new' }" /> new, {{ d.users.new_before | number }} {{ periodBefore() }}
+        </span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Active</span>
+        <span class="admin-stat__value"><ng-container *ngTemplateOutlet="count; context: { $implicit: d.active.now, segment: 'active' }" /></span>
+        <span class="admin-stat__sub">
+          @if (d.active.before !== null) { {{ d.active.before | number }} {{ periodBefore() }} } @else { {{ period() }} }
+        </span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Use the app</span>
+        <span class="admin-stat__value"><ng-container *ngTemplateOutlet="count; context: { $implicit: d.app.active.total, segment: 'app_active' }" /></span>
+        <span class="admin-stat__sub">
+          <ng-container *ngTemplateOutlet="count; context: { $implicit: d.app.sent.total, segment: 'app_sent' }" /> sent a record from it
+        </span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Records</span>
+        <span class="admin-stat__value">{{ d.records.total | number }}</span>
+        <span class="admin-stat__sub">{{ recordsFromApp() || period() }}</span>
+      </div>
+    </div>
+
+    <div class="st__pair">
+      <app-card title="Active users, 30 days to each date">
+        <app-apex-chart [options]="chart()" height="280" emptyMessage="Nobody has used it since the count began." />
+        @if (chartFilling()) {
+          <p class="st__note">Use is counted from {{ d.recorded_since | date: 'd MMMM y' }}, so a column within a month of it is still incomplete.</p>
+        }
+      </app-card>
+
+      <app-card title="New users, step by step">
+        @if (d.users.new) {
+          <app-bar-list [items]="journeyBars()" path="/admin/users" />
+          <p class="st__note">
+            Those who signed up in the {{ period() }}.
+            @if (loss(); as l) { The most were lost before “{{ l.label }}”: {{ l.lost | number }}. }
+            Press a step to see who did it.
+          </p>
+        } @else {
+          <p class="st__copy">Nobody signed up in the {{ period() }}.</p>
+        }
+      </app-card>
+    </div>
+
+    <div class="st__pair">
+      <app-card title="The app" [flush]="true">
+        <div class="dt__wrap">
+          <table class="dt__table st__table">
+            <thead><tr><th><span class="sr-only">What</span></th><th>iPhone</th><th>Android</th><th>Total</th></tr></thead>
+            <tbody>
+              @for (row of appRows(); track row.segment) {
+                <tr>
+                  <td>{{ row.label }}</td>
+                  <td><ng-container *ngTemplateOutlet="count; context: { $implicit: row.iphone, segment: row.segment + '.iphone' }" /></td>
+                  <td><ng-container *ngTemplateOutlet="count; context: { $implicit: row.android, segment: row.segment + '.android' }" /></td>
+                  <td><ng-container *ngTemplateOutlet="count; context: { $implicit: row.total, segment: row.segment }" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="st__note st__note--inset">Someone with both phones counts once in the total. Whoever downloaded the app and never signed in is not here.</p>
+      </app-card>
+
+      <app-card title="Records by source">
+        @if (recordBars().length) {
+          <app-bar-list [items]="recordBars()" />
+          <p class="st__note">{{ recordTypes() }}</p>
+        } @else {
+          <p class="st__copy">No records in the {{ period() }}.</p>
+        }
+      </app-card>
+    </div>
+
+    <div class="st__pair">
+      <app-card title="Who is still here" [flush]="true">
+        <div class="dt__wrap">
+          <table class="dt__table st__table st__table--wide">
+            <thead><tr><th>Joined in</th><th>People</th><th>After 1 week</th><th>After 1 month</th><th>After 3 months</th></tr></thead>
+            <tbody>
+              @for (m of d.returning; track m.month) {
+                <tr>
+                  <td>{{ monthLabel(m.month) }}</td>
+                  <td><ng-container *ngTemplateOutlet="count; context: { $implicit: m.people, segment: 'joined.' + m.month }" /></td>
+                  @for (after of returns; track after) {
+                    <td>
+                      @switch (m.after[after].state) {
+                        @case ('counted') { <ng-container *ngTemplateOutlet="count; context: { $implicit: m.after[after].count, segment: 'joined.' + m.month + '.' + after }" /> }
+                        @case ('too_early') { <span class="dt__muted">Too early</span> }
+                        @default { <span class="dt__muted">Not recorded</span> }
+                      }
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="dt__empty">Nobody signed up in the last six months.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="st__note st__note--inset">Active at least once in the week or the month after that point.</p>
+      </app-card>
+
+      <app-card title="Where new users came from" [flush]="true">
+        <div class="dt__wrap">
+          <table class="dt__table st__table">
+            <thead><tr><th>Came from</th><th>Signed up</th><th>First record</th></tr></thead>
+            <tbody>
+              @for (c of channels(); track c.key) {
+                <tr>
+                  <td>{{ channelLabel(c.key) }}</td>
+                  <td><ng-container *ngTemplateOutlet="count; context: { $implicit: c.signed_up, segment: 'channel.' + c.key }" /></td>
+                  <td><ng-container *ngTemplateOutlet="count; context: { $implicit: c.first_record, segment: 'channel.' + c.key + '.first_record' }" /></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="3" class="dt__empty">Nobody signed up in the {{ period() }}.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="st__note st__note--inset">Kept for sign-ups from {{ d.recorded_since | date: 'd MMMM y' }}, and only of people who allow analytics.</p>
+      </app-card>
+    </div>
+
+    <div class="st__four">
+      <app-card title="What they use">
+        <app-bar-list [items]="featureBars()" path="/admin/users" />
+        <p class="st__note">People, in the {{ period() }}. Counted from {{ d.recorded_since | date: 'd MMMM y' }}.</p>
+      </app-card>
+      <app-card title="Countries">
+        <app-bar-list [items]="countryBars()" path="/admin/users" />
+      </app-card>
+      <app-card title="Signed up with">
+        <app-bar-list [items]="methodBars()" path="/admin/users" />
+        <p class="st__note">Not known: before {{ d.recorded_since | date: 'd MMMM y' }}.</p>
+      </app-card>
+      <app-card title="Plans" [flush]="true">
+        <table class="dt__table st__table">
+          <thead><tr><th>Plan</th><th>Users</th></tr></thead>
+          <tbody>
+            @for (p of d.plans; track p.key) {
+              <tr>
+                <td>{{ planLabel(p.key) }}</td>
+                <td><ng-container *ngTemplateOutlet="count; context: { $implicit: p.count, params: { country: country() || null, plan: p.key } }" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (d.trial) {
+          <p class="st__note st__note--inset"><ng-container *ngTemplateOutlet="count; context: { $implicit: d.trial, segment: 'trial' }" /> in the free trial.</p>
+        }
+      </app-card>
+    </div>
+  } @else {
+    <div class="app-state">Loading…</div>
+  }
+</div>
