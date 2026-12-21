@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, DOCUMENT, inject, OnInit } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
 import { RouterOutlet, Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { filter, startWith } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,8 +24,14 @@ export class PublicLayoutComponent implements OnInit {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly seoService = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly viewportScroller = inject(ViewportScroller);
 
   ngOnInit(): void {
+    // A link to a heading (`/privacy#cookies`) stops short of it by the height
+    // of the fixed bar, or the heading would open underneath it.
+    this.viewportScroller.setOffset(() => [0, (this.document.querySelector<HTMLElement>('.public-header')?.offsetHeight ?? 0) + 24]);
+
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd),
       startWith(null),

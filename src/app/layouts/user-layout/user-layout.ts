@@ -5,14 +5,17 @@ import {
   DOCUMENT,
   effect,
   HostListener,
+  ElementRef,
   inject,
   OnInit,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { scrollToTopOnNewPage } from '../../core/utils/panel-scroll';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { AuthActions } from '../../store/auth/auth.actions';
@@ -66,7 +69,11 @@ export class UserLayoutComponent implements OnInit {
   sidebarOpen = signal(true);
   openGroups = signal<Set<string>>(new Set());
 
+  private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+
   constructor() {
+    scrollToTopOnNewPage(this.content);
+
     // Selecting a destination closes the overlay — the page you navigated to
     // is behind the panel. On desktop the column stays put.
     this.router.events

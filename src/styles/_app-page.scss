@@ -178,3 +178,10 @@
     display: none;
   }
 }
+
+/* The system's base.css scrolls the window smoothly. The router brings a new
+   page to its top through the same window.scrollTo, so the reader would watch
+   the whole page fly past after every click on a link. */
+html {
+  scroll-behavior: auto;
+}

@@ -5,14 +5,17 @@ import {
   DOCUMENT,
   effect,
   HostListener,
+  ElementRef,
   inject,
   OnInit,
   PLATFORM_ID,
   signal,
+  viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { scrollToTopOnNewPage } from '../../core/utils/panel-scroll';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { EmployeeAuthActions } from '../../store/employee-auth/employee-auth.actions';
@@ -56,7 +59,11 @@ export class AdminLayoutComponent implements OnInit {
 
   sidebarOpen = signal(true);
 
+  private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+
   constructor() {
+    scrollToTopOnNewPage(this.content);
+
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
