@@ -1,0 +1,27 @@
+// The journey bar the User Activity design (frame 1a) draws inline. Tokens only.
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 150px;
+
+  &__bar {
+    display: flex;
+    gap: 3px;
+  }
+
+  &__segment {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--app-border);
+
+    &--done {
+      background: var(--app-text-primary);
+    }
+  }
+
+  &__label {
+    font-size: 0.8rem;
+  }
+}

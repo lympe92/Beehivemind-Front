@@ -1,89 +1,110 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { DecimalPipe, SlicePipe } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { RequestService } from '../../../core/services/request.service';
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { selectIsAtLeastModerator, selectIsAtLeastAdmin } from '../../../store/employee-auth/employee-auth.selectors';
+import { Subscription } from 'rxjs';
+import { ApiResponse } from '../../../core/models/api-response.model';
+import { RequestService } from '../../../core/services/request.service';
+import { selectIsAtLeastAdmin } from '../../../store/employee-auth/employee-auth.selectors';
 import { DataTableComponent, ColumnDef } from '../../../shared/components/ui/data-table/data-table';
 import { CardComponent } from '../../../shared/components/ui/card/card';
 import { AppErrorComponent } from '../../../shared/components/ui/app-error/app-error';
-import { ModalService } from '../../../core/modal/modal.service';
+import { JourneyTrackComponent } from './journey-track/journey-track';
 import {
-  SuspendUserModalComponent,
-  SuspendUserResult,
-} from '../../../shared/components/ui/modal/suspend-user-modal/suspend-user-modal';
+  AdminUser, JOURNEY, JourneyStep, UserActivity, appVersion, lastActiveFrom, momentLabel, planLabel, sourceLabel, teamLine,
+} from './user-activity';
 
-interface AdminUser {
-  id: number;
-  name: string;
-  surname: string;
-  email: string;
-  status: 'active' | 'suspended' | 'banned';
-  /** For an editor, the team owner's plan — an editor has none of their own. */
-  plan: 'free' | 'pro' | 'pro_unlimited' | 'enterprise';
-  team: AdminUserTeam | null;
-  email_verified: boolean;
-  created_at: string;
-}
+/** Counts over every account the filters match, not the page on screen. */
+type UsersSummary = Record<JourneyStep | 'total' | 'stopped_before_apiary', number> & {
+  app: { users: number; iphone: number; android: number };
+};
 
-interface AdminUserTeam {
-  role: 'owner' | 'editor';
-  owner_id: number;
-  owner_name: string;
-  /** Editors in the team, the owner not counted. */
-  member_count: number;
-}
+type UsersResponse = ApiResponse<AdminUser[]> & { hidden_tests: number; summary: UsersSummary | null };
 
+const FILTERS = ['search', 'step', 'app', 'active', 'plan', 'status', 'tests'] as const;
+type Filter = (typeof FILTERS)[number];
+
+/**
+ * Every account and how far it got. The filters live in the URL, so a list can
+ * be linked to and Back returns to it. What an account did is for admins: the
+ * API sends a moderator the accounts alone, and the page shows no more.
+ */
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [FormsModule, SlicePipe, DecimalPipe, DataTableComponent, CardComponent, AppErrorComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, DataTableComponent, CardComponent, AppErrorComponent, JourneyTrackComponent],
   templateUrl: './user-management.html',
+  styleUrl: './user-management.scss',
 })
-export class UserManagementComponent implements OnInit {
+export class UserManagementComponent {
   private request = inject(RequestService);
   private store = inject(Store);
-  private modal = inject(ModalService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private sub?: Subscription;
 
-  isAtLeastModerator = toSignal(this.store.select(selectIsAtLeastModerator), { initialValue: false });
-  isAtLeastAdmin = toSignal(this.store.select(selectIsAtLeastAdmin), { initialValue: false });
+  readonly isAtLeastAdmin = this.store.selectSignal(selectIsAtLeastAdmin);
 
-  users = signal<AdminUser[]>([]);
-  loading = signal(true);
-  error = signal<string | null>(null);
-  total = signal(0);
-  page = signal(1);
+  readonly users = signal<AdminUser[]>([]);
+  readonly summary = signal<UsersSummary | null>(null);
+  readonly hiddenTests = signal(0);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly total = signal(0);
+  readonly totalPages = signal(1);
+  readonly page = signal(1);
+  readonly filters = signal<Partial<Record<Filter, string>>>({});
 
-  search = '';
-  statusFilter = '';
-  planFilter = '';
+  readonly pagination = computed(() => ({ page: this.page(), totalPages: this.totalPages(), total: this.total() }));
 
-  readonly columns: ColumnDef[] = [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'plan', label: 'Plan' },
-    { key: 'status', label: 'Status' },
-    { key: 'email_verified', label: 'Verified' },
-    { key: 'created_at', label: 'Joined' },
-  ];
+  readonly steps = JOURNEY;
+  readonly teamLine = teamLine;
+  readonly planLabel = planLabel;
+  readonly momentLabel = momentLabel;
+  readonly lastActiveFrom = lastActiveFrom;
 
-  ngOnInit(): void {
-    this.loadUsers();
+  readonly columns = computed<ColumnDef[]>(() => this.isAtLeastAdmin()
+    ? [
+        { key: 'name', label: 'Name' },
+        { key: 'journey', label: 'Journey' },
+        { key: 'last_active', label: 'Last active' },
+        { key: 'app', label: 'App' },
+        { key: 'hives', label: 'Hives' },
+        { key: 'records', label: 'Records' },
+        { key: 'created_at', label: 'Joined' },
+        { key: 'plan', label: 'Plan' },
+      ]
+    : [
+        { key: 'name', label: 'Name' },
+        { key: 'email_verified', label: 'Confirmed' },
+        { key: 'created_at', label: 'Joined' },
+        { key: 'plan', label: 'Plan' },
+      ]);
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.filters.set(Object.fromEntries(FILTERS.flatMap((f) => (params.get(f) ? [[f, params.get(f)!]] : []))));
+      this.page.set(Math.max(1, Number(params.get('page')) || 1));
+      this.load();
+    });
   }
 
-  loadUsers(): void {
+  load(): void {
     this.loading.set(true);
     this.error.set(null);
-    const params = new URLSearchParams({ page: String(this.page()) });
-    if (this.search) params.set('search', this.search);
-    if (this.statusFilter) params.set('status', this.statusFilter);
-    if (this.planFilter) params.set('plan', this.planFilter);
+    const params = new URLSearchParams({ ...this.filters(), page: String(this.page()) });
 
-    this.request.getRequest<AdminUser[]>(`admin/users?${params}`).subscribe({
+    // The answer to an earlier filter must not land on top of this one.
+    this.sub?.unsubscribe();
+    this.sub = this.request.getRequest<AdminUser[]>(`admin/users?${params}`).subscribe({
       next: (res) => {
-        this.users.set(res.data);
-        this.total.set(res.meta?.total ?? 0);
+        const answer = res as UsersResponse;
+        this.users.set(answer.data);
+        this.summary.set(answer.summary ?? null);
+        this.hiddenTests.set(answer.hidden_tests ?? 0);
+        this.total.set(answer.meta?.total ?? 0);
+        this.totalPages.set(answer.meta?.total_pages ?? 1);
         this.loading.set(false);
       },
       error: () => {
@@ -93,80 +114,33 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
-  onSearch(): void {
-    this.page.set(1);
-    this.loadUsers();
+  setFilter(filter: Filter, event: Event): void {
+    const value = (event.target as HTMLInputElement | HTMLSelectElement).value.trim();
+    this.navigate({ [filter]: value || null, page: null });
   }
 
-  updateStatus(userId: number, status: string, suspendedUntil: string | null = null): void {
-    const payload: Record<string, unknown> = { status };
-    if (status === 'suspended') payload['suspended_until'] = suspendedUntil;
-
-    this.request.patchRequest(`admin/users/${userId}/status`, payload).subscribe({
-      next: () => this.loadUsers(),
-    });
+  goToPage(page: number): void {
+    this.navigate({ page: page > 1 ? page : null });
   }
 
-  async openSuspend(user: AdminUser): Promise<void> {
-    const result = await this.modal.open<SuspendUserResult>(SuspendUserModalComponent, {
-      type: 'center',
-      width: '440px',
-      data: { name: `${user.name} ${user.surname}` },
-    });
-    if (!result) return;
-    this.updateStatus(user.id, 'suspended', result.until);
+  /** The user's page takes the filters along, so its way back is this same list. */
+  open(user: AdminUser): void {
+    this.router.navigate(['/admin/users', user.id], { state: this.listState() });
   }
 
-  async banUser(user: AdminUser): Promise<void> {
-    const confirmed = await this.modal.confirm({
-      title: 'Ban this account?',
-      message: `${user.name} ${user.surname} is signed out and cannot sign in again until an admin activates the account.`,
-      confirmLabel: 'Ban',
-      danger: true,
-    });
-    if (!confirmed) return;
-    this.updateStatus(user.id, 'banned');
+  listState(): { list: Record<string, string> } {
+    return { list: { ...this.route.snapshot.queryParams } };
   }
 
-  forceConfirm(userId: number): void {
-    this.request.postRequest(`admin/users/${userId}/force-confirm`, {}).subscribe({
-      next: () => this.loadUsers(),
-    });
+  appNames(activity: UserActivity): string {
+    return activity.apps.map((a) => sourceLabel(a.platform)).join(', ');
   }
 
-  /** Under the name: whose team an editor is in, or how many editors an owner has. A team of one says nothing. */
-  teamLine(user: AdminUser): string | null {
-    const team = user.team;
-    if (!team) return null;
-    if (team.role === 'editor') return `Editor · ${team.owner_name}'s team`;
-    return team.member_count > 0
-      ? `Owner · ${team.member_count} team member${team.member_count === 1 ? '' : 's'}`
-      : null;
+  appDetail(activity: UserActivity): string {
+    return appVersion(activity.apps[0]);
   }
 
-  /**
-   * A native confirm cannot carry the sentence that matters: what else is
-   * deleted. The API deletes as the account holder would — an owner takes the
-   * team with them, an editor goes alone and their records stay.
-   */
-  async deleteUser(user: AdminUser): Promise<void> {
-    const who = `${user.name} ${user.surname} (${user.email})`;
-    const members = user.team?.member_count ?? 0;
-    const message = user.team?.role === 'editor'
-      ? `Permanently delete ${who}. They are an editor in ${user.team.owner_name}'s team: the records they added stay with that team. This cannot be undone.`
-      : members > 0
-        ? `Permanently delete ${who}. They own a team, so its apiaries, beehives and records go too, and so do the accounts of its ${members} team member${members === 1 ? '' : 's'}. This cannot be undone.`
-        : `Permanently delete ${who}. Their apiaries, beehives and every record they hold go with it. This cannot be undone.`;
-
-    const confirmed = await this.modal.confirm({
-      title: 'Delete this account?',
-      message,
-      confirmLabel: 'Delete account',
-      danger: true,
-    });
-    if (!confirmed) return;
-    this.request.deleteRequest(`admin/users/${user.id}`).subscribe({
-      next: () => this.loadUsers(),
-    });
+  private navigate(queryParams: Record<string, string | number | null>): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge' });
   }
 }

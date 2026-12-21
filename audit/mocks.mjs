@@ -211,6 +211,56 @@ const ADMIN_USERS = [
   { id: 5, name: 'Dimitris', surname: 'Kalogeras', email: 'dk@example.com', status: 'banned', plan: 'free', team: { role: 'owner', owner_id: 5, owner_name: 'Dimitris Kalogeras', member_count: 0 }, email_verified: true, created_at: '2023-07-02T16:10:00Z' },
 ];
 
+/* What an admin sees of the accounts above (brief USER-ACTIVITY-2026-12-21):
+   one who works from the app, an editor, one who came back without an apiary,
+   one who never confirmed, one known only from what they left behind. */
+const STEPS = ['signed_up', 'confirmed', 'signed_in', 'apiary', 'first_record', 'came_back'];
+const hoursAgo = (h) => new Date(Date.now() - h * 36e5).toISOString();
+const ADMIN_ACTIVITY = {
+  1: { step: 6, done: STEPS, last_active_at: hoursAgo(1), last_active_source: 'iphone', hives: 24, records: 61, app_records: 52, apps: [{ platform: 'iphone', version: '1.1', build: '12' }, { platform: 'android', version: '1.2', build: '6' }] },
+  2: { step: 5, done: STEPS.slice(0, 5), last_active_at: hoursAgo(26), last_active_source: 'website', hives: 24, records: 19, app_records: 7, apps: [{ platform: 'android', version: null, build: '5' }] },
+  3: { step: 3, done: ['signed_up', 'confirmed', 'signed_in', 'came_back'], last_active_at: hoursAgo(72), last_active_source: 'website', hives: 0, records: 0, app_records: 0, apps: [] },
+  4: { step: 1, done: ['signed_up'], last_active_at: null, last_active_source: null, hives: 0, records: 0, app_records: 0, apps: [] },
+  5: { step: 4, done: STEPS.slice(0, 4), last_active_at: '2025-07-02T16:10:00Z', last_active_source: null, hives: 1, records: 0, app_records: 0, apps: [] },
+};
+const ADMIN_USER_ROWS = ADMIN_USERS.map(u => ({ ...u, country: 'Greece', is_test: u.id === 5, activity: ADMIN_ACTIVITY[u.id] }));
+const ADMIN_USERS_SUMMARY = { total: 5, signed_up: 5, confirmed: 4, signed_in: 4, apiary: 3, first_record: 2, came_back: 2, stopped_before_apiary: 1, app: { users: 2, iphone: 1, android: 2 } };
+
+function adminUserPage(id) {
+  const user = ADMIN_USER_ROWS.find(u => u.id === id) ?? ADMIN_USER_ROWS[0];
+  const a = user.activity;
+  const busy = a.records > 0;
+  return {
+    user,
+    activity: {
+      recorded_since: '2026-12-21', last_active_at: a.last_active_at, last_active_source: a.last_active_source,
+      days_active: busy ? 18 : 1, last_record_at: busy ? hoursAgo(1) : null,
+      records_by_source: busy ? [{ source: 'iphone', input: 'voice', count: 45 }, { source: 'website', input: null, count: 9 }, { source: 'iphone', input: null, count: 7 }] : [],
+      records_by_type: busy ? { inspection: 47, feeding: 9, harvest: 5 } : {},
+      journey: { step: a.step, steps: STEPS.map((key, i) => ({ key, done: a.done.includes(key), at: a.done.includes(key) && key !== 'signed_in' ? new Date(new Date(user.created_at).getTime() + i * 7e6).toISOString() : null, ...(key === 'apiary' ? { skipped: !busy } : {}), ...(key === 'first_record' ? { source: 'iphone', input: 'voice' } : {}) })) },
+      apps: a.apps.map(x => ({ ...x, first_seen_at: '2026-11-03T17:02:00Z', last_seen_at: hoursAgo(2), phone: x.platform === 'iphone' ? 'Apple iPhone 15' : null, system: x.platform === 'iphone' ? '27.2' : null })),
+      voice: busy ? { phrases: 340, understood: 312, days: 90 } : { phrases: 0, understood: 0, days: 90 },
+      signup: { signup_source: 'website', signup_method: busy ? 'google' : 'email', signup_channel: 'google_ad', signup_page: '/app' },
+      diagnoses_read: busy ? 23 : 0, exports: busy ? 2 : 0,
+      onboarding: { ...ONBOARDING_SUMMARY, ...(busy ? {} : { apiaries: 0, beehives: 0, inspections: 0, feedings: 0, harvests: 0, treatment_types: 0, treatment_sessions: 0, treatment_doses_done: 0, costs: 0, cost_categories: 0, team_members: 0, pending_invitations: 0, onboarding: 'dismissed' }) },
+    },
+  };
+}
+const ADMIN_USER_EVENTS = {
+  more: true,
+  events: [
+    { type: 'records_sent', source: 'iphone', count: 6, details: { record_type: 'inspection', input: 'voice' }, created_at: hoursAgo(1) },
+    { type: 'opened', source: 'iphone', count: 1, details: null, created_at: hoursAgo(1.2) },
+    { type: 'diagnosis_read', source: 'website', count: 3, details: null, created_at: hoursAgo(26) },
+    { type: 'record_edited', source: 'website', count: 1, details: { record_type: 'inspection' }, created_at: hoursAgo(26.1) },
+    { type: 'exported', source: 'website', count: 1, details: { section: 'inspections', format: 'xlsx' }, created_at: hoursAgo(170) },
+    { type: 'app_first_sign_in', source: 'iphone', count: 1, details: { version: '1.1' }, created_at: hoursAgo(400) },
+    { type: 'plan_changed', source: 'unknown', count: 1, details: { plan: 'pro' }, created_at: hoursAgo(401) },
+    { type: 'wizard_skipped', source: 'website', count: 1, details: null, created_at: hoursAgo(420) },
+    { type: 'signed_up', source: 'website', count: 1, details: { method: 'email', channel: 'google_ad', page: '/app' }, created_at: hoursAgo(420.1) },
+  ].map((e, i) => ({ id: 90 - i, ...e })),
+};
+
 const ADMIN_EMPLOYEES = [
   { id: 1, name: 'Anna', surname: 'Ioannou', email: 'anna@beehivemind.tech', role: 'superadmin', created_at: '2023-01-16T10:00:00Z' },
   { id: 2, name: 'Petros', surname: 'Rallis', email: 'petros@beehivemind.tech', role: 'admin', created_at: '2024-05-04T10:00:00Z' },
@@ -408,7 +458,11 @@ export function mock(method, path) {
   if (route === 'admin/blog/categories') return ok(BLOG_CATEGORIES);
 
   if (route === 'admin/stats') return ok(ADMIN_STATS);
-  if (route === 'admin/users') return page(ADMIN_USERS);
+  if (route === 'admin/users') return { ...page(ADMIN_USER_ROWS), hidden_tests: 7, summary: ADMIN_USERS_SUMMARY };
+  if (/^admin\/users\/\d+$/.test(route)) {
+    return ok(adminUserPage(Number(route.split('/')[2])));
+  }
+  if (/^admin\/users\/\d+\/activity$/.test(route)) return ok(ADMIN_USER_EVENTS);
   if (route === 'admin/employees') return ok(ADMIN_EMPLOYEES);
   if (route === 'admin/coupons') return ok(ADMIN_COUPONS);
   if (route === 'admin/raw/counts') return ok(RAW_COUNTS);

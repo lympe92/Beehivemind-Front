@@ -18,6 +18,12 @@ export const adminRoutes: Routes = [
       import('./user-management/user-management').then((m) => m.UserManagementComponent),
   },
   {
+    // Open to every employee, like the list: the API sends the activity to admins only.
+    path: 'users/:id',
+    loadComponent: () =>
+      import('./user-management/user-detail/user-detail').then((m) => m.UserDetailComponent),
+  },
+  {
     // The sidebar has linked here for moderators since before the route existed.
     path: 'moderation',
     canActivate: [employeeRoleGuard('moderator')],

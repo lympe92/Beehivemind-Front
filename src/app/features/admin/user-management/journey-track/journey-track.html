@@ -1,0 +1,8 @@
+<div class="track">
+  <div class="track__bar" role="img" [attr.aria-label]="'Step ' + step() + ' of 6'">
+    @for (s of segments(); track s.key) {
+      <span class="track__segment" [class.track__segment--done]="s.done"></span>
+    }
+  </div>
+  <span class="track__label">{{ label() }}</span>
+</div>

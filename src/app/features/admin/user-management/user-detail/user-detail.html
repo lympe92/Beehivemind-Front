@@ -1,0 +1,163 @@
+<div class="app-page">
+  <a class="app-page-back" routerLink="/admin/users" [queryParams]="list">« Users</a>
+
+  @if (missing()) {
+    <app-card><div class="app-state">This account no longer exists.</div></app-card>
+  } @else if (error()) {
+    <app-error [message]="error()!" [retry]="true" (retried)="load()" />
+  } @else if (user(); as u) {
+    <div class="app-page-header ud__header">
+      <div class="app-page-header__stack">
+        <div class="ud__title">
+          <h1 class="app-page-title">{{ u.name }} {{ u.surname }}</h1>
+          <span class="app-badge app-badge--{{ u.status }}">{{ u.status }}</span>
+          <span class="app-badge app-badge--neutral">{{ planLabel(u.plan) }}</span>
+          @if (u.is_test) { <span class="app-badge app-badge--neutral">Test</span> }
+        </div>
+        <span class="ud__who">
+          {{ u.email }}@if (u.country) { · {{ u.country }} } · joined {{ u.created_at | date: 'd MMMM y' }}
+        </span>
+      </div>
+
+      <div class="ud__actions">
+        @if (isAtLeastAdmin()) {
+          <button type="button" class="app-btn app-btn--ghost app-btn--sm" [disabled]="saving()" (click)="toggleTest(u)">
+            {{ u.is_test ? 'Unmark as test' : 'Mark as test' }}
+          </button>
+        }
+        @if (isAtLeastModerator()) {
+          @if (!u.email_verified) {
+            <button type="button" class="app-btn app-btn--ghost app-btn--sm" [disabled]="saving()" (click)="confirmEmail(u)">Confirm email</button>
+          }
+          @if (u.status !== 'active') {
+            <button type="button" class="app-btn app-btn--ghost app-btn--sm" [disabled]="saving()" (click)="activate(u)">Activate</button>
+          } @else {
+            <button type="button" class="app-btn app-btn--ghost app-btn--sm" [disabled]="saving()" (click)="suspend(u)">Suspend</button>
+            <button type="button" class="app-btn app-btn--danger app-btn--sm" [disabled]="saving()" (click)="ban(u)">Ban</button>
+          }
+        }
+        @if (isAtLeastAdmin()) {
+          <button type="button" class="app-btn app-btn--danger app-btn--sm" [disabled]="saving()" (click)="remove(u)">Delete</button>
+        }
+      </div>
+    </div>
+
+    @if (activity(); as a) {
+      <div class="admin-stats ud__stats">
+        <div class="admin-stat">
+          <span class="admin-stat__label"><span class="admin-stat__dot admin-stat__dot--accent"></span>Last active</span>
+          <span class="admin-stat__value ud__when">{{ a.last_active_at ? momentLabel(a.last_active_at) : 'Never' }}</span>
+          @if (a.last_active_at) { <span class="admin-stat__sub">{{ lastActiveFrom(a.last_active_source) }}</span> }
+        </div>
+        <div class="admin-stat">
+          <span class="admin-stat__label"><span class="admin-stat__dot"></span>Days active</span>
+          <span class="admin-stat__value">{{ a.days_active }}</span>
+          <span class="admin-stat__sub">{{ daysActiveOf() }}</span>
+        </div>
+        <div class="admin-stat">
+          <span class="admin-stat__label"><span class="admin-stat__dot"></span>Hives</span>
+          <span class="admin-stat__value">{{ u.activity?.hives | number }}</span>
+          @if (a.onboarding.apiaries; as n) { <span class="admin-stat__sub">in {{ n | number }} {{ n === 1 ? 'apiary' : 'apiaries' }}</span> }
+        </div>
+        <div class="admin-stat">
+          <span class="admin-stat__label"><span class="admin-stat__dot"></span>Records</span>
+          <span class="admin-stat__value">{{ u.activity?.records | number }}</span>
+          @if (a.last_record_at) { <span class="admin-stat__sub">last one {{ midSentence(momentLabel(a.last_record_at)) }}</span> }
+        </div>
+        <div class="admin-stat">
+          <span class="admin-stat__label"><span class="admin-stat__dot"></span>From the app</span>
+          <span class="admin-stat__value">{{ fromApp().count | number }}</span>
+          @if (fromApp().sub) { <span class="admin-stat__sub">{{ fromApp().sub }}</span> }
+        </div>
+      </div>
+
+      <app-card title="Journey">
+        <ol class="ud__journey">
+          @for (s of journey(); track s.key) {
+            <li class="ud__step ud__step--{{ s.state }}">
+              <span class="ud__step-bar" aria-hidden="true"></span>
+              <span class="ud__step-name">{{ s.label }}</span>
+              @if (s.when) { <span class="ud__step-when">{{ s.when }}</span> }
+              @if (s.note) { <span class="ud__step-note">{{ s.note }}</span> }
+            </li>
+          }
+        </ol>
+      </app-card>
+
+      <div class="ud__columns">
+        <app-card title="What they did">
+          <select card-header-end class="fb__select ud__shown" aria-label="Show" (change)="onShownChange($event)">
+            <option value="">Everything</option>
+            <option value="app">From the app</option>
+            <option value="website">On the website</option>
+          </select>
+
+          @for (day of days(); track day.day) {
+            <h2 class="ud__day">{{ day.day }}</h2>
+            <ul class="ud__events">
+              @for (e of day.events; track e.id) {
+                <li class="ud__event">
+                  <time class="ud__time" [attr.datetime]="e.created_at">{{ e.time }}</time>
+                  <span>
+                    {{ e.text }}
+                    @if (e.detail) { <span class="ud__detail">{{ e.detail }}</span> }
+                  </span>
+                  @if (e.from) { <span class="app-badge app-badge--neutral">{{ e.from }}</span> }
+                </li>
+              }
+            </ul>
+          } @empty {
+            @if (!eventsLoading() && !eventsError()) { <p class="ud__note">Nothing recorded yet.</p> }
+          }
+
+          @if (eventsError()) {
+            <app-error message="The activity did not load." [retry]="true" (retried)="loadEvents(events().length > 0)" />
+          } @else if (eventsLoading()) {
+            <p class="ud__note">Loading…</p>
+          } @else if (moreEvents()) {
+            <button type="button" class="app-btn app-btn--ghost app-btn--sm ud__more" (click)="loadEvents(true)">Show earlier</button>
+          } @else {
+            <p class="ud__note">Activity is recorded from {{ a.recorded_since | date: 'd MMMM y' }} and kept for 24 months.</p>
+          }
+        </app-card>
+
+        <div class="ud__side">
+          <app-card title="App">
+            @for (app of appFacts(); track app.title) {
+              <dl class="ud__facts">
+                @for (f of app.facts; track f.label) {
+                  <div class="ud__fact"><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+                }
+              </dl>
+            } @empty {
+              <p class="ud__copy">Never signed in to the app.</p>
+              <p class="ud__note">The stores do not say who downloads it, so an app that was installed and never signed in to does not show here.</p>
+            }
+            @if (a.voice.phrases) {
+              <p class="ud__note">{{ a.voice.understood | number }} of {{ a.voice.phrases | number }} voice phrases understood in the last {{ a.voice.days }} days.</p>
+            }
+          </app-card>
+
+          <app-card title="Records by source">
+            @if (recordBars().length) {
+              <app-bar-list [items]="recordBars()" />
+              <p class="ud__note">{{ recordTypes() }}</p>
+            } @else {
+              <p class="ud__copy">No records yet.</p>
+            }
+          </app-card>
+
+          <app-card title="Account">
+            <dl class="ud__facts">
+              @for (f of accountFacts(); track f.label) {
+                <div class="ud__fact"><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+              }
+            </dl>
+          </app-card>
+        </div>
+      </div>
+    }
+  } @else if (loading()) {
+    <div class="app-state">Loading…</div>
+  }
+</div>

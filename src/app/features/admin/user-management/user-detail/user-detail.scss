@@ -1,0 +1,205 @@
+// Layout the User Activity design (frames 2a to 2c) draws inline. Tokens only;
+// cards, tiles, badges and buttons are the global app classes.
+.ud {
+  &__header {
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__who {
+    font-size: 0.875rem;
+    color: var(--app-gray-600);
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    @media (min-width: 768px) {
+      margin-left: auto;
+    }
+  }
+
+  &__stats {
+    @media (max-width: 767px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  // A date is longer than a count; at the tile's own size it breaks in three.
+  &__when {
+    font-size: 1.35rem;
+  }
+
+  &__journey {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__step {
+    flex: 1 1 120px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+  }
+
+  &__step-bar {
+    height: 6px;
+    margin-bottom: 8px;
+    border-radius: 3px;
+    background: var(--app-border);
+  }
+
+  &__step--done &__step-bar {
+    background: var(--app-text-primary);
+  }
+
+  &__step--now &__step-bar {
+    background: var(--color-primary);
+  }
+
+  &__step-name {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__step--later &__step-name {
+    color: var(--app-text-muted);
+  }
+
+  &__step-when {
+    color: var(--app-gray-600);
+  }
+
+  &__step-note {
+    color: var(--app-text-muted);
+  }
+
+  &__columns {
+    display: grid;
+    gap: var(--app-gap);
+    align-items: start;
+
+    @media (min-width: 1200px) {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-gap);
+    min-width: 0;
+  }
+
+  &__shown {
+    margin-left: auto;
+  }
+
+  &__day {
+    margin: 0;
+    padding: 14px 0 4px;
+    font-size: 0.8rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    color: var(--app-gray-600);
+
+    &:first-of-type {
+      padding-top: 0;
+    }
+  }
+
+  &__events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__event {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-top: 1px solid var(--app-border);
+    font-size: 0.875rem;
+  }
+
+  &__time {
+    color: var(--app-gray-600);
+  }
+
+  &__detail {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--app-text-muted);
+  }
+
+  &__more {
+    margin-top: 14px;
+  }
+
+  &__copy {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  &__note {
+    margin: 14px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--app-text-muted);
+  }
+
+  &__copy + &__note {
+    margin-top: 6px;
+  }
+
+  &__facts {
+    margin: 0;
+
+    & + & {
+      margin-top: 14px;
+      padding-top: 5px;
+      border-top: 1px solid var(--app-border);
+    }
+  }
+
+  &__fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    font-size: 0.875rem;
+
+    & + & {
+      border-top: 1px solid var(--app-border);
+    }
+
+    dt {
+      color: var(--app-gray-600);
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+}

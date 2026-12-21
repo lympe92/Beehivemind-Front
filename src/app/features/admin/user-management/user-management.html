@@ -1,92 +1,183 @@
 <div class="app-page">
   <div class="app-page-header">
     <h1 class="app-page-title">Users</h1>
-    <span class="app-page-meta">{{ users().length }} of {{ total() | number }}</span>
+    <span class="app-page-meta">
+      {{ total() | number }} {{ total() === 1 ? 'user' : 'users' }}
+      @if (hiddenTests(); as hidden) { · {{ hidden | number }} test {{ hidden === 1 ? 'account' : 'accounts' }} hidden }
+    </span>
   </div>
 
-  <!-- Filters -->
+  <!-- The journey's six steps, counted over everyone the filters match -->
+  @if (summary(); as s) {
+    <div class="admin-stats um__stats">
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot admin-stat__dot--accent"></span>Signed up</span>
+        <span class="admin-stat__value">{{ s.signed_up | number }}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Confirmed</span>
+        <span class="admin-stat__value">{{ s.confirmed | number }}</span>
+        @if (s.total - s.confirmed; as never) { <span class="admin-stat__sub">{{ never | number }} never did</span> }
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Signed in</span>
+        <span class="admin-stat__value">{{ s.signed_in | number }}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Apiary</span>
+        <span class="admin-stat__value">{{ s.apiary | number }}</span>
+        @if (s.stopped_before_apiary; as stopped) { <span class="admin-stat__sub">{{ stopped | number }} stopped before it</span> }
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>First record</span>
+        <span class="admin-stat__value">{{ s.first_record | number }}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Came back</span>
+        <span class="admin-stat__value">{{ s.came_back | number }}</span>
+        <span class="admin-stat__sub">on another day</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Have the app</span>
+        <span class="admin-stat__value">{{ s.app.users | number }}</span>
+        @if (s.app.users) { <span class="admin-stat__sub">{{ s.app.iphone | number }} iPhone · {{ s.app.android | number }} Android</span> }
+      </div>
+    </div>
+  }
+
+  <!-- Filters: each one is in the URL -->
   <div class="fb">
     <div class="fb__group">
       <label class="fb__label" for="users-search">Search</label>
-      <input
-        id="users-search"
-        type="search"
-        class="app-input"
-        placeholder="Name or email"
-        [(ngModel)]="search"
-        (keyup.enter)="onSearch()" />
+      <input id="users-search" type="search" class="app-input" placeholder="Name or email"
+             [value]="filters().search ?? ''" (change)="setFilter('search', $event)" />
     </div>
+    @if (isAtLeastAdmin()) {
+      <div class="fb__group">
+        <label class="fb__label" for="users-step">Stopped at</label>
+        <select id="users-step" class="fb__select" (change)="setFilter('step', $event)">
+          <option value="">Any step</option>
+          @for (s of steps; track s.key) {
+            <option [value]="s.key" [selected]="filters().step === s.key">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="fb__group">
+        <label class="fb__label" for="users-app">App</label>
+        <select id="users-app" class="fb__select" (change)="setFilter('app', $event)">
+          <option value="">With or without</option>
+          <option value="with" [selected]="filters().app === 'with'">With the app</option>
+          <option value="iphone" [selected]="filters().app === 'iphone'">iPhone</option>
+          <option value="android" [selected]="filters().app === 'android'">Android</option>
+          <option value="without" [selected]="filters().app === 'without'">Without the app</option>
+        </select>
+      </div>
+      <div class="fb__group">
+        <label class="fb__label" for="users-active">Last active</label>
+        <select id="users-active" class="fb__select" (change)="setFilter('active', $event)">
+          <option value="">Any time</option>
+          <option value="7" [selected]="filters().active === '7'">Last 7 days</option>
+          <option value="30" [selected]="filters().active === '30'">Last 30 days</option>
+          <option value="not_30" [selected]="filters().active === 'not_30'">Over 30 days ago</option>
+          <option value="never" [selected]="filters().active === 'never'">Never</option>
+        </select>
+      </div>
+    }
     <div class="fb__group">
-      <label class="fb__label" for="users-status">Status</label>
-      <select id="users-status" class="fb__select" [(ngModel)]="statusFilter" (change)="onSearch()">
-        <option value="">All statuses</option>
-        <option value="active">Active</option>
-        <option value="suspended">Suspended</option>
-        <option value="banned">Banned</option>
+      <label class="fb__label" for="users-plan">Plan</label>
+      <select id="users-plan" class="fb__select" (change)="setFilter('plan', $event)">
+        <option value="">All plans</option>
+        <option value="free" [selected]="filters().plan === 'free'">Free</option>
+        <option value="pro" [selected]="filters().plan === 'pro'">Pro</option>
+        <option value="pro_unlimited" [selected]="filters().plan === 'pro_unlimited'">Pro Unlimited</option>
+        <option value="enterprise" [selected]="filters().plan === 'enterprise'">Enterprise</option>
       </select>
     </div>
     <div class="fb__group">
-      <label class="fb__label" for="users-plan">Plan</label>
-      <select id="users-plan" class="fb__select" [(ngModel)]="planFilter" (change)="onSearch()">
-        <option value="">All plans</option>
-        <option value="free">Free</option>
-        <option value="pro">Pro</option>
-        <option value="pro_unlimited">Pro Unlimited</option>
-        <option value="enterprise">Enterprise</option>
+      <label class="fb__label" for="users-status">Status</label>
+      <select id="users-status" class="fb__select" (change)="setFilter('status', $event)">
+        <option value="">All statuses</option>
+        <option value="active" [selected]="filters().status === 'active'">Active</option>
+        <option value="suspended" [selected]="filters().status === 'suspended'">Suspended</option>
+        <option value="banned" [selected]="filters().status === 'banned'">Banned</option>
+      </select>
+    </div>
+    <div class="fb__group">
+      <label class="fb__label" for="users-tests">Test accounts</label>
+      <select id="users-tests" class="fb__select" (change)="setFilter('tests', $event)">
+        <option value="">Hidden</option>
+        <option value="shown" [selected]="filters().tests === 'shown'">Shown</option>
+        <option value="only" [selected]="filters().tests === 'only'">Only these</option>
       </select>
     </div>
   </div>
 
   @if (error()) {
-    <app-error [message]="error()!" [retry]="true" (retried)="loadUsers()" />
+    <app-error [message]="error()!" [retry]="true" (retried)="load()" />
   } @else {
     <app-card [flush]="true">
       <app-data-table
-        [columns]="columns"
+        [columns]="columns()"
         [rows]="users()"
         [loading]="loading()"
-        [showActions]="isAtLeastModerator()"
+        [clickableRows]="true"
+        [pagination]="pagination()"
+        (pageChange)="goToPage($event)"
+        (rowClick)="open($event)"
         emptyMessage="No users match those filters.">
 
         <ng-template #cellTpl let-row let-col="col">
           @switch (col.key) {
             @case ('name') {
-              <!-- The members card's name-over-detail cell: the team is a fact
-                   about the person, not a column of its own. -->
+              <!-- The name is a link, so the row opens from the keyboard and in a new tab. -->
               <div class="team__who">
-                <span class="team__name">{{ row.name }} {{ row.surname }}</span>
-                @if (teamLine(row); as line) {
-                  <span class="team__email">{{ line }}</span>
+                <a class="team__name" [routerLink]="['/admin/users', row.id]" [state]="listState()" (click)="$event.stopPropagation()">{{ row.name }} {{ row.surname }}</a>
+                <span class="team__email">{{ row.email }}</span>
+                @if (teamLine(row); as line) { <span class="team__email">{{ line }}</span> }
+                @if (row.status !== 'active' || row.is_test) {
+                  <span>
+                    @if (row.status !== 'active') { <span class="app-badge app-badge--{{ row.status }}">{{ row.status }}</span> }
+                    @if (row.is_test) { <span class="app-badge app-badge--neutral">Test</span> }
+                  </span>
                 }
               </div>
             }
-            <!-- A plan is a fact about an account, not a state: the outlined
-                 neutral badge. An editor's is the owner's, and says so. -->
-            @case ('plan') {
-              <span class="app-badge app-badge--neutral">{{ row.plan }}</span>
-              @if (row.team?.role === 'editor') { <span class="dt__muted">via owner</span> }
+            @case ('journey') {
+              @if (row.activity; as a) { <app-journey-track [step]="a.step" [done]="a.done" /> }
             }
-            @case ('status') { <span class="app-badge app-badge--{{ row.status }}">{{ row.status }}</span> }
+            @case ('last_active') {
+              @if (row.activity?.last_active_at; as at) {
+                <div class="team__who dt__nowrap">
+                  <span class="team__name">{{ momentLabel(at) }}</span>
+                  <span class="team__email">{{ lastActiveFrom(row.activity.last_active_source) }}</span>
+                </div>
+              } @else { <span class="dt__muted">Never</span> }
+            }
+            @case ('app') {
+              @if (row.activity?.apps?.length) {
+                <div class="team__who dt__nowrap">
+                  <span class="team__name">{{ appNames(row.activity) }}</span>
+                  <span class="team__email">{{ appDetail(row.activity) }}</span>
+                </div>
+              } @else { <span class="dt__muted">Never signed in</span> }
+            }
+            @case ('hives') { {{ row.activity?.hives | number }} }
+            @case ('records') {
+              <div class="team__who dt__nowrap">
+                <span class="team__name">{{ row.activity?.records | number }}</span>
+                @if (row.activity?.app_records; as n) { <span class="team__email">{{ n | number }} from the app</span> }
+              </div>
+            }
             @case ('email_verified') {
               @if (row.email_verified) { Yes } @else { <span class="dt__muted">No</span> }
             }
-            @case ('created_at') { {{ row.created_at | slice:0:10 }} }
-            @default { {{ row[col.key] ?? '—' }} }
-          }
-        </ng-template>
-
-        <ng-template #actionsTpl let-row>
-          @if (!row.email_verified) {
-            <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="forceConfirm(row.id)">Confirm email</button>
-          }
-          @if (row.status !== 'active') {
-            <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="updateStatus(row.id, 'active')">Activate</button>
-          } @else {
-            <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="openSuspend(row)">Suspend</button>
-            <button type="button" class="app-btn app-btn--danger app-btn--sm" (click)="banUser(row)">Ban</button>
-          }
-          @if (isAtLeastAdmin()) {
-            <button type="button" class="app-btn app-btn--danger app-btn--sm" (click)="deleteUser(row)">Delete</button>
+            @case ('created_at') { <span class="dt__nowrap">{{ row.created_at | date: 'd MMM y' }}</span> }
+            <!-- A plan is a fact about an account, not a state: the outlined
+                 neutral badge. An editor's is the owner's, and says so. -->
+            @case ('plan') {
+              <span class="app-badge app-badge--neutral">{{ planLabel(row.plan) }}</span>
+              @if (row.team?.role === 'editor') { <span class="dt__muted">&ngsp;via owner</span> }
+            }
           }
         </ng-template>
 

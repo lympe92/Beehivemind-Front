@@ -1,0 +1,9 @@
+<ul class="bars">
+  @for (bar of bars(); track bar.label) {
+    <li class="bars__row">
+      <span>{{ bar.label }}</span>
+      <span class="bars__track" aria-hidden="true"><span class="bars__fill" [style.width.%]="bar.width"></span></span>
+      <span class="bars__value">{{ bar.value | number }}</span>
+    </li>
+  }
+</ul>

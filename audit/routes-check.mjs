@@ -29,6 +29,7 @@ const CASES = [
   ['user',  '/user/beehives',             'app-user-layout'],
   ['admin', '/admin/dashboard',           'app-admin-layout'],
   ['admin', '/admin/users',               'app-admin-layout'],
+  ['admin', '/admin/users/1',             'app-user-detail'],
   ['admin', '/admin/blog',                'app-admin-layout'],
   ['admin', '/admin/blog/new',            'app-admin-layout'],
   ['admin', '/admin/blog/categories',     'app-admin-layout'],
