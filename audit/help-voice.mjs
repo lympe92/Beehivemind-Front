@@ -12,6 +12,7 @@
      node help-voice.mjs lines [--only=feeding,harvest]   what is missing → help-voice/scripts/<id>.txt
      node help-voice.mjs split <id> 4.1 9.6 …             cuts takes/<id>.mp3 near those seconds
      node help-voice.mjs status                            spoken / missing, per scene
+     node help-voice.mjs book                              everything the videos say, as Markdown on stdout
 
    A cut is given roughly (the pause between two sentences of the script); it is
    moved to the middle of the nearest silence, and refused when there is none.
@@ -118,7 +119,21 @@ async function main() {
     return;
   }
 
-  console.log('usage: node help-voice.mjs lines|status [--only=a,b]  |  split <id> <seconds…>');
+  if (command === 'book') {
+    // Everything the videos say, as one Markdown document: for reading and discussing, not for the recorder.
+    const out = [];
+    for (const [id, scene] of scenes) {
+      const film = path.join(HERE, '..', 'src', 'assets', 'help', `${id}.mp4`);
+      const lines = await sceneLines(scene);
+      out.push(`## ${id}`, '', `- File: \`src/assets/help/${id}.mp4\`${existsSync(film) ? `, ${Math.round(seconds(film))} s` : ' (not recorded)'}`, `- Starts on: \`${scene.path}\``, '',
+        '| # | Says | Seconds |', '|---|---|---|',
+        ...lines.map((l, i) => `| ${i + 1} | ${l} | ${voiceFile(l) ? seconds(voiceFile(l)).toFixed(1) : 'no voice'} |`), '');
+    }
+    process.stdout.write(out.join('\n'));
+    return;
+  }
+
+  console.log('usage: node help-voice.mjs lines|status [--only=a,b]  |  split <id> <seconds…>  |  book');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

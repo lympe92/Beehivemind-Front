@@ -137,12 +137,12 @@ async function director(page, scene = {}) {
     track,
     wait: sleep,
     /** A caption, held for `ms` when given; `{ top: true }` when what it describes is at the foot of the page.
-        A scene with `captions: 'aside'` keeps them left of the corner where the guide's panel sits. */
-    async say(text, ms = 0, { top = false, voice } = {}) {
+        A scene with `captions: 'aside'` (or one caption with `{ aside: true }`) keeps them left of the corner where the guide's panel sits. */
+    async say(text, ms = 0, { top = false, aside = false, voice } = {}) {
       // A caption waits for the sentence before it to end: one voice, never two at once.
       const left = track.busyUntil - performance.now();
       if (left > 0) await sleep(left);
-      await page.evaluate((t, up, aside) => window.__vid.say(t, up, aside), text, top, scene.captions === 'aside');
+      await page.evaluate((t, up, aside) => window.__vid.say(t, up, aside), text, top, aside || scene.captions === 'aside');
       const file = text && !args.silent ? voiceFile(voice ?? spoken(text)) : null;
       if (file) {
         const now = performance.now();
@@ -221,6 +221,13 @@ async function director(page, scene = {}) {
         i.dispatchEvent(new Event('change', { bubbles: true }));
       }, iso);
       await sleep(400);
+    },
+    /** Another page of the app, through its router: the caption and the pointer stay, as they would not across a reload. */
+    async go(to, ms = 1200) {
+      await page.evaluate((url) => { history.pushState(null, '', url); dispatchEvent(new PopStateEvent('popstate', { state: null })); }, to);
+      await page.waitForFunction((url) => location.pathname === url.split('?')[0], { timeout: 10000 }, to).catch(() => { throw new Error(`did not reach ${to}`); });
+      await sleep(ms);
+      await page.evaluate(() => window.__vid.raise());
     },
     /** Scrolls the page's own scroller to `y`. */
     async scroll(y) {

@@ -864,3 +864,60 @@ Object.assign(SCENES, {
     },
   },
 });
+
+/* ── The welcome video ───────────────────────────────────────
+   One minute across the whole app, for the first row of "Getting started" and
+   the top of the public help center (brief HELP-CENTER-AND-VIDEOS-2026-12-24).
+   The account has records to show, and a guide that has not been started. */
+
+Object.assign(SCENES, {
+  welcome: {
+    path: '/user/dashboard',
+    account({ summary, user }) {
+      Object.assign(summary, NOTHING, { onboarding: null, onboarding_progress: { seen: ['wizard'], panel: 'open' } });
+      Object.assign(user, { onboarding: null, onboarding_progress: { seen: ['wizard'], panel: 'open' } });
+    },
+    write: (...args) => SCENES.inspections.write(...args),
+    async run(v) {
+      await v.say('This is BeehiveMind: one place for everything you know about your bees.', 4600);
+      await v.go('/user/apiary');
+      await v.say('Start with your apiaries, and the hives in each one.', 2600);
+      await v.go('/user/apiary/1');
+      await v.wait(1600);
+      await v.go('/user/inspections');
+      await v.click(await v.el('button', '+ Add Record'));
+      await v.wait(500);
+      await v.say('After a visit, record what you saw in each hive.');
+      await v.choose(await v.field('Apiary', D), 'Kalamos North');
+      await v.choose(await v.field('Beehive', D), '12');
+      await v.date(await v.field('Date', D), TODAY);
+      for (const [label, value] of [['Frames', '10'], ['Population', '7'], ['Pollen', '2'], ['Honey', '5'], ['Egg', '3'], ['Closed Brood', '3']]) {
+        // Set, not typed key by key: this video only passes through the form.
+        await v.date(await v.field(label, D), value);
+      }
+      await v.click(await dialogButton(v, 'Save'));
+      await v.wait(1600);
+      await v.say('The app reads every inspection, and tells you which hives need attention and what to do first.');
+      await v.click(await v.inside(await row(v, 'Survival'), 'button', 'Open the diagnosis of this inspection'));
+      await v.wait(4400);
+      await v.click(await dialogButton(v, 'Close'));
+      await v.go('/user/treatments');
+      await v.say('Plan a treatment once, and every dose still to give waits on your to-do list.', 2400);
+      await v.go('/user/todo/list');
+      await v.wait(2600);
+      await v.go('/user/feeding');
+      await v.say('Feeding, harvests and costs are kept the same way, so you can see what the bees gave and what they cost.', 1700);
+      await v.go('/user/harvest');
+      await v.wait(1700);
+      await v.go('/user/financial');
+      await v.wait(2400);
+      await v.go('/app');
+      await v.say('In the field, the phone app records an inspection from your voice, while your hands stay on the frames.', 5400, { top: true });
+      await v.go('/user/dashboard');
+      await v.say('Getting started, in the corner, takes you through all of this, one step at a time.', 0, { aside: true });
+      await v.click(await v.el('.user-sidebar a, .user-sidebar button, nav a, nav button', 'Getting started', { has: true }));
+      await v.point(await v.named('Start the Apiary and hive tutorial'));
+      await v.wait(4800);
+    },
+  },
+});
