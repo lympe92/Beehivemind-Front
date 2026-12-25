@@ -83,10 +83,13 @@ export const SCENES = {
       await v.say('The calendar: your inspections on the days they were made.', 3400);
       await v.say('The arrows move through time. "Today" brings you back.');
       const previous = await v.named('Previous');
-      await v.click(previous);
-      await v.wait(700);
-      await v.click(previous);
-      await v.wait(2600);
+      // Back to the last month that has an inspection, however long ago the mock's dates now are.
+      for (let i = 0; i < 12; i++) {
+        await v.click(previous);
+        await v.wait(700);
+        if (await v.page.$('.cal-event')) break;
+      }
+      await v.wait(1900);
       await v.say('"Month", "Week" and "Day" change how much time is on screen.');
       await v.click(await v.el('button', 'Week'));
       await v.wait(2400);
@@ -515,3 +518,349 @@ async function costForm(v) {
   await v.type(await v.field('Amount', D), '70');
   await v.wait(1400);
 }
+
+/* ── The tutorials of "Getting started" ─────────────────────
+   One scene per tutorial (core/onboarding/tutorials.ts), `tutorial-<id>`. Where a
+   page's scene shows every control of one page, these follow the guide: the panel
+   in the corner, its step's button, the real form, the tick. Each starts from the
+   account that tutorial meets (`account`): the ones before it done, itself not.
+   Captions sit left of centre, clear of the panel. */
+
+const ORDER = ['apiary', 'feeding', 'treatments', 'inspection', 'harvest', 'costs', 'around'];
+const NOTHING = { apiaries: 0, beehives: 0, inspections: 0, feedings: 0, harvests: 0, treatment_types: 0, treatment_sessions: 0, treatment_doses_done: 0, costs: 0, cost_categories: 0, team_members: 0, pending_invitations: 0 };
+const HAS = {
+  apiary: { apiaries: 3, beehives: 6 },
+  feeding: { feedings: 3 },
+  treatments: { treatment_types: 3, treatment_sessions: 2, treatment_doses_done: 2 },
+  inspection: { inspections: 6 },
+  harvest: { harvests: 3 },
+  costs: { costs: 4, cost_categories: 4 },
+};
+
+/** The account a tutorial starts from; `empty` names the lists its pages must find empty. */
+const before = (id, empty = []) => ({ list, summary, user }) => {
+  const seen = ['wizard', ...(ORDER.indexOf(id) > ORDER.indexOf('inspection') ? ['diagnosis'] : [])];
+  Object.assign(summary, NOTHING, ...ORDER.slice(0, ORDER.indexOf(id)).map((t) => HAS[t]), { onboarding: 'active', onboarding_progress: { seen, panel: 'open' } });
+  Object.assign(user, { onboarding: 'active', onboarding_progress: { seen: [...seen], panel: 'open' } });
+  for (const route of empty) list(route).length = 0;
+};
+
+const EVERYTHING = ['apiaries', 'beehives', 'inspections', 'inspections/avg', 'diagnosis/records', 'feeding', 'harvest', 'treatment-types', 'treatment-sessions', 'agenda', 'costs', 'cost-categories'];
+/** No inspection yet: the dashboard has nothing to list or chart. */
+const UNINSPECTED = ['inspections', 'inspections/avg', 'diagnosis/records'];
+const guide = (v, text) => v.el('app-getting-started button', text);
+
+Object.assign(SCENES, {
+  'tutorial-apiary': {
+    path: '/user/dashboard',
+    captions: 'aside',
+    account: before('apiary', EVERYTHING),
+    write(method, route, body, list, summary) {
+      if (method !== 'POST') return {};
+      if (route === 'apiaries') {
+        const created = SCENES.apiaries.write(method, route, body, list);
+        // The API creates the hives the form asks for with the apiary.
+        const hives = list('beehives');
+        const count = Number(body.hives_number) || 0;
+        hives.push(...Array.from({ length: count }, (_, i) => ({ id: 100 + hives.length + i, uuid: `bhm-new-${hives.length + i}`, number: hives.length + i + 1, apiary_id: created.id, queen: null })));
+        summary.apiaries += 1;
+        summary.beehives += count;
+        return created;
+      }
+      if (route === 'beehives') {
+        const created = SCENES.beehives.write(method, route, body, list);
+        summary.beehives += created.length;
+        return created;
+      }
+      return {};
+    },
+    async run(v) {
+      await v.say('A new account opens with Getting started in the corner: seven short tutorials.', 4200);
+      await v.say('The first one sets up an apiary and its hive.');
+      await v.click(await v.named('Start the Apiary and hive tutorial'));
+      await v.wait(2600);
+      await v.say('An apiary is the place where your hives stand. The step\'s button opens the real form.');
+      await v.click(await guide(v, 'Add apiary'));
+      await v.wait(1500);
+      await v.say('Give it a name, enter one hive, and click the map to mark where it is.');
+      await v.type(await v.field('Name', D), 'Hillside yard');
+      await v.type(await v.field('Hives', D), '1');
+      await v.el(`${D} google-map .gm-style`, null, { timeout: 20000 });
+      await v.wait(1200);
+      await v.click(await v.el(`${D} .apiary-form__map`), { dx: 0.47, dy: 0.42 });
+      await v.wait(1600);
+      await v.say('Save. The apiary is listed, and its first hive is created with it.');
+      await v.click(await dialogButton(v, 'Add'));
+      await row(v, 'Hillside yard');
+      await v.wait(3200);
+      await v.say('Both steps tick themselves, and the guide suggests the next tutorial.');
+      await v.point(await v.el('app-getting-started .gs-finished'));
+      await v.wait(4000);
+      await v.say('More hives are added on Beehives: choose the apiary, enter how many, press Create.');
+      await v.click(await v.el('.user-sidebar a, nav a', 'Beehives', { has: true }));
+      await v.wait(1400);
+      await v.choose('app-filter-bar select', 'Hillside yard');
+      await v.type('#bh-count', '2');
+      await v.click(await v.el('button', 'Create'));
+      await v.wait(4200);
+    },
+  },
+});
+
+/** The guide's list is on screen: say which tutorial this is and open it. */
+async function startTutorial(v, title, intro) {
+  await v.say(intro);
+  await v.point(await v.named(`Start the ${title} tutorial`));
+  await v.wait(1800);
+  await v.click(await v.named(`Start the ${title} tutorial`));
+  await v.wait(1600);
+}
+
+Object.assign(SCENES, {
+  'tutorial-feeding': {
+    path: '/user/dashboard',
+    captions: 'aside',
+    account: before('feeding', ['feeding', ...UNINSPECTED]),
+    write(method, route, body, list, summary) {
+      const created = SCENES.feeding.write(method, route, body, list);
+      if (method === 'POST') summary.feedings += created.length;
+      return created;
+    },
+    async run(v) {
+      await startTutorial(v, 'Feeding', 'The Feeding tutorial is one step: record what you gave your hives.');
+      await v.say('A feeding is what you gave on one day: the kind of food and the quantity per hive.');
+      await v.point(await guide(v, 'Add feeding'));
+      await v.wait(3200);
+      await v.click(await guide(v, 'Add feeding'));
+      await v.wait(1200);
+      await v.say('Choose the apiary and the date, then the food and how much each hive got.');
+      await v.choose(await v.field('Apiary', D), 'Kalamos North');
+      await v.date(await v.field('Date', D), TODAY);
+      await v.choose(await v.field('Feeding Type', D), 'Stimulation');
+      await v.choose(await v.field('Food Type', D), 'Sugar Syrup');
+      await v.type(await v.field('Qty / Beehive', D), '2');
+      await v.choose(await v.field('Unit', D), 'Lt');
+      await v.say('Leave the hive on "All beehives" to record it for the whole apiary.');
+      await v.point(await v.field('Beehive', D));
+      await v.wait(3000);
+      await v.say('Save. Every hive of the apiary gets its own record, and the step ticks itself.');
+      await v.click(await dialogButton(v, 'Save'));
+      await v.wait(4200);
+      await v.say('Feeding lists every record by date. The filter at the top narrows it to one apiary or one hive.');
+      await v.point('app-filter-bar select');
+      await v.wait(4200);
+    },
+  },
+
+  'tutorial-treatments': {
+    path: '/user/dashboard',
+    captions: 'aside',
+    account: before('treatments', ['treatment-types', 'treatment-sessions', 'agenda', ...UNINSPECTED]),
+    write(method, route, body, list, summary) {
+      if (method === 'POST' && route === 'treatment-types') {
+        summary.treatment_types += 1;
+        return SCENES.treatments.write(method, route, body, list);
+      }
+      if (method === 'POST' && route === 'treatment-sessions') {
+        const created = SCENES.treatmentSessions.write(method, route, body, list);
+        const apiary = list('apiaries').find((a) => a.id === created.apiary_id);
+        // Its one dose is on the To-Do list, as the API would put it.
+        list('agenda').push({ type: 'treatment', title: `${created.treatment_type.name} — dose 1`, subtitle: `${apiary?.name} · ${created.beehive_ids?.length ?? 2} hives`, scheduled_date: created.start_date, is_overdue: false, entity_type: 'treatment_instance', entity_id: created.instances[0].id, session_id: created.id, apiary_id: created.apiary_id });
+        summary.treatment_sessions += 1;
+        return created;
+      }
+      if (route.startsWith('treatment-instances/')) {
+        summary.treatment_doses_done += 1;
+        return SCENES.todoList.write(method, route, body, list);
+      }
+      return {};
+    },
+    async run(v) {
+      await startTutorial(v, 'Treatments', 'The Treatments tutorial has three steps: describe a treatment, apply it, and tick a dose.');
+      await v.say('A treatment type is the treatment written down once: its name, the disease, the product and the dose.');
+      await v.click(await guide(v, 'Add treatment type'));
+      await v.wait(1200);
+      await v.type(await v.field('Name', D), 'Thymol gel');
+      await v.choose(await v.field('Disease', D), 'Varroa');
+      await v.type(await v.field('Product', D), 'Thymol 25%');
+      await v.type(await v.field('Dose', D), '1 tray');
+      await v.wait(1000);
+      await v.click(await dialogButton(v, 'Create'));
+      await v.wait(2600);
+      await v.say('A session is that type applied to the hives you tick, from a start date.');
+      await v.click(await guide(v, 'Apply treatment'));
+      await v.wait(1200);
+      await v.date(await v.field('Start date', D), TODAY);
+      await v.choose(await v.field('Apiary', D), 'Parnitha Ridge');
+      await v.wait(2000);
+      await v.click(await dialogButton(v, 'Apply treatment'));
+      await v.wait(2600);
+      await v.say('Every dose still to give is on the To-Do list with its date.');
+      await v.click(await guide(v, 'Open To-Do'));
+      await v.wait(2600);
+      await v.say('Tick it there once the hives are treated. That was the last step.');
+      await v.click('.todo-row__check');
+      await v.wait(4000);
+      await v.say('Treatment Sessions shows each session, its doses and how many are done.');
+      await v.point(await v.el('app-getting-started .gs-finished'));
+      await v.wait(4200);
+    },
+  },
+
+  'tutorial-inspection': {
+    path: '/user/dashboard',
+    captions: 'aside',
+    account(ctx) {
+      // The reading the mock answers with is hive 14's, so that is the hive inspected.
+      this.kept = { inspection: { ...ctx.list('inspections')[3] }, reading: { ...ctx.list('diagnosis/records')[0] } };
+      before('inspection', UNINSPECTED)(ctx);
+      // The reading it opens is of the inspection just saved.
+      const full = ctx.list('diagnosis/records/504');
+      Object.assign(full, { date: TODAY, record: { ...full.record, date: TODAY } });
+    },
+    write(method, route, body, list, summary) {
+      if (method !== 'POST') return {};
+      const created = { ...this.kept.inspection, added_by: undefined, ...body };
+      list('inspections').unshift(created);
+      list('diagnosis/records').push({ ...this.kept.reading, date: created.date });
+      summary.inspections += 1;
+      return created;
+    },
+    async run(v) {
+      await startTutorial(v, 'Inspection and diagnosis', 'Inspection and diagnosis: record what you saw in a hive, then read what it needs.');
+      await v.say('At the hive, the phone app records an inspection by voice. At a desk, the form takes the same readings.');
+      await v.point(await v.el('app-getting-started .gs-box'));
+      await v.wait(4600);
+      await v.say('One hive, one date, and what you counted on its frames.');
+      await v.click(await guide(v, 'Add inspection'));
+      await v.wait(1200);
+      await v.choose(await v.field('Apiary', D), 'Kalamos North');
+      await v.choose(await v.field('Beehive', D), '14');
+      await v.date(await v.field('Date', D), TODAY);
+      for (const [label, value] of [['Frames', '8'], ['Population', '3'], ['Pollen', '1'], ['Honey', '1'], ['Egg', '1'], ['Closed Brood', '1']]) {
+        await v.type(await v.field(label, D), value);
+      }
+      await v.wait(800);
+      await v.click(await dialogButton(v, 'Save'));
+      await v.wait(2600);
+      await v.say('The inspection is read by rules the moment it is saved. Its Status badge opens the reading.');
+      await v.point(await v.named('Open the diagnosis of this inspection'));
+      await v.wait(3400);
+      await v.click(await guide(v, 'Open the diagnosis'));
+      await v.wait(1600);
+      await v.say('The risks, what to do, what to avoid and why.');
+      await v.wait(5200);
+      await v.click(await dialogButton(v, 'Close'));
+      await v.wait(1400);
+      await v.say('Every inspection is read the same way. Hives that need you are listed on the dashboard.');
+      await v.point(await v.el('app-getting-started .gs-finished'));
+      await v.wait(4400);
+    },
+  },
+
+  'tutorial-harvest': {
+    path: '/user/dashboard',
+    captions: 'aside',
+    account: before('harvest', ['harvest']),
+    write(method, route, body, list, summary) {
+      const created = SCENES.harvest.write(method, route, body, list);
+      if (method === 'POST') summary.harvests += created.length;
+      return created;
+    },
+    async run(v) {
+      await startTutorial(v, 'Harvest', 'The Harvest tutorial is one step: record what you took.');
+      await v.say('A harvest is what you took on one day: honey, pollen, royal jelly or propolis, and the total quantity.');
+      await v.point(await guide(v, 'Add harvest'));
+      await v.wait(3600);
+      await v.click(await guide(v, 'Add harvest'));
+      await v.wait(1200);
+      await v.say('Choose the apiary and the date, then the product and the total you took.');
+      await v.choose(await v.field('Apiary', D), 'Kalamos North');
+      await v.date(await v.field('Date', D), TODAY);
+      await v.choose(await v.field('Type', D), 'Honey');
+      await v.type(await v.field('Description (honey only)', D), 'Thyme');
+      await v.type(await v.field('Total Quantity', D), '48');
+      await v.choose(await v.field('Unit', D), 'Kg');
+      await v.wait(1200);
+      await v.say('Save. The total is shared out among the hives of the apiary.');
+      await v.click(await dialogButton(v, 'Save'));
+      await v.wait(4200);
+      await v.say('Harvest lists every record by date, and Export downloads what the filter shows.');
+      await v.point(await v.el('app-export-menu button'));
+      await v.wait(4200);
+    },
+  },
+
+  'tutorial-costs': {
+    path: '/user/dashboard',
+    captions: 'aside',
+    account: before('costs', ['costs', 'cost-categories']),
+    write(method, route, body, list, summary) {
+      const created = SCENES.financial.write(method, route, body, list);
+      if (method === 'POST' && route === 'cost-categories') summary.cost_categories += 1;
+      if (method === 'POST' && route === 'costs') summary.costs += 1;
+      return created;
+    },
+    async run(v) {
+      await startTutorial(v, 'Costs', 'The Costs tutorial has two steps: a category, then an entry under it.');
+      await v.say('A category groups entries and marks them as income or outgoing.');
+      await v.click(await guide(v, 'Add category'));
+      await v.wait(1200);
+      await v.type(await v.field('Name', D), 'Queens');
+      await v.choose(await v.field('Type', D), 'Outgoing');
+      await v.wait(1400);
+      await v.click(await dialogButton(v, 'Save'));
+      await v.wait(2800);
+      await v.say('An entry is a date, a name, a category and an amount.');
+      await v.click(await guide(v, 'Add cost'));
+      await v.wait(1200);
+      await costForm(v);
+      await v.click(await dialogButton(v, 'Save'));
+      await v.wait(3200);
+      await v.say('Money coming in is entered the same way, under an income category.', 3800);
+      await v.say('The charts on Financials are drawn from these entries.');
+      await v.scroll(520);
+      await v.wait(4200);
+    },
+  },
+
+  'tutorial-around': {
+    path: '/user/inspections',
+    captions: 'aside',
+    account(ctx) {
+      before('around')(ctx);
+      // A team of one: inviting someone is still to do.
+      const team = ctx.list('team');
+      team.members.length = 0;
+      team.invitations.length = 0;
+      Object.assign(ctx.user.team, { member_count: 0 });
+    },
+    async run(v) {
+      await startTutorial(v, 'Around the app', 'The last tutorial is a walk around the app: where to look each day, and how to share your data or take it out.');
+      await v.say('The dashboard lists every hive whose latest diagnosis is serious. The charts under it follow your inspections.');
+      await v.click(await guide(v, 'Open the dashboard'));
+      await v.wait(4600);
+      await v.say('The calendar shows your inspections on the days they were made.');
+      await v.click(await guide(v, 'Open the calendar'));
+      await v.wait(4200);
+      await v.say('Your data, on Profile, downloads the whole account. Each records page has its own Export as well.');
+      await v.click(await guide(v, 'Open Your data'));
+      await v.wait(2400);
+      // The card's button is under the panel: Fold is what a person would press too.
+      await v.click(await v.named('Fold the getting started panel'));
+      await v.wait(900);
+      await v.click(await v.el('#your-data button.app-btn--primary'));
+      await v.wait(2600);
+      await v.click(await v.named('Open the getting started panel'));
+      await v.wait(1400);
+      await v.say('The data belongs to your team. A person you invite by email gets their own account in it.');
+      await v.click(await guide(v, 'Invite member'));
+      await v.wait(4200);
+      await v.click(await dialogButton(v, 'Cancel'));
+      await v.wait(1400);
+      await v.say('All seven tutorials are done. They stay under Getting started in the sidebar.');
+      await v.point(await v.el('app-getting-started .gs-finished'));
+      await v.wait(4600);
+    },
+  },
+});

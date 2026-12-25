@@ -8,15 +8,20 @@
      node help-videos.mjs                 every page
      node help-videos.mjs --only=feeding,harvest
      node help-videos.mjs --explore       no recording: a screenshot and the buttons of every page
+     node help-videos.mjs --silent        captions only, also where a caption has no voice yet
+   Every caption is also spoken: its sentence is looked up in help-voice/lines/ (see
+   help-voice.mjs, which says what is missing and cuts a spoken take into sentences).
+   A scene with an unspoken caption is not recorded unless --silent is given.
    The scenes are in help-video-scenes.mjs. */
 import puppeteer from 'puppeteer-core';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { mock, TEAM_SUMMARY } from './mocks.mjs';
+import { mock, ONBOARDING_SUMMARY, TEAM_SUMMARY } from './mocks.mjs';
 import { SCENES } from './help-video-scenes.mjs';
+import { sceneLines, seconds, spoken, voiceFile } from './help-voice.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = process.env.OUT || path.join(HERE, '..', 'src', 'assets', 'help');
@@ -53,6 +58,8 @@ const CORS = {
 };
 
 async function open(browser, scene) {
+  // A tutorial's scene starts from the account that tutorial meets: it empties lists and sets the guide's counts.
+  scene.account?.({ list, summary: ONBOARDING_SUMMARY, user: USER });
   const page = await browser.newPage();
   await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   if (args.debug) {
@@ -74,7 +81,17 @@ async function open(browser, scene) {
           let body = {};
           try { body = raw ? JSON.parse(raw) : {}; } catch { /* a form upload */ }
           // A scene's `write(method, route, body, list)` puts the new row where the page will read it back.
-          res = ok(scene.write?.(method, route.split('?')[0], body, list) ?? {});
+          const to = route.split('?')[0];
+          if (to === 'user/onboarding' || to === 'user/onboarding/progress') {
+            // The guide's own state, kept as the API keeps it: Fold, Close and the steps that are ticked by being seen.
+            const s = ONBOARDING_SUMMARY;
+            if (body.state) s.onboarding = body.state === 'closed' ? null : body.state;
+            if (body.panel) s.onboarding_progress.panel = body.panel;
+            if (body.seen) s.onboarding_progress.seen = [...new Set([...s.onboarding_progress.seen, ...body.seen])];
+            res = ok({ onboarding: s.onboarding, onboarding_progress: s.onboarding_progress });
+          } else {
+            res = ok(scene.write?.(method, to, body, list, ONBOARDING_SUMMARY) ?? {});
+          }
           if (args.debug) console.log('   write:', method, route, JSON.stringify(body).slice(0, 200));
         }
         const wrapped = res && res.status;
@@ -92,7 +109,7 @@ async function open(browser, scene) {
 }
 
 /** What a scene is written with: say a caption, point, press, type, wait. */
-async function director(page) {
+async function director(page, scene = {}) {
   // The caption and the pointer are popovers: CDK dialogs open in the top layer,
   // and only something shown after them sits over them. Headless Chrome draws no cursor.
   await page.evaluate(() => {
@@ -100,12 +117,12 @@ async function director(page) {
     const cur = document.createElement('div');
     cap.popover = 'manual';
     cur.popover = 'manual';
-    cap.style.cssText = 'position:fixed;inset:auto auto 16px 50%;margin:0;border:0;overflow:visible;transform:translateX(-50%);width:max-content;max-width:1300px;padding:12px 28px;border-radius:12px;background:#212121;color:#fff;font-size:24px;font-weight:500;line-height:1.3;font-family:inherit;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transition:opacity .25s;pointer-events:none';
+    cap.style.cssText = 'position:fixed;inset:auto auto 16px 50%;margin:0;border:0;overflow:visible;transform:translateX(-50%);width:max-content;max-width:1300px;padding:12px 28px;border-radius:12px;background:#212121;color:#fff;font-size:24px;font-weight:500;line-height:1.3;font-family:inherit;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;pointer-events:none';
     cur.style.cssText = 'position:fixed;inset:auto;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;overflow:visible;border-radius:50%;background:rgba(246,149,32,.55);border:2px solid #f69520;pointer-events:none;transition:transform .12s';
     document.body.append(cap, cur);
     window.__vid = {
       raise() { for (const e of [cap, cur]) { try { e.hidePopover(); } catch { /* not shown yet */ } e.showPopover(); } },
-      say(t, top) { cap.textContent = t; cap.style.opacity = t ? '1' : '0'; cap.style.inset = top ? '64px auto auto 50%' : 'auto auto 16px 50%'; this.raise(); },
+      say(t, top, aside) { cap.textContent = t; cap.style.opacity = t ? '1' : '0'; cap.style.inset = top ? '64px auto auto 50%' : aside ? 'auto 420px 16px 130px' : 'auto auto 16px 50%'; cap.style.transform = aside && !top ? 'none' : 'translateX(-50%)'; cap.style.margin = aside && !top ? '0 auto' : '0'; cap.style.maxWidth = aside ? '940px' : '1300px'; this.raise(); },
     };
     addEventListener('mousemove', (e) => { cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px'; }, true);
     addEventListener('mousedown', () => { cur.style.transform = 'scale(.6)'; }, true);
@@ -113,11 +130,27 @@ async function director(page) {
     window.__vid.raise();
   });
 
+  /** What was said and when, in ms from the first frame: the sound track is laid from it. */
+  const track = { lines: [], busyUntil: 0 };
   const v = {
     page,
+    track,
     wait: sleep,
-    /** A caption, held for `ms` when given; `{ top: true }` when what it describes is at the foot of the page. */
-    async say(text, ms = 0, { top = false } = {}) { await page.evaluate((t, up) => window.__vid.say(t, up), text, top); if (ms) await sleep(ms); },
+    /** A caption, held for `ms` when given; `{ top: true }` when what it describes is at the foot of the page.
+        A scene with `captions: 'aside'` keeps them left of the corner where the guide's panel sits. */
+    async say(text, ms = 0, { top = false, voice } = {}) {
+      // A caption waits for the sentence before it to end: one voice, never two at once.
+      const left = track.busyUntil - performance.now();
+      if (left > 0) await sleep(left);
+      await page.evaluate((t, up, aside) => window.__vid.say(t, up, aside), text, top, scene.captions === 'aside');
+      const file = text && !args.silent ? voiceFile(voice ?? spoken(text)) : null;
+      if (file) {
+        const now = performance.now();
+        track.lines.push({ file, shown: Date.now() / 1000 });
+        track.busyUntil = now + 150 + seconds(file) * 1000 + 350;
+      }
+      if (ms) await sleep(ms);
+    },
     /** The first visible element matching `selector` whose text is (or with `{ has: true }` contains) `text`, optionally the n-th. */
     async el(selector, text, { has = false, nth = 0, timeout = 10000 } = {}) {
       const handle = await page.waitForFunction((s, t, h, n) => {
@@ -204,14 +237,16 @@ async function director(page) {
       return h.asElement();
     },
     /** The field of a dialog or page by its label's words. */
-    field(label, scope = 'body') {
-      return page.evaluateHandle((l, s) => {
+    async field(label, scope = 'body') {
+      // Waited for: a step's button may still be on its way to the page whose dialog holds the field.
+      const found = await page.waitForFunction((l, s) => {
         const root = document.querySelector(s);
-        const lab = [...root.querySelectorAll('label, .form-label')].find((e) => e.textContent.replace(/\s+/g, ' ').trim().replace(/\s*\*$/, '').toLowerCase() === l.toLowerCase());
-        if (!lab) throw new Error(`no field "${l}" among: ` + [...root.querySelectorAll('label, .form-label')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+        const lab = root && [...root.querySelectorAll('label, .form-label')].find((e) => e.textContent.replace(/\s+/g, ' ').trim().replace(/\s*\*$/, '').toLowerCase() === l.toLowerCase());
+        if (!lab) return false;
         const wrap = lab.closest('.form-group, .form-field, app-form-input, app-form-select, app-form-textarea') ?? lab.parentElement;
-        return wrap.querySelector('input, select, textarea');
-      }, label, scope).then((h) => h.asElement());
+        return wrap.querySelector('input, select, textarea') ?? false;
+      }, { timeout: 10000 }, label, scope).catch(() => { throw new Error(`no field "${label}" in ${scope}`); });
+      return found.asElement();
     },
   };
   return v;
@@ -259,26 +294,72 @@ async function explore(browser, id, scene) {
   await page.close();
 }
 
+/** Chrome's own screencast, a frame for every change of the page, each kept with the time it was painted:
+    the film is assembled from those times, so a second of it is a second of the scene. (puppeteer's
+    page.screencast() stretches time, and not evenly: sound laid by the clock ran ahead of the picture.) */
+async function film(page, dir) {
+  mkdirSync(dir, { recursive: true });
+  const cdp = await page.createCDPSession();
+  const frames = [];
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    const file = path.join(dir, `${String(frames.length).padStart(6, '0')}.jpg`);
+    writeFileSync(file, Buffer.from(data, 'base64'));
+    frames.push({ file, time: metadata.timestamp });
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
+  return {
+    async stop() {
+      await cdp.send('Page.stopScreencast').catch(() => {});
+      const end = Date.now() / 1000;
+      await cdp.detach().catch(() => {});
+      if (frames.length < 2) throw new Error('the screencast sent no frames');
+      const list = frames.map((f, i) => `file '${f.file.replace(/\\/g, '/')}'\nduration ${Math.max(0.001, (frames[i + 1]?.time ?? end) - f.time).toFixed(4)}`).join('\n');
+      const file = path.join(dir, 'frames.txt');
+      writeFileSync(file, `${list}\nfile '${frames.at(-1).file.replace(/\\/g, '/')}'\n`);
+      return { list: file, start: frames[0].time };
+    },
+  };
+}
+
 async function record(browser, id, scene) {
+  if (!args.silent) {
+    const unspoken = (await sceneLines(scene)).filter((l) => !voiceFile(l));
+    if (unspoken.length) throw new Error(`${unspoken.length} caption(s) have no voice yet (node help-voice.mjs lines), or pass --silent`);
+  }
   const page = await open(browser, scene);
-  const v = await director(page);
+  const v = await director(page, scene);
   await page.mouse.move(W / 2, H / 2 - 40);
-  const webm = path.join(TMP, `${id}.webm`);
-  const rec = await page.screencast({ path: webm });
+  const rec = await film(page, path.join(TMP, id));
+  await sleep(600);
+  let taken;
   try {
     let timer;
-    await Promise.race([scene.run(v), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the scene ran over two minutes')), 120000); })]).finally(() => clearTimeout(timer));
+    await Promise.race([scene.run(v), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the scene ran over two minutes')), 150000); })]).finally(() => clearTimeout(timer));
     await v.say('');
-    await sleep(500);
+    await sleep(700);
+  } catch (e) {
+    if (args.debug) await page.screenshot({ path: path.join(TMP, `${id}-fail.png`) }).catch(() => {});
+    throw e;
   } finally {
-    await rec.stop();
+    taken = await rec.stop().catch((e) => e);
     await page.close();
   }
+  if (taken instanceof Error) throw taken;
   const mp4 = path.join(STAGE, `${id}.mp4`);
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', webm, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-r', '20', '-movflags', '+faststart', '-an', mp4]);
+  const picture = ['-f', 'concat', '-safe', '0', '-i', taken.list];
+  const video = ['-vf', `scale=${W}:${H}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-r', '20', '-movflags', '+faststart'];
+  const said = v.track.lines;
+  if (said.length) {
+    // Each sentence starts just after its caption appeared.
+    const delayed = said.map((l, i) => `[${i + 1}:a]adelay=${Math.max(0, Math.round((l.shown - taken.start) * 1000) + 150)}:all=1[a${i}]`).join(';');
+    const mix = `${delayed};${said.map((_, i) => `[a${i}]`).join('')}amix=inputs=${said.length}:normalize=0:dropout_transition=0[a]`;
+    execFileSync('ffmpeg', ['-y', '-v', 'error', ...picture, ...said.flatMap((l) => ['-i', l.file]), '-filter_complex', mix, '-map', '0:v', '-map', '[a]', ...video, '-c:a', 'aac', '-b:a', '64k', '-ac', '1', mp4]);
+  } else {
+    execFileSync('ffmpeg', ['-y', '-v', 'error', ...picture, ...video, '-an', mp4]);
+  }
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', '1.5', '-i', mp4, '-frames:v', '1', '-vf', 'scale=960:-1', '-q:v', '5', path.join(STAGE, `${id}.jpg`)]);
-  const seconds = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).toString());
-  console.log(`OK   ${id}: ${seconds.toFixed(0)} s`);
+  console.log(`OK   ${id}: ${seconds(mp4).toFixed(0)} s, ${said.length} sentences spoken`);
 }
 
 mkdirSync(STAGE, { recursive: true });
@@ -307,7 +388,6 @@ try {
     } catch (e) {
       failed = true;
       console.log(`FAIL ${id}: ${e.message}`);
-      if (args.debug) await (await browser.pages()).at(-1)?.screenshot({ path: path.join(TMP, `${id}-fail.png`) }).catch(() => {});
     }
   }
 } finally {
