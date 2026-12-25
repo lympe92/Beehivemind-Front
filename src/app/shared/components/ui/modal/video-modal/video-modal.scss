@@ -1,0 +1,9 @@
+// The player fills the dialog's body at the recordings' own shape. Tokens only.
+
+.vmodal__video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: var(--text-heading);
+}

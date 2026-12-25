@@ -31,6 +31,8 @@ import { selectCurrentUser } from '../../../../store/auth/auth.selectors';
 import { selectAllApiaries } from '../../../../store/apiaries/apiaries.selectors';
 import { AiAssistantStatusService } from '../../../../core/services/ai-assistant-status.service';
 import { APP_STORE_URL, PLAY_STORE_URL } from '../../../../core/data/app-stores';
+import { ModalService } from '../../../../core/modal/modal.service';
+import type { VideoModalData, VideoModalResult } from '../modal/video-modal/video-modal';
 import {
   ALL_DONE_TEXT,
   ALL_DONE_TITLE,
@@ -38,6 +40,7 @@ import {
   guideView,
   StepView,
   stepCount,
+  TOUR,
   TutorialId,
   TutorialView,
   UNKNOWN_DIAGNOSIS_CLOSING,
@@ -71,6 +74,7 @@ export class GettingStartedComponent implements OnInit {
   private store      = inject(Store);
   private router     = inject(Router);
   private dialog     = inject(Dialog);
+  private modal      = inject(ModalService);
   private injector   = inject(Injector);
   private destroyRef = inject(DestroyRef);
   private isBrowser  = isPlatformBrowser(inject(PLATFORM_ID));
@@ -81,6 +85,7 @@ export class GettingStartedComponent implements OnInit {
   readonly allDoneTitle = ALL_DONE_TITLE;
   readonly allDoneText  = ALL_DONE_TEXT;
   readonly stepCount    = stepCount;
+  readonly tour         = TOUR;
 
   private readonly summary   = this.store.selectSignal(selectOnboardingSummary);
   private readonly panel     = this.store.selectSignal(selectGuidePanel);
@@ -99,6 +104,9 @@ export class GettingStartedComponent implements OnInit {
   readonly isPhone  = signal(false);
   /** A CDK dialog is open: the guide becomes one line above its backdrop (frame 2g), or steps aside. */
   readonly dialogOpen = signal(false);
+
+  /** The open dialog is a video this guide opened: it steps aside whole, with no line about a form. */
+  private readonly watching = signal(false);
 
   private readonly panelEl = viewChild<ElementRef<HTMLElement>>('panel');
 
@@ -129,6 +137,7 @@ export class GettingStartedComponent implements OnInit {
     const t = this.open();
 
     if (this.dialogOpen()) {
+      if (this.watching()) return 'hidden';
       // One line only while the open tutorial's current step is the form now on screen.
       const step = t?.current;
       return t && step?.def.form && !t.blockedBy && this.panel() === 'open' ? 'hint' : 'hidden';
@@ -141,6 +150,9 @@ export class GettingStartedComponent implements OnInit {
     if (t) return t.status === 'done' ? 'finished' : 'tutorial';
     return this.isPhone() && !this.listOpen() && !list ? 'bar' : 'hub';
   });
+
+  /** No tutorial started yet: the tour is still "before you start" (the phone bar offers it, its player leads into tutorial 1). */
+  readonly fresh = computed(() => this.guide()?.tutorials.every(t => t.status === 'not-started') ?? false);
 
   readonly hint = computed(() => {
     const t = this.open();
@@ -249,6 +261,39 @@ export class GettingStartedComponent implements OnInit {
     this.setOpen(null);
     this.listOpen.set(true);
     this.focusPanel();
+  }
+
+  // ── Videos ───────────────────────────────────────────────
+
+  /** The tour of the whole app. While nothing is started its player ends in a button to the first tutorial. */
+  async watchTour(): Promise<void> {
+    const first = this.guide()?.tutorials[0]?.def.id;
+    const result = await this.play({
+      id: TOUR.id,
+      title: TOUR.title,
+      subtitle: 'Getting started',
+      video: TOUR.video,
+      action: this.fresh() && first ? TOUR.action : undefined,
+    });
+    if (result === 'action' && first) this.setOpen(first);
+    this.focusPanel();
+  }
+
+  async watchTutorial(t: TutorialView): Promise<void> {
+    if (!t.def.video) return;
+    await this.play({ id: `tutorial-${t.def.id}`, title: t.def.title, subtitle: 'Getting started', video: t.def.video });
+    this.focusPanel();
+  }
+
+  /** The player is fetched on the first press: nobody who never watches pays for it. */
+  private async play(data: VideoModalData): Promise<VideoModalResult | undefined> {
+    const { VideoModalComponent } = await import('../modal/video-modal/video-modal');
+    this.watching.set(true);
+    try {
+      return await this.modal.open<VideoModalResult, VideoModalData>(VideoModalComponent, { type: 'center', width: '880px', data });
+    } finally {
+      this.watching.set(false);
+    }
   }
 
   /** A step's button: to the page where the thing lives, its form open (`?add=…`). */

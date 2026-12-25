@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { OnboardingSeenKey, OnboardingSummary } from '../models/onboarding.model';
-import { guideView, GuideContext, stepCount, TutorialId, TUTORIALS } from './tutorials';
+import { guideView, GuideContext, stepCount, TOUR, TutorialId, TUTORIALS } from './tutorials';
 
 function summary(over: Partial<OnboardingSummary> = {}, seen: OnboardingSeenKey[] = []): OnboardingSummary {
   return {
@@ -35,6 +35,22 @@ describe('the curriculum', () => {
     expect(g.tutorials.map(t => t.total)).toEqual([2, 1, 3, 2, 1, 2, 4]);
     // Fifteen counted steps for an owner.
     expect(g.tutorials.reduce((n, t) => n + t.total, 0)).toBe(15);
+  });
+
+  it('names each tutorial’s video by its id, the file the recorder writes for it', () => {
+    for (const t of TUTORIALS) {
+      expect(t.video?.src, t.id).toBe(`/assets/help/tutorial-${t.id}.mp4`);
+      expect(t.video?.poster, t.id).toBe(`/assets/help/tutorial-${t.id}.jpg`);
+      expect(t.video?.title, t.id).toBe(t.title);
+    }
+  });
+
+  it('offers the tour beside the tutorials, not among them', () => {
+    expect(TOUR.video.src).toBe('/assets/help/welcome.mp4');
+    expect(TOUR.video.poster).toBe('/assets/help/welcome.jpg');
+    expect(TUTORIALS.some(t => t.video?.src === TOUR.video.src)).toBe(false);
+    // Seven tutorials still: the tour is not counted.
+    expect(guideView(summary(), owner).total).toBe(7);
   });
 
   it('says "1 step" and "3 steps"', () => {

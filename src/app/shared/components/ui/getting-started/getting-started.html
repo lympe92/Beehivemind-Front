@@ -50,11 +50,23 @@
             <span class="gs-finished__title">Next: {{ n.def.title }}</span>
             <span class="gs-text">{{ n.def.afterwards }}</span>
           </div>
+          <!-- While the tour is offered there are three: the suggestion has the first row to itself. -->
           <div class="gs-bar__actions">
             <button type="button" class="app-btn app-btn--primary gs-bar__primary" (click)="openTutorial(n.def.id)"
                         [attr.aria-label]="rowAction(n) + ' the ' + n.def.title + ' tutorial'">{{ rowAction(n) }}</button>
-            <button type="button" class="app-btn app-btn--ghost gs-bar__secondary" (click)="showList()">See all tutorials</button>
+            @if (!fresh()) {
+              <button type="button" class="app-btn app-btn--ghost gs-bar__secondary" (click)="showList()">See all tutorials</button>
+            }
           </div>
+          @if (fresh()) {
+            <div class="gs-bar__actions">
+              <button type="button" class="app-btn app-btn--ghost gs-bar__half" (click)="showList()">See all tutorials</button>
+              <button type="button" class="app-btn app-btn--ghost gs-bar__half" (click)="watchTour()" aria-label="Watch the tour of BeehiveMind">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+                Watch the tour
+              </button>
+            </div>
+          }
         }
       </div>
     }
@@ -73,6 +85,18 @@
             @for (t of g.tutorials; track t.def.id) {
               <span class="gs-progress__seg" [class.gs-progress__seg--done]="t.status === 'done'"></span>
             }
+          </div>
+          <!-- The tour of the whole app: not a tutorial, never counted. -->
+          <div class="gs-box gs-tour">
+            <span class="gs-tour__thumb" aria-hidden="true">
+              <img [src]="tour.video.poster" alt="" width="64" height="36" loading="lazy">
+              <span class="gs-icon gs-tour__play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+            </span>
+            <div class="gs-row__copy">
+              <span class="gs-row__title">{{ tour.title }}</span>
+              <span class="gs-text">{{ tour.text }}</span>
+            </div>
+            <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="watchTour()" aria-label="Watch the tour of BeehiveMind">Watch</button>
           </div>
           <ol class="gs-list">
             @for (t of g.tutorials; track t.def.id; let i = $index) {
@@ -153,6 +177,14 @@
           <ng-container *ngTemplateOutlet="tutorialHead; context: { $implicit: t }" />
           <div class="gs-body gs-body--tutorial">
             <span class="gs-text">{{ t.def.afterwards }}</span>
+
+            @if (t.def.video) {
+              <button type="button" class="app-btn app-btn--ghost app-btn--sm gs-watch" (click)="watchTutorial(t)"
+                      [attr.aria-label]="'Watch the video of the ' + t.def.title + ' tutorial'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+                Watch the video
+              </button>
+            }
 
             @if (t.def.phoneApp) {
               <div class="gs-box">

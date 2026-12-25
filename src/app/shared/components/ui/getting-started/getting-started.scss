@@ -265,6 +265,24 @@
   border-radius: var(--radius);
 }
 
+// The tour: a thumbnail, its two lines and one button, in the list's box turned sideways.
+.gs-tour {
+  flex-direction: row;
+  align-items: center;
+}
+
+.gs-tour__thumb {
+  position: relative;
+  display: flex;
+}
+
+.gs-tour__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--color-primary);
+}
+
 .gs-progress {
   display: flex;
   gap: 6px;
@@ -331,7 +349,8 @@
 }
 
 .gs-indent,
-.gs-start {
+.gs-start,
+.gs-watch {
   align-self: flex-start;
 }
 
@@ -345,6 +364,12 @@
 
 .gs-bar__primary {
   flex: 1;
+}
+
+// The two under the suggestion while the tour is offered: equal halves.
+.gs-bar__half {
+  flex: 1;
+  justify-content: center;
 }
 
 .gs-bar .app-btn {

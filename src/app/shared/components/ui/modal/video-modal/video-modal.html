@@ -1,0 +1,11 @@
+<app-modal-shell [title]="data.title" [subtitle]="data.subtitle ?? ''" (close)="close()">
+  <video #player class="vmodal__video" controls playsinline preload="none"
+         [src]="data.video.src" [attr.poster]="data.video.poster ?? null" [attr.aria-label]="data.video.title"
+         (play)="onPlay()"></video>
+
+  @if (data.action) {
+    <ng-template #footer>
+      <button type="button" class="app-btn app-btn--primary" (click)="act()">{{ data.action }}</button>
+    </ng-template>
+  }
+</app-modal-shell>

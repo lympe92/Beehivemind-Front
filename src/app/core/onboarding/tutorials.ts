@@ -1,4 +1,5 @@
 import { OnboardingSeenKey, OnboardingSummary } from '../models/onboarding.model';
+import { helpVideo, HelpVideo } from '../help/help-video';
 
 /**
  * The "Getting started" curriculum (brief ONBOARDING-2026-11-16, section 5;
@@ -57,6 +58,8 @@ export interface TutorialDef {
   steps: StepDef[];
   /** The phone-app recommendation above the steps (frame 2f). Not a step, never ticked. */
   phoneApp?: boolean;
+  /** The tutorial as a recording, offered by a button and never played unasked (brief WATCH-IN-GUIDE-2026-12-25). */
+  video?: HelpVideo;
 }
 
 export const FORM_HINT = 'Fill in the form and save';
@@ -85,6 +88,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'apiary',
     title: 'Apiary and hive',
+    video: helpVideo('tutorial-apiary', 'Apiary and hive'),
     afterwards: 'Keep every record under the place and the hive it belongs to.',
     closing: 'The apiary and its hive are in place. Every record from here on is kept under them.',
     steps: [
@@ -114,6 +118,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'feeding',
     title: 'Feeding',
+    video: helpVideo('tutorial-feeding', 'Feeding'),
     afterwards: 'See what each apiary was fed, how much and when.',
     closing: 'Feeding lists every record by date. The filter at the top narrows it to one apiary or one hive.',
     steps: [
@@ -133,6 +138,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'treatments',
     title: 'Treatments',
+    video: helpVideo('tutorial-treatments', 'Treatments'),
     afterwards: 'Plan a treatment once and follow every dose until it is given.',
     closing: 'Treatment Sessions shows each session, its doses and how many are done.',
     steps: [
@@ -171,6 +177,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'inspection',
     title: 'Inspection and diagnosis',
+    video: helpVideo('tutorial-inspection', 'Inspection and diagnosis'),
     afterwards: 'Record what you saw in a hive and read what it needs.',
     closing: 'Every inspection is read the same way. Hives that need you are listed on the dashboard.',
     phoneApp: true,
@@ -200,6 +207,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'harvest',
     title: 'Harvest',
+    video: helpVideo('tutorial-harvest', 'Harvest'),
     afterwards: 'See what each apiary gave, by product and date.',
     closing: 'Harvest lists every record by date, and Export downloads what the filter shows.',
     steps: [
@@ -219,6 +227,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'costs',
     title: 'Costs',
+    video: helpVideo('tutorial-costs', 'Costs'),
     afterwards: 'Follow what the bees cost and what they bring in, month by month.',
     closing: 'The charts on Financials are drawn from these entries.',
     steps: [
@@ -247,6 +256,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
   {
     id: 'around',
     title: 'Around the app',
+    video: helpVideo('tutorial-around', 'Around the app'),
     afterwards: 'Know where to look each day, and how to share your data or take it out.',
     // The brief's closing line for this one is the all-done state (2c), which
     // replaces the finished view once the other six are done too.
@@ -306,6 +316,16 @@ export const TUTORIALS: readonly TutorialDef[] = [
     ],
   },
 ];
+
+/** The tour of the whole app, offered above the tutorials. Not a tutorial: never counted, never ticked. */
+export const TOUR = {
+  id: 'welcome',
+  title: 'A tour of BeehiveMind',
+  text: 'The whole app in about a minute. With sound.',
+  video: helpVideo('welcome', 'A tour of BeehiveMind'),
+  /** The player's footer button, while no tutorial has been started. */
+  action: 'Start the first tutorial',
+};
 
 export const ALL_DONE_TITLE = 'All seven tutorials are done';
 export const ALL_DONE_TEXT = 'You have set up, recorded and read every part of the app once. The tutorials stay under Getting started in the sidebar.';

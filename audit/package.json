@@ -15,6 +15,7 @@
     "beehive-delete": "node beehive-delete-check.mjs",
     "apiary-map": "node apiary-map-check.mjs",
     "scroll": "node scroll-check.mjs",
+    "guide-video": "node guide-video-check.mjs",
     "help-videos": "node help-videos.mjs"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import type { TutorialId } from '../onboarding/tutorials';
+import { helpVideo, HelpVideo } from './help-video';
 
 /**
  * "How this page works": what the top bar's help button shows for the page in
@@ -22,12 +23,8 @@ export interface PageHelp {
   tutorial?: TutorialId;
 }
 
-export interface PageHelpVideo {
-  src: string;
-  /** Said under the player and to a screen reader. */
-  title: string;
-  poster?: string;
-}
+/** A page's video (`help-video.ts`). */
+export type PageHelpVideo = HelpVideo;
 
 export interface PageHelpNote {
   heading: string;
@@ -48,7 +45,7 @@ const page = <T extends Record<string, PageHelp>>(entries: T): T => entries;
  * A page's recording: `src/assets/help/<id>.mp4` and its poster, both written by
  * `audit/help-videos.mjs` from the scene of the same id. The title says what it shows.
  */
-const tour = (id: string, title: string): PageHelpVideo => ({ src: `/assets/help/${id}.mp4`, poster: `/assets/help/${id}.jpg`, title });
+const tour = helpVideo;
 
 export const PAGE_HELP = page({
   dashboard: {
