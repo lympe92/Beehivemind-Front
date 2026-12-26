@@ -13,6 +13,7 @@ import {
   selectRetryAfterMinutes,
 } from '../../../store/auth/auth.selectors';
 import { environment } from '../../../../environments/environment';
+import { destinationAfterSignIn } from '../../../core/utils/return-to';
 import { AuthCardComponent } from '../../../shared/components/forms/auth-card/auth-card';
 import { AppleSignInButtonComponent } from '../../../shared/components/forms/apple-signin-button/apple-signin-button';
 import { InputComponent } from '../../../shared/components/form-fields/input/input.component';
@@ -55,7 +56,8 @@ export class LoginComponent implements OnInit {
       .select(selectIsLoggedIn)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((loggedIn) => {
-        if (loggedIn) this.router.navigate(['/user/dashboard']);
+        // To where they were going when the guard sent them here, else the dashboard.
+        if (loggedIn) this.router.navigateByUrl(destinationAfterSignIn());
       });
 
     if (isPlatformBrowser(this.platformId)) {

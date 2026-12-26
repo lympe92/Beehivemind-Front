@@ -66,6 +66,8 @@ Top-level routes in `app.routes.ts`, all lazy-loaded. Four zones, each with its 
 
 `employeeRoleGuard('admin' \| 'superadmin')` gates individual admin routes (e.g. `raw` is superadmin-only).
 
+**Signing in returns to where the visitor was going.** `authGuard` stores the address it refused (`core/utils/return-to.ts`: `sessionStorage.bhm_return_to`, a path under `/user/` only, good for half an hour, read once), and the two screens a sign-in ends on, the form and the two-step code, go there instead of the dashboard. It is deliberately not a `?next=` in the address: a parameter anyone can write turns the sign-in page into a way to send people elsewhere. Storage also survives the Google button's round trip. `cd audit && npm run return-to` (dev server on 4321) walks it: the form alone, the form and the code, and a plain sign-in that still ends on the dashboard.
+
 > **The public route is declared last in `app.routes.ts`, on purpose.** `path: ''` matches a zero-segment prefix of every URL, so once its children are consulted the `**` at the end of `publicRoutes` answers anything — `/user/…` and `/admin/…` included. Declared first, it renders the public 404 for the whole signed-in app, silently and with no console error. `audit/routes-check.mjs` guards this.
 
 ---
@@ -768,7 +770,7 @@ The public help center (brief `HELP-CENTER-AND-VIDEOS-2026-12-24`; Help center d
 ### Rules
 - **Slugs:** a tutorial is `tutorial-<id>`, a page is its `PageHelpId` in kebab case (`pageHelpSlug`: `todoList` → `todo-list`), a written article names its own. A slug is a public address: changing one needs a redirect.
 - **A new tutorial or page needs nothing here**: it gets an article by existing. A page also needs its place in the app in `PAGE_LINKS` (`help-center.spec.ts` fails without it). A written article is one object in `PHONE_ARTICLES` or `ACCOUNT_ARTICLES`.
-- **Links into the account** (`steps[].link`, `open`) are the pages' own paths and `?add=` deep links. `authGuard` does not remember where a signed-out visitor was going, so they land on the dashboard after signing in; the copy says "when you are signed in".
+- **Links into the account** (`steps[].link`, `open`) are the pages' own paths and `?add=` deep links. A signed-out visitor meets the sign-in page and is brought back to the link afterwards (see Route Zones & Guards).
 - **The account articles state prices and days** (plans, the 7-day trial, the 14-day refund, the 7-day invitation, 4 weeks of backups). They change with `core/data/plans.ts`, Terms §3 and `/delete-account`.
 - **From the app:** "Help" in the sidebar, and the drawer's footer link.
 - `cd audit && npm run help-center` (dev server on 4321) drives it: the search, the fold on a phone, an article leading to the next, a video that plays only when pressed, the 404, and the two links from the app.

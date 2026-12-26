@@ -95,7 +95,7 @@ export const HELP_TOUR = { video: TOUR.video, title: TOUR.title, text: 'the whol
 
 export const tutorialSlug = (id: string): string => `tutorial-${id}`;
 
-const SIGN_IN_NOTE = 'The link under each step opens it in your account, when you are signed in.';
+const SIGN_IN_NOTE = 'The link under each step opens it in your account. If you are not signed in, you are asked to sign in first.';
 
 function tutorialArticle(t: TutorialDef, index: number): HelpArticle {
   // The assistant's row is shown in the guide only where the assistant runs; an article cannot know.

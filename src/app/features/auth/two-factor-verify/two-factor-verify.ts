@@ -1,4 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -7,10 +8,12 @@ import { AuthActions } from '../../../store/auth/auth.actions';
 import {
   selectAuthError,
   selectAuthLoading,
+  selectIsLoggedIn,
   selectTwoFactorToken,
 } from '../../../store/auth/auth.selectors';
 import { take } from 'rxjs';
 import { AuthCardComponent } from '../../../shared/components/forms/auth-card/auth-card';
+import { destinationAfterSignIn } from '../../../core/utils/return-to';
 
 @Component({
   selector: 'app-two-factor-verify',
@@ -21,6 +24,7 @@ import { AuthCardComponent } from '../../../shared/components/forms/auth-card/au
 export class TwoFactorVerifyComponent implements OnInit {
   private store = inject(Store);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
   loading$ = this.store.select(selectAuthLoading);
   error$ = this.store.select(selectAuthError);
@@ -39,6 +43,15 @@ export class TwoFactorVerifyComponent implements OnInit {
       }
       this.twoFactorToken = token;
     });
+
+    // The code was right: on to where they were going, else the dashboard.
+    // The sign-in form that used to do this is gone by the time the code is asked for.
+    this.store
+      .select(selectIsLoggedIn)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((loggedIn) => {
+        if (loggedIn) this.router.navigateByUrl(destinationAfterSignIn());
+      });
   }
 
   submit(): void {
