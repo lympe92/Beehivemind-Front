@@ -22,7 +22,7 @@ const PAGE_TYPES: { match: RegExp; type: string }[] = [
   { match: /^\/blog$/,                                                          type: 'blog_index' },
   { match: /^\/blog\/category\//,                                               type: 'blog_category' },
   { match: /^\/blog\//,                                                         type: 'blog_article' },
-  { match: /^\/(help|contact)$/,                                                type: 'support' },
+  { match: /^\/(help(\/[^/]+)?|contact)$/,                                                type: 'support' },
   { match: /^\/about$/,                                                         type: 'company' },
   { match: /^\/(privacy|terms|delete-account)$/,                                type: 'legal' },
   { match: /^\/auth\//,                                                         type: 'auth' },

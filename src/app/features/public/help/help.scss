@@ -1,0 +1,234 @@
+// The help center's index (Help center design, frames 1, 2 and 5). The design
+// draws it inline; these are its proportions, on tokens only.
+
+.hc-hero {
+  display: grid;
+  gap: var(--band-gap-y) var(--band-gap-x);
+  align-items: center;
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.hc-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.hc-hero__caption {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-heading);
+}
+
+.hc-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-width: 34rem;
+}
+
+.hc-search__label {
+  font-size: var(--font-size-sm);
+  color: var(--text-lead);
+}
+
+.hc-search__input {
+  min-height: 48px;
+  font-size: var(--font-size-base);
+}
+
+.hc-section__title {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--h3-size-sm);
+}
+
+.hc-section__text {
+  margin: 0 0 var(--spacing-lg);
+  color: var(--text-lead);
+}
+
+.hc-grid,
+.hc-hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--spacing-md);
+}
+
+.hc-card,
+.hc-hit {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-body);
+  text-decoration: none;
+}
+
+.hc-card {
+  gap: var(--spacing-sm);
+  height: 100%;
+  padding: var(--spacing-lg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+
+  &:hover {
+    border-color: var(--color-dark);
+  }
+}
+
+.hc-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.hc-card__order {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-grey);
+  border-radius: 50%;
+  font-size: var(--font-size-sm);
+}
+
+.hc-card__title,
+.hc-hit__title {
+  font-weight: var(--font-weight-medium);
+}
+
+.hc-card__text {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  color: var(--text-lead);
+}
+
+.hc-card__meta {
+  display: flex;
+  gap: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.hc-results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  max-width: 68ch;
+  margin-bottom: var(--spacing-md);
+}
+
+.hc-results__count {
+  margin: 0;
+}
+
+.hc-hits {
+  max-width: 68ch;
+}
+
+.hc-hit {
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md) 0;
+  border-top: 1px solid var(--border-color);
+
+  strong {
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+.hc-hit__title {
+  font-size: var(--font-size-lg);
+}
+
+.hc-hit__line {
+  color: var(--text-lead);
+}
+
+// A phone: the sections fold, and an article is a row, not a card (frame 5).
+@media (max-width: 767px) {
+  .hc-section {
+    padding-block: 0;
+  }
+
+  .hc-hero + .hc-section {
+    padding-top: var(--band-y);
+  }
+
+  .hc-section:nth-last-child(2) {
+    padding-bottom: var(--band-y);
+  }
+
+  .hc-section__title {
+    margin: 0;
+    border-top: 2px solid var(--color-dark);
+    font-size: var(--font-size-lg);
+  }
+
+  .hc-section__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    width: 100%;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &[aria-expanded='true'] .hc-section__chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  .hc-section__name {
+    flex: 1;
+  }
+
+  .hc-section__count {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+    color: var(--text-muted);
+  }
+
+  .hc-grid {
+    display: block;
+  }
+
+  .hc-card {
+    flex-direction: row;
+    align-items: center;
+    min-height: 52px;
+    padding: var(--spacing-sm) 0;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0;
+  }
+
+  .hc-card__head {
+    flex: 1;
+  }
+
+  .hc-card__text,
+  .hc-card__meta span:first-child:not(:only-child) {
+    display: none;
+  }
+}

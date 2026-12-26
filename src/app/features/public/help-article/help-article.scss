@@ -1,0 +1,257 @@
+// One help article (Help center design, frames 3, 4 and 6). The design draws
+// it inline; these are its proportions, on tokens only.
+
+.hc-article {
+  display: grid;
+  gap: var(--band-gap-y) var(--band-gap-x);
+  align-items: start;
+
+  @media (min-width: 992px) {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+}
+
+.hc-article__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-width: 0;
+  max-width: 50rem;
+}
+
+.hc-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.hc-article__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+
+  h1,
+  p {
+    margin: 0;
+  }
+}
+
+.hc-article__meta,
+.hc-aside {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+// The global measure centres a document; here the column already holds it.
+.hc-prose {
+  max-width: none;
+  margin-inline: 0;
+
+  p.hc-aside {
+    font-size: var(--font-size-sm);
+  }
+}
+
+.hc-numbered {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding-left: 1.35em;
+  list-style: decimal;
+}
+
+.hc-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-step {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg) 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.hc-step__number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-inverse);
+  color: var(--color-white);
+  font-size: var(--font-size-sm);
+}
+
+.hc-step__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  min-width: 0;
+
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.hc-step__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+}
+
+.hc-step__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: var(--font-weight-medium);
+}
+
+.hc-danger {
+  color: var(--color-error);
+}
+
+.hc-note,
+.hc-box {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius);
+}
+
+.hc-note {
+  background: var(--surface-muted);
+}
+
+.hc-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  border: 1px solid var(--border-color);
+  color: var(--text-body);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--color-dark);
+  }
+}
+
+.hc-box__title,
+.hc-pager__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.hc-box__text {
+  color: var(--text-lead);
+}
+
+.hc-related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.hc-related__list,
+.hc-side__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-related__list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.hc-related__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-base);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--color-dark);
+  }
+}
+
+.hc-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.hc-pager {
+  display: flex;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+}
+
+.hc-pager__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  text-decoration: none;
+}
+
+.hc-pager__link--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+// Beside the article only: below that width the trail on top leads back to the section (frame 6).
+.hc-side {
+  display: none;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+
+  @media (min-width: 992px) {
+    display: flex;
+  }
+}
+
+.hc-side__label {
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.hc-side__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+
+  &:hover,
+  &.is-current {
+    background: var(--surface-muted);
+  }
+
+  &.is-current {
+    box-shadow: inset 3px 0 0 var(--color-primary);
+    font-weight: var(--font-weight-medium);
+  }
+}

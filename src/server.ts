@@ -12,6 +12,7 @@ import { environment } from './environments/environment';
 import { APP_STORE_URL, PLAY_STORE_URL } from './app/core/data/app-stores';
 import { canonicalPath } from './app/core/utils/canonical-path';
 import { AnswerCache, namesImpossibleSlug } from './app/core/utils/answer-cache';
+import { HELP_ARTICLES, HELP_SECTIONS } from './app/core/help/help-center';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -412,7 +413,7 @@ BeehiveMind is one account across two clients: a phone app, for Android and iPho
 - [Harvest and feeding](https://beehivemind.tech/harvestandfeeding): honey, pollen, propolis, royal jelly; syrup, fondant, patties
 - [Financial](https://beehivemind.tech/financial): costs and income by category, cost per hive
 - [Plans](https://beehivemind.tech/pricing): Free (one hive), Pro (€5 a month, up to 50 hives) and Pro Unlimited (€10 a month, more than 50)
-- [Help](https://beehivemind.tech/help): the ten voice phrases and troubleshooting
+- [Help center](https://beehivemind.tech/help): a one-minute tour, seven tutorials, every page of the app explained, the voice phrases, account and plans
 - [About](https://beehivemind.tech/about)
 - [Contact](https://beehivemind.tech/contact)
 
@@ -422,6 +423,21 @@ BeehiveMind is one account across two clients: a phone app, for Android and iPho
 - [RSS feed](https://beehivemind.tech/rss.xml)
 - [Sitemap](https://beehivemind.tech/sitemap.xml)
 `;
+
+/** Every help article under its section, from the same data the pages render. */
+const LLMS_TXT_HELP = [
+  '',
+  '## Help center',
+  '',
+  ...HELP_SECTIONS.flatMap((section) => [
+    `### ${section.title}`,
+    '',
+    ...HELP_ARTICLES.filter((article) => article.section === section.id).map(
+      (article) => `- [${article.title}](https://beehivemind.tech/help/${article.slug}): ${article.lead}`,
+    ),
+    '',
+  ]),
+].join('\n');
 
 const LLMS_TXT_TAIL = `
 ## Facts
@@ -461,7 +477,7 @@ const buildLlmsTxt = async (): Promise<string> => {
       ].join('\n')
     : '';
 
-  return `${LLMS_TXT_HEAD}${articles}${LLMS_TXT_TAIL}`;
+  return `${LLMS_TXT_HEAD}${LLMS_TXT_HELP}${articles}${LLMS_TXT_TAIL}`;
 };
 
 app.get('/llms.txt', async (_req, res, next) => {

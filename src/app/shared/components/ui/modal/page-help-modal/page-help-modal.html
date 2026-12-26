@@ -35,11 +35,11 @@
 
     </div>
 
-    @if (h.tutorial) {
-      <ng-template #footer>
-        <span class="ph__text ph__aside">Rather do it step by step?</span>
+    <ng-template #footer>
+      <a class="ph__text ph__more" [routerLink]="['/help', slug]" (click)="close()">Open this page in the help center »</a>
+      @if (h.tutorial) {
         <button type="button" class="app-btn app-btn--ghost" (click)="startTutorial()">Start the tutorial</button>
-      </ng-template>
-    }
+      }
+    </ng-template>
   </app-modal-shell>
 }

@@ -8,7 +8,7 @@
     <ng-container [ngTemplateOutlet]="label" />
   </a>
 } @else {
-  <a [routerLink]="routerLink()" [class]="classes()">
+  <a [routerLink]="routerLink()" [queryParams]="queryParams()" [class]="classes()">
     <ng-container [ngTemplateOutlet]="label" />
   </a>
 }

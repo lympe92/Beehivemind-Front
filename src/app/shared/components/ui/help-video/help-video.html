@@ -1,0 +1,18 @@
+<figure class="hv">
+  <div class="hv__frame">
+    <video #player class="hv__video" playsinline preload="none" [controls]="started()"
+           [src]="video().src" [attr.poster]="video().poster ?? null" [attr.aria-label]="video().title"
+           (play)="onPlay()"></video>
+    @if (!started()) {
+      <button type="button" class="hv__play" [attr.aria-label]="'Play the video: ' + video().title" (click)="start()">
+        <span class="hv__disc">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </span>
+      </button>
+      @if (length()) {
+        <span class="hv__length">{{ length() }}</span>
+      }
+    }
+  </div>
+  <figcaption class="hv__caption"><ng-content /></figcaption>
+</figure>

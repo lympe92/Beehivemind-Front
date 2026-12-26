@@ -172,6 +172,18 @@ export interface ItemListSchema extends BaseSchema {
   }[];
 }
 
+/** A help article's recording, so a search engine can show it as a video. */
+export interface VideoObjectSchema extends BaseSchema {
+  '@type': 'VideoObject';
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  contentUrl: string;
+  uploadDate: string;
+  /** ISO 8601: `PT47S`. */
+  duration?: string;
+}
+
 export type SchemaModel =
   | WebSiteSchema
   | WebPageSchema
@@ -180,4 +192,5 @@ export type SchemaModel =
   | SoftwareApplicationSchema
   | FAQPageSchema
   | BreadcrumbListSchema
-  | ItemListSchema;
+  | ItemListSchema
+  | VideoObjectSchema;

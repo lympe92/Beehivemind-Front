@@ -1,0 +1,73 @@
+// A help video on a page (Help center design). Proportions only, on tokens.
+
+:host {
+  display: block;
+}
+
+.hv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: 0;
+}
+
+.hv__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.hv__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// The whole poster is the button; the disc is what it looks like.
+.hv__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hv__disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--text-on-primary);
+}
+
+.hv__length {
+  position: absolute;
+  right: var(--spacing-sm);
+  bottom: var(--spacing-sm);
+  padding: 2px var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  background: var(--surface-inverse);
+  color: var(--color-white);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+
+.hv__caption {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+
+  &:empty {
+    display: none;
+  }
+}

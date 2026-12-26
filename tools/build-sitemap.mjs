@@ -44,7 +44,7 @@ for (const m of routesSrc.matchAll(/path:\s*'([^']*)'(?:(?!path:)[\s\S]){0,200}?
 
 const gitDate = (relDir) => {
   try {
-    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', relDir], {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...[relDir].flat()], {
       cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
     return out || null;
@@ -70,7 +70,11 @@ for (const route of prerendered) {
   const folder = folderFor.get(route);
   pages.push({
     loc: BASE + (route === '/' ? '/' : route),
-    lastmod: folder ? gitDate(`src/app/features/public/${folder}`) : null,
+    // A help article's words are data (core/help, and the tutorials it is
+    // written from), so that is what dates it, not its component's folder.
+    lastmod: route.startsWith('/help/')
+      ? gitDate(['src/app/core/help', 'src/app/core/onboarding/tutorials.ts'])
+      : folder ? gitDate(`src/app/features/public/${folder}`) : null,
   });
 }
 

@@ -70,7 +70,8 @@
 }
 
 // The footer's sentence takes the room; the button stays its own width.
-.ph__aside {
+.ph__aside,
+.ph__more {
   flex: 1;
   min-width: 0;
 }

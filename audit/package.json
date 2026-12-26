@@ -16,6 +16,7 @@
     "apiary-map": "node apiary-map-check.mjs",
     "scroll": "node scroll-check.mjs",
     "guide-video": "node guide-video-check.mjs",
+    "help-center": "node help-center-check.mjs",
     "help-videos": "node help-videos.mjs"
   },
   "dependencies": {

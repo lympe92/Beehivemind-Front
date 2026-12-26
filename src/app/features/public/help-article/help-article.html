@@ -1,0 +1,142 @@
+@if (article(); as a) {
+  <main>
+    <section class="container hero hc-article">
+      <article class="hc-article__main">
+        <nav class="hc-crumb" aria-label="Breadcrumb">
+          <a routerLink="/help">Help center</a>
+          <span aria-hidden="true">›</span>
+          <a routerLink="/help" [fragment]="a.section">{{ section()?.title }}</a>
+        </nav>
+
+        <header class="hc-article__head">
+          <h1>{{ a.title }}</h1>
+          <p class="lead">{{ a.lead }}</p>
+          @if (a.meta) {
+            <p class="hc-article__meta">{{ a.meta }}</p>
+          }
+        </header>
+
+        @if (a.video; as video) {
+          <app-help-video [video]="video">{{ video.title }}</app-help-video>
+        }
+
+        <div class="prose hc-prose">
+          @for (block of a.blocks; track $index) {
+            @switch (block.kind) {
+              @case ('heading') {
+                <h2>{{ block.text }}</h2>
+              }
+              @case ('text') {
+                <p>{{ block.text }}</p>
+              }
+              @case ('list') {
+                @if (block.ordered) {
+                  <ol class="hc-numbered">
+                    @for (item of block.items; track item) { <li>{{ item }}</li> }
+                  </ol>
+                } @else {
+                  <ul>
+                    @for (item of block.items; track item) { <li>{{ item }}</li> }
+                  </ul>
+                }
+              }
+              @case ('steps') {
+                <ol class="hc-steps">
+                  @for (step of block.steps; track step.title) {
+                    <li class="hc-step">
+                      <span class="hc-step__number" aria-hidden="true">{{ $index + 1 }}</span>
+                      <div class="hc-step__body">
+                        <h3 class="hc-step__title">{{ step.title }}</h3>
+                        <p>{{ step.text }}</p>
+                        @if (step.link; as link) {
+                          <a class="hc-step__link" [routerLink]="link.path" [queryParams]="link.queryParams ?? null">{{ link.label }} »</a>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ol>
+                @if (block.note) {
+                  <p class="hc-aside">{{ block.note }}</p>
+                }
+              }
+              @case ('terms') {
+                <dl class="prose__defs">
+                  @for (term of block.terms; track term.label) {
+                    <div class="prose__def">
+                      <dt class="prose__term" [class.hc-danger]="term.danger">{{ term.label }}@if (term.hint) {<em>{{ term.hint }}</em>}</dt>
+                      <dd class="prose__desc">{{ term.text }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+              @case ('note') {
+                <p class="hc-note"><strong>{{ block.label }}.</strong> {{ block.text }}</p>
+              }
+              @case ('article') {
+                @if (other(block.slug); as target) {
+                  <a class="hc-box" [routerLink]="['/help', target.slug]">
+                    <span class="doc-meta">{{ block.eyebrow }}</span>
+                    <span class="hc-box__title">{{ target.title }}</span>
+                    <span class="hc-box__text">{{ target.summary }}</span>
+                  </a>
+                }
+              }
+              @case ('related') {
+                <div class="hc-related">
+                  <span class="doc-meta">{{ block.label }}</span>
+                  <ul class="hc-related__list">
+                    @for (slug of block.slugs; track slug) {
+                      @if (other(slug); as target) {
+                        <li><a class="hc-related__link" [routerLink]="['/help', target.slug]">{{ target.title }}</a></li>
+                      }
+                    }
+                  </ul>
+                </div>
+              }
+              @case ('open') {
+                <div class="hc-open">
+                  <app-link [routerLink]="block.link.path" [queryParams]="block.link.queryParams ?? null">{{ block.link.label }}</app-link>
+                  <span class="hc-aside">In your account, when you are signed in.</span>
+                </div>
+              }
+            }
+          }
+        </div>
+
+        <nav class="hc-pager" aria-label="More in this section">
+          @if (pager().previous; as previous) {
+            <a class="hc-pager__link" [routerLink]="['/help', previous.slug]">
+              <span class="hc-aside">Previous</span>
+              <span class="hc-pager__title">{{ previous.title }}</span>
+            </a>
+          }
+          @if (pager().next; as next) {
+            <a class="hc-pager__link hc-pager__link--next" [routerLink]="['/help', next.slug]">
+              <span class="hc-aside">Next</span>
+              <span class="hc-pager__title">{{ next.title }}</span>
+            </a>
+          }
+        </nav>
+      </article>
+
+      <nav class="hc-side" [attr.aria-label]="section()?.title">
+        <span class="doc-meta hc-side__label">{{ section()?.title }}</span>
+        <ul class="hc-side__list">
+          @for (item of siblings(); track item.slug) {
+            <li>
+              <a class="hc-side__link" [class.is-current]="item === a" [attr.aria-current]="item === a ? 'page' : null"
+                 [routerLink]="['/help', item.slug]">{{ item.title }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </section>
+
+    <section app-cta-banner
+      [title]="contact.title"
+      [description]="contact.description"
+      [cta]="contact.cta"></section>
+  </main>
+} @else {
+  <app-not-found />
+}

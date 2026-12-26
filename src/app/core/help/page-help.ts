@@ -247,3 +247,8 @@ export type PageHelpId = keyof typeof PAGE_HELP;
 export function pageHelp(id: unknown): PageHelp | null {
   return typeof id === 'string' && Object.prototype.hasOwnProperty.call(PAGE_HELP, id) ? PAGE_HELP[id as PageHelpId] : null;
 }
+
+/** The page's article in the public help center: `/help/<slug>` (`help-center.ts`). `todoList` is `todo-list`. */
+export function pageHelpSlug(id: PageHelpId): string {
+  return id.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+}

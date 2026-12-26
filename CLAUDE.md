@@ -264,7 +264,7 @@ Each row links to that feature's own `CLAUDE.md`.
 
 | Feature | Route | Store slice(s) | Docs |
 |---------|-------|----------------|------|
-| Public site | `/`, `/features`, `/app`, `/pricing`, `/inspections`, `/apiariesandbeehives`, `/harvestandfeeding`, `/financial`, `/help`, `/about`, `/contact`, `/privacy`, `/terms`, `/blog` (+ `/:slug`, `/category/:slug`) | — (static configs; the blog reads the API) | [↗](src/app/features/public/CLAUDE.md) |
+| Public site | `/`, `/features`, `/app`, `/pricing`, `/inspections`, `/apiariesandbeehives`, `/harvestandfeeding`, `/financial`, `/help` (+ `/:slug`), `/about`, `/contact`, `/privacy`, `/terms`, `/blog` (+ `/:slug`, `/category/:slug`) | — (static configs; the blog reads the API) | [↗](src/app/features/public/CLAUDE.md) |
 | Dashboard | `/user/dashboard` | `apiaries`, `beehives`, `inspections` | [↗](src/app/features/user/dashboard/CLAUDE.md) |
 | Apiaries | `/user/apiary` (+ `/details`, `/map`, `/:id`) | `apiaries`, `beehives` | [↗](src/app/features/user/apiary/CLAUDE.md) |
 | Beehives | `/user/beehives` | `beehives` | [↗](src/app/features/user/beehives/CLAUDE.md) |
@@ -744,7 +744,34 @@ One button in the top bar of the signed-in app, beside the bell (Page Help desig
 - **The videos are generated, not edited.** `cd audit && npm run help-videos` (dev server on **4201**: the Google Maps key refuses 4301; `ffmpeg` on the PATH; `-- --only=feeding,harvest` narrows, `--explore` lists every page's buttons instead, `--explore --only=x --dialog="+ Add|Edit"` a dialog's fields). `help-videos.mjs` is the recorder (caption bar and pointer drawn as popovers over the page, since CDK dialogs sit in the top layer; the film is assembled from Chrome's own screencast frames and their times, because puppeteer's `page.screencast()` stretches time unevenly and sound then runs ahead of the picture); `help-video-scenes.mjs` holds one scene per `PAGE_HELP` id: its path, its steps, and a `write()` that puts a saved row into the mock's list so the page shows it. When a page's controls or copy change, change its scene and record it again.
 - **Every caption is also spoken**, by one ElevenLabs voice (Hartley, `VOICE_ID` in `audit/help-voice.mjs`, model `eleven_v4`; owner's choice 2026-12-24). The speech is kept one sentence per file in `audit/help-voice/lines/`, named by a hash of the voice and the words, and the recorder only looks a caption's file up: recording needs no network and no key. A caption whose words changed has no file, and its scene is refused until it has one (`--silent` records captions only). `node help-voice.mjs lines` writes each scene's unspoken sentences to `help-voice/scripts/<id>.txt`; that text is spoken once (ElevenLabs app or connector), saved as `help-voice/takes/<id>.mp3`, and `node help-voice.mjs split <id> <seconds…>` cuts it at the pauses between sentences. `say(text, ms, { voice })` gives the words to speak when they differ from the caption; by default the quotes and the `+` of a button's label are dropped.
 - **The tutorials have videos too**: scenes `tutorial-<id>` in the same file, one per `TUTORIALS` entry, written to `src/assets/help/tutorial-<id>.mp4`. They follow the guide (its panel, the step's button, the real form, the tick) across pages, from the account that tutorial meets (`account: before('<id>', [lists to empty])`), with captions left of the panel (`captions: 'aside'`). The guide plays them: each `TutorialDef` names its own as `video` (see [Getting started](#getting-started-tutorials)). The scene `welcome` is the tour of the whole app (`welcome.mp4`), offered above the guide's list and meant for the public help center too (brief `HELP-CENTER-AND-VIDEOS-2026-12-24`); it moves between pages with `v.go(path)`. The guide's list is on screen in these eight, so a change to how the list looks means recording them again. `node help-voice.mjs book` prints everything the videos say, as Markdown.
+- **The drawer's footer links to the same page in the public help center** (`/help/<pageHelpSlug(id)>`; see [Help center](#help-center)), beside "Start the tutorial" where the page has one.
+- **A video's length** is `HELP_VIDEO_SECONDS` in `core/help/help-video.ts` (the help center's cards and its `VideoObject` data read it). The recorder prints the length of every file it writes: a video recorded again gets its number changed there. The sidebar is on screen in all of them, so a change to the sidebar means recording all of them again.
 - **"Start the tutorial"** closes the drawer with `'tutorial'` and the layout dispatches `OnboardingActions.openTutorial({ id })`: the guide comes back as the sidebar's entry brings it (`active`, `panel: open`) on that tutorial, also when it was closed or every tutorial is done (`askedTutorial` in the slice; the popup reads it when it mounts).
+
+---
+
+## Help center
+
+### Overview
+The public help center (brief `HELP-CENTER-AND-VIDEOS-2026-12-24`; Help center design, seven frames): `/help` is the index (the tour, a search, four sections) and every article is its own prerendered page at `/help/<slug>`, in the sitemap and in `llms.txt`. **One source:** a tutorial's article is its `TUTORIALS` entry and a page's article is its `PAGE_HELP` entry, so a word changed there changes in the guide, in the drawer and in the article. Only the phone articles and the account articles are written for the help center alone.
+
+### Key files
+| File | Role |
+|------|------|
+| `core/help/help-center.ts` | `HELP_SECTIONS`, `HELP_ARTICLES` (built from `TUTORIALS` and `PAGE_HELP`, plus the written `PHONE_ARTICLES` and `ACCOUNT_ARTICLES`), `helpArticle(slug)`, `neighbours()`, and `searchHelp(query)`. An article is a list of `HelpBlock`s: `heading`, `text`, `list`, `steps`, `terms`, `note`, `article` (a box to another article), `related`, `open` (the one button into the account) |
+| `core/help/help-seo.ts` | `helpArticleSeo()`: the tags, plus `WebPage`, `BreadcrumbList`, `VideoObject` and, where the article has `faq`, `FAQPage` |
+| `features/public/help/` | The index. Search runs in the browser over what is loaded; below 768 px the sections fold (`phone()`, from `matchMedia`), the first one open. The prerendered page has them all open, so every link is in the HTML |
+| `features/public/help-article/` | One article, drawn block by block; reads `:slug` from the route, so "Next" needs no reload. A slug no article has renders `NotFoundComponent`, which marks the 404 for `server.ts` |
+| `shared/components/ui/help-video/` | `<app-help-video [video]>`: the poster with one button and the length, then the browser's player once pressed. Reports `help_video_play { video }` once per video |
+| `app.routes.server.ts` | `help/:slug` is prerendered from `HELP_ARTICLES` (`getPrerenderParams`) |
+
+### Rules
+- **Slugs:** a tutorial is `tutorial-<id>`, a page is its `PageHelpId` in kebab case (`pageHelpSlug`: `todoList` → `todo-list`), a written article names its own. A slug is a public address: changing one needs a redirect.
+- **A new tutorial or page needs nothing here**: it gets an article by existing. A page also needs its place in the app in `PAGE_LINKS` (`help-center.spec.ts` fails without it). A written article is one object in `PHONE_ARTICLES` or `ACCOUNT_ARTICLES`.
+- **Links into the account** (`steps[].link`, `open`) are the pages' own paths and `?add=` deep links. `authGuard` does not remember where a signed-out visitor was going, so they land on the dashboard after signing in; the copy says "when you are signed in".
+- **The account articles state prices and days** (plans, the 7-day trial, the 14-day refund, the 7-day invitation, 4 weeks of backups). They change with `core/data/plans.ts`, Terms §3 and `/delete-account`.
+- **From the app:** "Help" in the sidebar, and the drawer's footer link.
+- `cd audit && npm run help-center` (dev server on 4321) drives it: the search, the fold on a phone, an article leading to the next, a video that plays only when pressed, the 404, and the two links from the app.
 
 ---
 

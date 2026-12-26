@@ -1,4 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
+import { HELP_ARTICLES } from './core/help/help-center';
 
 export const serverRoutes: ServerRoute[] = [
   // Static public pages — prerendered at build time
@@ -10,6 +11,14 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'harvestandfeeding',  renderMode: RenderMode.Prerender },
   { path: 'inspections',        renderMode: RenderMode.Prerender },
   { path: 'help',               renderMode: RenderMode.Prerender },
+  // Every help article is known at build time (core/help/help-center.ts). Any
+  // other slug is rendered per request: the component shows the 404 and marks
+  // it, and server.ts turns the mark into the status.
+  {
+    path: 'help/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => HELP_ARTICLES.map((article) => ({ slug: article.slug })),
+  },
   { path: 'pricing',            renderMode: RenderMode.Prerender },
   { path: 'about',              renderMode: RenderMode.Prerender },
   { path: 'contact',            renderMode: RenderMode.Prerender },

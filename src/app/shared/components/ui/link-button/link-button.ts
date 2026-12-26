@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -22,6 +22,8 @@ export class LinkButtonComponent {
   size = input<ButtonSize>('md');
   routerLink = input.required<string | unknown[]>();
   fullWidth = input<boolean>(false);
+  /** For an internal link that carries a query: the app's `?add=` deep links. */
+  queryParams = input<Params | null>(null);
 
   readonly external = computed(() => {
     const link = this.routerLink();

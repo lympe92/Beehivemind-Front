@@ -52,9 +52,14 @@ export const publicRoutes: Routes = [
   },
   {
     path: 'help',
-    // No seoKey: HelpComponent applies its own, so it can add the FAQPage node
-    // built from the troubleshooting accordion.
+    // No seoKey: HelpComponent applies its own, in its constructor.
     loadComponent: () => import('./help/help').then((m) => m.HelpComponent),
+  },
+  {
+    // One help article. A slug no article has renders the 404 from inside it.
+    path: 'help/:slug',
+    loadComponent: () =>
+      import('./help-article/help-article').then((m) => m.HelpArticleComponent),
   },
   {
     path: 'about',

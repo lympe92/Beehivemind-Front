@@ -1,38 +1,91 @@
 <main>
-  <section app-page-intro
-    [eyebrow]="page.intro.eyebrow ?? ''"
-    [title]="page.intro.title"
-    [lead]="page.intro.lead ?? ''"></section>
-
-  <!-- level 2: this sits directly under the page h1. -->
-  <section app-text-columns [columns]="page.steps" [level]="2"></section>
-
-  <section class="container">
-    <div class="prose">
-      <h2>The commands</h2>
-      <p>
-        Quantities are always relative to a whole frame. Say a number and
-        what it describes; the order of the phrases does not matter.
-      </p>
-
-      <div class="prose__defs">
-        @for (command of page.commands; track command.term) {
-          <div class="prose__def">
-            <span class="prose__term">“{{ command.term }}”<em>{{ command.hint }}</em></span>
-            <p class="prose__desc">{{ command.desc }}</p>
-          </div>
-        }
+  <section class="page-intro container hc-hero">
+    <div class="hc-hero__text">
+      <span class="doc-meta">Help center</span>
+      <h1>How BeehiveMind works</h1>
+      <p class="lead">Watch the tour, follow a tutorial, or look up the page you are on. Every tutorial and every page has a short video.</p>
+      <div class="hc-search">
+        <label class="hc-search__label" for="help-search">Search the help center</label>
+        <input id="help-search" class="form-control hc-search__input" type="search" autocomplete="off"
+               placeholder="Try: export, queen, dose" [value]="query()" (input)="search($event)" />
       </div>
     </div>
+    <app-help-video class="hc-hero__video" [video]="tour.video">
+      <span class="hc-hero__caption">{{ tour.title }}</span> · {{ tour.text }}
+    </app-help-video>
   </section>
 
-  <section app-split-accordion
-    [title]="page.troubleshooting.title"
-    [image]="page.troubleshooting.image"
-    [items]="page.troubleshooting.items"></section>
+  @if (searching()) {
+    <section class="container hc-results" aria-label="Search results">
+      <div class="hc-results__head">
+        <p class="hc-results__count" role="status">
+          @if (hits().length) {
+            {{ hits().length }} {{ hits().length === 1 ? 'article mentions' : 'articles mention' }} “{{ asked() }}”
+          } @else {
+            Nothing mentions “{{ asked() }}”. Try another word, or <a routerLink="/contact">write to us</a>.
+          }
+        </p>
+        <button type="button" class="btn btn--sm btn--outline" (click)="clear()">Clear the search</button>
+      </div>
+      @if (hits().length) {
+        <ul class="hc-hits">
+          @for (hit of hits(); track hit.article.slug) {
+            <li>
+              <a class="hc-hit" [routerLink]="['/help', hit.article.slug]">
+                <span class="doc-meta">{{ hit.section }}</span>
+                <span class="hc-hit__title">{{ hit.title.before }}<strong>{{ hit.title.match }}</strong>{{ hit.title.after }}</span>
+                <span class="hc-hit__line">{{ hit.line.before }}<strong>{{ hit.line.match }}</strong>{{ hit.line.after }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  } @else {
+    @for (section of sections; track section.id) {
+      <section class="container hc-section" [id]="section.id">
+        @if (phone()) {
+          <h2 class="hc-section__title">
+            <button type="button" class="hc-section__toggle" [attr.aria-expanded]="isOpen(section.id)"
+                    [attr.aria-controls]="'help-' + section.id" (click)="toggle(section.id)">
+              <span class="hc-section__name">{{ section.title }}</span>
+              <span class="hc-section__count">{{ section.articles.length }}</span>
+              <svg class="hc-section__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </h2>
+        } @else {
+          <h2 class="hc-section__title">{{ section.title }}</h2>
+          <p class="hc-section__text">{{ section.text }}</p>
+        }
+        @if (isOpen(section.id)) {
+          <ul class="hc-grid" [id]="'help-' + section.id">
+            @for (item of section.articles; track item.article.slug) {
+              <li>
+                <a class="hc-card" [routerLink]="['/help', item.article.slug]">
+                  <span class="hc-card__head">
+                    @if (item.article.order) {
+                      <span class="hc-card__order" aria-hidden="true">{{ item.article.order }}</span>
+                    }
+                    <span class="hc-card__title">{{ item.article.title }}</span>
+                  </span>
+                  <span class="hc-card__text">{{ item.article.summary }}</span>
+                  @if (item.article.count || item.length) {
+                    <span class="hc-card__meta">
+                      @if (item.article.count) { <span>{{ item.article.count }}</span> }
+                      @if (item.length) { <span>Video {{ item.length }}</span> }
+                    </span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
 
   <section app-cta-banner
-    [title]="page.ctaBanner.title"
-    [description]="page.ctaBanner.description ?? ''"
-    [cta]="page.ctaBanner.cta"></section>
+    [title]="contact.title"
+    [description]="contact.description"
+    [cta]="contact.cta"></section>
 </main>
