@@ -705,9 +705,14 @@
 
    A band token, not `--spacing-xl`: copy-to-action inside a band is
    page-level space, the same call as the section title over the info grid. */
+/* One action, or two side by side: spaced like the hero's pair, and one under
+   the other where the band is too narrow for both. */
 .cta-banner__action {
   margin-top: var(--band-gap-y);
-  text-align: center;
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 /* ---------- Application download ---------- */

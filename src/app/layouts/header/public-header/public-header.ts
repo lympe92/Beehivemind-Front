@@ -21,7 +21,8 @@ import { ImageComponent } from '../../../shared/components/ui/image/image';
  * (which tightens the bar and shrinks the logo).
  *
  * Below 992 the menu is a panel under the bar, not a second row in it. Escape
- * closes it, the scrim closes it, navigating closes it, and the page behind
+ * closes it, the scrim closes it, navigating closes it (the dropdown also
+ * closes on a click anywhere else), and the page behind
  * stops scrolling while it is open. Focus is not trapped — it is navigation,
  * not a dialog. Styles: styles/components/layout/public-layout.css.
  */
@@ -68,6 +69,14 @@ export class PublicHeaderComponent {
   @HostListener('window:scroll')
   onScroll(): void {
     this.scrolled.set(window.scrollY > 10);
+  }
+
+  /** A click anywhere but on the "How to" entry closes its list. */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (!this.dropdownOpen()) return;
+    const target = event.target as Element | null;
+    if (!target?.closest?.('.public-header__dropdown-wrap')) this.dropdownOpen.set(false);
   }
 
   @HostListener('document:keydown.escape')

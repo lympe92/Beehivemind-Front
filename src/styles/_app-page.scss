@@ -160,10 +160,13 @@
    frames 1a and 3a). The design system draws the top bar with the toggle and
    the bell only, so the button's two states are here: icon and words, and
    the icon alone on a phone, at the bar's own 44 px target. */
+/* The ghost button's muted label is drawn for a white card. The bar is grey,
+   where it measures 4.2:1, so here the label takes the body colour. */
 .user-header__help {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  color: var(--app-text-primary);
 }
 
 @media (max-width: 767px) {
