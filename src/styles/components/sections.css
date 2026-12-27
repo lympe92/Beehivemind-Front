@@ -647,6 +647,103 @@
   justify-content: center;
 }
 
+/* The tier is one link (people pressed the price, not the button), so it must
+   not read as a text link: ink, no underline, and the hover belongs to the
+   drawn button inside it. */
+a.pricing__tier {
+  color: var(--text-body);
+  text-decoration: none;
+}
+
+a.pricing__tier:hover .btn--outline {
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+}
+
+a.pricing__tier:hover .btn--primary {
+  background-color: var(--color-primary-hover);
+}
+
+/* The tier that carries an offer comes first where the tiers stack: on a phone
+   it would otherwise start two screens down. */
+@media (max-width: 991px) {
+  .pricing__tier--offer {
+    order: -1;
+  }
+}
+
+/* "then $5 / month", under a price that is an offer. */
+.pricing__then {
+  margin: 2px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-lead);
+}
+
+/* One structural line under the button: "No card needed". */
+.pricing__tier-note {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: var(--structural-size);
+  font-weight: var(--structural-weight);
+  letter-spacing: var(--structural-tracking);
+  text-transform: uppercase;
+  color: var(--text-lead);
+}
+
+/* An offer above the tiers: the light ground, no border, and the accent as
+   one small mark beside its label (the owner refused an orange border,
+   2026-12-27: nothing on the public pages has one). */
+.pricing__offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-lg) var(--band-gap-x);
+  margin-bottom: var(--band-gap-y);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3.5vw, 3rem);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.pricing__offer-body {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pricing__offer-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--structural-size);
+  font-weight: var(--structural-weight);
+  letter-spacing: var(--structural-tracking);
+  text-transform: uppercase;
+  color: var(--text-lead);
+}
+
+.pricing__offer-label::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.pricing__offer-title,
+.pricing__offer-text {
+  margin: 0;
+}
+
+.pricing__offer-text {
+  max-width: 62ch;
+  color: var(--text-lead);
+  text-wrap: pretty;
+}
+
 /* ---------- Where two filled bands meet ----------
    A band owns its space above and below, so two adjacent bands read as double.
    On paper that is breathing room and it is intended — the white between them

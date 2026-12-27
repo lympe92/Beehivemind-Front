@@ -41,9 +41,9 @@ const SOFTWARE_APPLICATION: SoftwareApplicationSchema = {
     'Cost and income tracking',
   ],
   offers: [
-    { '@type': 'Offer', name: 'Free',  price: '0', priceCurrency: 'EUR', category: 'free',         url: `${BASE}/pricing` },
-    { '@type': 'Offer', name: 'Pro',   price: '5', priceCurrency: 'EUR', category: 'subscription', url: `${BASE}/pricing` },
-    { '@type': 'Offer', name: 'Pro Unlimited', price: '10', priceCurrency: 'EUR', category: 'subscription', url: `${BASE}/pricing` },
+    { '@type': 'Offer', name: 'Free',  price: '0', priceCurrency: 'USD', category: 'free',         url: `${BASE}/pricing` },
+    { '@type': 'Offer', name: 'Pro',   price: '5', priceCurrency: 'USD', category: 'subscription', url: `${BASE}/pricing` },
+    { '@type': 'Offer', name: 'Pro Unlimited', price: '10', priceCurrency: 'USD', category: 'subscription', url: `${BASE}/pricing` },
   ],
   // The two store listings, the same addresses the badges on the page open.
   installUrl: [PLAY_STORE_URL, APP_STORE_URL],
@@ -265,20 +265,20 @@ export const SEO_CONFIG: Record<string, SEOModel> = {
   },
 
   pricing: {
-    meta_title: `Beekeeping Software Pricing: Free, €5 and €10 Plans | ${SITE}`,
-    meta_description: 'Free forever for one hive. Pro at €5 a month for up to 50 hives, Pro Unlimited at €10 for more. Every plan has every feature. No card to start.',
+    meta_title: `Beekeeping Software Pricing: Free, $5 and $10 Plans | ${SITE}`,
+    meta_description: 'Free forever for one hive. Pro at $5 a month for up to 50 hives, Pro Unlimited at $10 for more. Every plan has every feature. No card to start.',
     focus_keyword: 'beekeeping software pricing, beekeeping app free, hive management software plans',
     canonical_url: `${BASE}/pricing`,
     robots: 'index, follow',
     image_url: `${BASE}/assets/images/og-pricing.jpg`,
-    og_title: `Beekeeping Software Pricing: Free, €5 and €10 Plans | ${SITE}`,
-    og_description: 'Free for one hive. €5 a month up to 50 hives, €10 above. No card to start.',
+    og_title: `Beekeeping Software Pricing: Free, $5 and $10 Plans | ${SITE}`,
+    og_description: 'Free for one hive. $5 a month up to 50 hives, $10 above. No card to start.',
     og_type: 'website',
     og_locale: 'en_US',
     og_site_name: SITE,
     twitter_card: 'summary_large_image',
     twitter_title: `Plans | ${SITE}`,
-    twitter_description: 'Free for one hive. €5 a month up to 50 hives, €10 above. No card to start.',
+    twitter_description: 'Free for one hive. $5 a month up to 50 hives, $10 above. No card to start.',
     schema: [
       {
         '@context': 'https://schema.org',

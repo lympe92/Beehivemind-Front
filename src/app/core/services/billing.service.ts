@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { RequestService } from './request.service';
 
-/** The plans sold: €5 up to 50 hives, €10 above. Free is no purchase. */
+/** The plans sold: $5 up to 50 hives, $10 above. Free is no purchase. */
 export type PaidPlan = 'pro' | 'pro_unlimited';
 export type Plan = 'free' | PaidPlan | 'enterprise';
 
@@ -13,6 +13,8 @@ export interface PublicPlans {
   monthlyPrices: Record<PaidPlan, number>;
   /** Free days a first subscription starts with; 0 is no trial. */
   trialDays: number;
+  /** The launch offer, while an account opened now would get it; null otherwise. */
+  offer: { plan: PaidPlan; months: number; endsAt: string } | null;
 }
 
 /** The team's plan as Profile shows it. */
@@ -35,6 +37,8 @@ export interface BillingSummary {
    * or when nothing has been paid yet.
    */
   refundableUntil: string | null;
+  /** When the launch offer's free months end, while the team runs on them; null otherwise. */
+  offerEndsAt: string | null;
   subscription: {
     status: string;
     cancelAtPeriodEnd: boolean;
@@ -47,6 +51,7 @@ interface PublicPlansPayload {
   hive_limits: Record<Plan, number | null>;
   monthly_prices: Record<PaidPlan, number>;
   trial_days?: number;
+  offer?: { plan: PaidPlan; months: number; ends_at: string } | null;
 }
 
 interface BillingSummaryPayload {
@@ -60,6 +65,7 @@ interface BillingSummaryPayload {
   monthly_prices: Record<PaidPlan, number>;
   trial_days?: number;
   refundable_until?: string | null;
+  offer_ends_at?: string | null;
   subscription: { status: string; cancel_at_period_end: boolean; period_ends_at: string | null } | null;
 }
 
@@ -71,7 +77,7 @@ export interface CheckoutResult {
 
 /**
  * What a cancellation did. Within the refund window the plan ended at once and
- * `refunded` is the amount in euros on its way back to the card; otherwise the
+ * `refunded` is the amount on its way back to the card; otherwise the
  * plan stops renewing and `refunded` is null.
  */
 export interface CancelResult {
@@ -98,6 +104,7 @@ export class BillingService {
         hiveLimits: res.data.hive_limits,
         monthlyPrices: res.data.monthly_prices,
         trialDays: res.data.trial_days ?? 0,
+        offer: res.data.offer ? { plan: res.data.offer.plan, months: res.data.offer.months, endsAt: res.data.offer.ends_at } : null,
       })),
     );
   }
@@ -139,6 +146,7 @@ function fromApi(p: BillingSummaryPayload): BillingSummary {
     monthlyPrices: p.monthly_prices,
     trialDays: p.trial_days ?? 0,
     refundableUntil: p.refundable_until ?? null,
+    offerEndsAt: p.offer_ends_at ?? null,
     subscription: p.subscription
       ? {
           status: p.subscription.status,

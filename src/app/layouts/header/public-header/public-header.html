@@ -5,6 +5,15 @@
 }
 
 <header class="public-header" [class.scroll-on]="scrolled()">
+  <!-- The launch offer, one line on every public page while it runs. Part of
+       the fixed bar, so pages clear it through --header-height. -->
+  @if (offerOpen()) {
+    <a routerLink="/pricing" class="offer-bar">
+      <span class="offer-bar__label">Launch offer</span>
+      <span class="offer-bar__text">{{ offerLine }}</span>
+      <span class="offer-bar__more">See the plans »</span>
+    </a>
+  }
   <div class="container">
     <nav class="public-header__nav" aria-label="Main">
 

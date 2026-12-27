@@ -22,6 +22,8 @@ const PAID_PLANS: PlanOption[] = [
  * The team's plan, on Profile above "Your data".
  *
  * While everything is free for everyone it says so and offers nothing to buy.
+ * A team on the launch offer's free months (`offerEndsAt`) is told the day they
+ * end and what happens then; a plan chosen before it is first charged that day.
  * Once plans start, it says what the plan holds against the hives the team
  * has, warns when hives are read-only, and gives the owner the two paid plans:
  * a new subscription goes to Stripe's Checkout page and comes back here with
@@ -106,7 +108,7 @@ export class BillingCardComponent implements OnInit {
     if (this.subscribed()) {
       const confirmed = await this.modal.confirm({
         title: `Switch to ${option.name}?`,
-        message: `${option.holds}, €${this.price(option.plan)} a month. The difference for the rest of this month is charged or credited now.`,
+        message: `${option.holds}, $${this.price(option.plan)} a month. The difference for the rest of this month is charged or credited now.`,
         confirmLabel: `Switch to ${option.name}`,
       });
       if (!confirmed) return;
@@ -150,7 +152,7 @@ export class BillingCardComponent implements OnInit {
         this.busy.set(false);
         this.toast.success(
           result.refunded !== null
-            ? `Your plan has ended. €${result.refunded.toFixed(2)} is on its way back to your card and shows within a few days.`
+            ? 'Your plan has ended. The whole payment is on its way back to your card and shows within a few days.'
             : 'Your plan will not renew.',
         );
       },

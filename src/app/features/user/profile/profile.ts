@@ -100,23 +100,24 @@ export class ProfileComponent implements OnInit {
   /**
    * The guide's links: `?add=invite` opens Invite member (owners only; the
    * card is absent for an editor), `?show=data` brings the Your data card
-   * into view.
+   * into view, and `?show=plan` the Plan card (the launch offer's reminder
+   * email and its line in the bell end here).
    */
   private readonly profileReady = computed(() => !!this.profile() && !this.loading());
   private readonly inviteLink = onDeepLink(['add'], this.profileReady, link => {
     if (link['add'] === 'invite' && this.role() === 'owner') this.inviteMember();
   });
-  private readonly dataLink = onDeepLink(['show'], this.profileReady, () =>
-    afterNextRender(() => this.showYourData(), { injector: this.injector }),
+  private readonly dataLink = onDeepLink(['show'], this.profileReady, link =>
+    afterNextRender(() => this.showCard(link['show'] === 'plan' ? 'your-plan' : 'your-data'), { injector: this.injector }),
   );
 
   /**
-   * The cards above Your data (team, plan) fill in after the first scroll and
+   * The cards above the one asked for (team, plan) fill in after the first scroll and
    * push it back down, so the card is brought to the top again each time the
    * page grows, for three seconds or until the reader moves the page.
    */
-  private showYourData(): void {
-    const card = document.getElementById('your-data');
+  private showCard(id: 'your-data' | 'your-plan'): void {
+    const card = document.getElementById(id);
     const page = card?.parentElement;
     if (!card || !page) return;
 

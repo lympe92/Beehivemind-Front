@@ -43,7 +43,8 @@
     [title]="page.pricing.title"
     [note]="pricingNote()"
     [noteLink]="page.pricing.noteLink ?? null"
-    [tiers]="page.pricing.tiers"></section>
+    [offer]="offerBox()"
+    [tiers]="tiers()"></section>
 
   <section app-application-download
     [title]="page.applicationDownload.title"

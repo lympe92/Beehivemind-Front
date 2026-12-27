@@ -10,6 +10,8 @@ import { AuthActions } from '../../../store/auth/auth.actions';
 import { selectIsLoggedIn } from '../../../store/auth/auth.selectors';
 import { environment } from '../../../../environments/environment';
 import { COUNTRIES, Country } from '../../../core/data/countries';
+import { LAUNCH_OFFER_LINE } from '../../../core/data/plans';
+import { LaunchOfferService } from '../../../core/services/launch-offer.service';
 import { getFailedPasswordRules, passwordStrengthValidator, PasswordRule } from '../../../shared/components/ui/form/password-rules';
 import { AuthCardComponent } from '../../../shared/components/forms/auth-card/auth-card';
 import { AppleSignInButtonComponent } from '../../../shared/components/forms/apple-signin-button/apple-signin-button';
@@ -54,7 +56,13 @@ export class RegisterComponent implements OnInit {
     country_longitude: [null],
   });
 
+  /** The launch offer, said once above the form while it runs. */
+  private launchOffer = inject(LaunchOfferService);
+  readonly offerOpen = this.launchOffer.open;
+  readonly offerLine = LAUNCH_OFFER_LINE;
+
   ngOnInit(): void {
+    this.launchOffer.check();
     this.store
       .select(selectIsLoggedIn)
       .pipe(takeUntilDestroyed(this.destroyRef))

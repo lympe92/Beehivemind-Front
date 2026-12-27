@@ -420,6 +420,9 @@ export function mock(method, path) {
 
   if (method === 'OPTIONS') return { status: 204, body: null };
 
+  // The launch offer runs in the audit, so the bar, the box and Pro's offer price are drawn and checked.
+  if (route === 'billing/plans') return ok({ free_for_all: false, hive_limits: { free: 1, pro: 50, pro_unlimited: null, enterprise: null }, monthly_prices: { pro: 5, pro_unlimited: 10 }, currency: 'usd', trial_days: 7, offer: { plan: 'pro', months: 3, ends_at: '2027-02-01T23:59:59+00:00' } });
+  if (route === 'billing') return ok({ plan: 'pro', hive_limit: 50, hive_count: BEEHIVES.length, read_only_hives: 0, free_for_all: false, can_manage: true, checkout_open: true, monthly_prices: { pro: 5, pro_unlimited: 10 }, currency: 'usd', trial_days: 0, refundable_until: null, offer_ends_at: '2027-04-10T09:00:00+00:00', subscription: null });
   if (route === 'apiaries') return ok(APIARIES);
   if (/^apiaries\/\d+$/.test(route)) return ok(APIARIES.find(a => a.id === Number(route.split('/')[1])) ?? APIARIES[0]);
   if (route === 'beehives') return ok(BEEHIVES);

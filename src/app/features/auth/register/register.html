@@ -19,6 +19,10 @@
       <a routerLink="/auth/login">Back to login</a>
     </p>
   } @else {
+    @if (offerOpen()) {
+      <div class="auth-info auth-info--plain">{{ offerLine }} Afterwards you choose a plan, or stay on Free with one hive.</div>
+    }
+
     <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate data-clarity-mask="true">
       @if (error()) {
         <div class="auth-form__error" role="alert">{{ error() }}</div>

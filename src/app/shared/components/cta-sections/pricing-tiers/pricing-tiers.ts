@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LinkButtonComponent } from '../../ui/link-button/link-button';
 import { CtaLink } from '../../ui/link-button/link-button.model';
-import { PricingTier } from './pricing-tiers.model';
+import { PricingOffer, PricingTier } from './pricing-tiers.model';
 
 /**
  * The plans band: three tiers, each stating who it is for and then what it
@@ -10,6 +10,9 @@ import { PricingTier } from './pricing-tiers.model';
  * filled button; the others are outlined. `note` is optional and the title
  * owns the gap beneath it when there is none. `noteLink` closes the note with
  * a text link — the homepage's copy of the band points it at /pricing.
+ * Each tier is one link, price and list included (people pressed the price,
+ * not the button: Clarity, December 2026), so its button is drawn, not a
+ * second link inside. `offer` is a box above the tiers, on the light ground.
  * Usage: `<section app-pricing-tiers title="Plans" [tiers]="…"></section>`.
  */
 @Component({
@@ -24,4 +27,5 @@ export class PricingTiersComponent {
   note = input<string>('');
   noteLink = input<CtaLink | null>(null);
   tiers = input.required<PricingTier[]>();
+  offer = input<PricingOffer | null>(null);
 }

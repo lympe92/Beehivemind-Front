@@ -2643,7 +2643,7 @@
 .bill__lead {
   margin: 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--app-text-primary);
 }
 
@@ -2688,14 +2688,14 @@
 
 .bill__plan-name {
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--app-text-primary);
 }
 
 .bill__plan-price {
   margin: 0;
   font-size: 1.4rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--app-text-primary);
 }
 
@@ -2713,7 +2713,7 @@
 
 .bill__plan-badge {
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--app-accent);
 }
 

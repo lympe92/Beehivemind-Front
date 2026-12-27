@@ -1,7 +1,8 @@
-import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { BillingService } from '../../../core/services/billing.service';
-import { FREE_FOR_ALL_NOTE, PLAN_TIERS } from '../../../core/data/plans';
+import { FREE_FOR_ALL_NOTE, LAUNCH_OFFER_BOX, PLAN_TIERS, planTiers } from '../../../core/data/plans';
+import { LaunchOfferService } from '../../../core/services/launch-offer.service';
 import { HeroLeftContentComponent } from '../../../shared/components/hero-sections/hero-left-content/hero-left-content';
 import { RibbonComponent } from '../../../shared/components/info-sections/ribbon/ribbon';
 import { SplitContentComponent } from '../../../shared/components/info-sections/split-content/split-content';
@@ -68,8 +69,14 @@ export class HomeComponent implements OnInit {
   /** The plans band's note: the free-for-all line while it holds, read in the browser. */
   readonly pricingNote = signal('Start free with one hive. Every plan has every feature, records by voice, works offline and exports your data.');
 
+  /** The tiers and the box above them follow the launch offer (core/data/plans.ts). */
+  private launchOffer = inject(LaunchOfferService);
+  readonly tiers = computed(() => planTiers(this.launchOffer.open()));
+  readonly offerBox = computed(() => (this.launchOffer.open() ? LAUNCH_OFFER_BOX : null));
+
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.launchOffer.check();
     this.billing.plans().subscribe(plans => {
       if (plans.freeForAll) this.pricingNote.set(FREE_FOR_ALL_NOTE);
     });

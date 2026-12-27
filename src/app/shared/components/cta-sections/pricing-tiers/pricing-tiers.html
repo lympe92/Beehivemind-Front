@@ -9,9 +9,21 @@
     </p>
   }
 
+  @if (offer(); as box) {
+    <div class="pricing__offer">
+      <div class="pricing__offer-body">
+        <span class="pricing__offer-label">{{ box.label }}</span>
+        <h3 class="pricing__offer-title">{{ box.title }}</h3>
+        <p class="pricing__offer-text">{{ box.text }}</p>
+      </div>
+      <app-link [routerLink]="box.cta.routerLink" variant="primary" size="md">{{ box.cta.label }}</app-link>
+    </div>
+  }
+
   <div class="pricing__grid">
     @for (tier of tiers(); track tier.name) {
-      <div class="pricing__tier" [class.pricing__tier--featured]="tier.featured">
+      <!-- The whole tier is one link: a press on the price goes where the button goes. -->
+      <a class="pricing__tier" [class.pricing__tier--featured]="tier.featured" [class.pricing__tier--offer]="!!tier.then" [routerLink]="tier.cta.routerLink">
         @if (tier.featured) {
           <span class="pricing__flag">Most beekeepers</span>
         }
@@ -23,6 +35,9 @@
             <span class="pricing__period">{{ tier.period }}</span>
           }
         </p>
+        @if (tier.then) {
+          <p class="pricing__then">{{ tier.then }}</p>
+        }
         <p class="pricing__for">{{ tier.forWhom }}</p>
 
         <ul class="pricing__list">
@@ -32,14 +47,12 @@
         </ul>
 
         <div class="pricing__action">
-          <app-link
-            [routerLink]="tier.cta.routerLink"
-            [variant]="tier.featured ? 'primary' : 'outline'"
-            size="md">
-            {{ tier.cta.label }}
-          </app-link>
+          <span class="btn btn--md" [class.btn--primary]="tier.featured" [class.btn--outline]="!tier.featured">{{ tier.cta.label }}</span>
+          @if (tier.note) {
+            <span class="pricing__tier-note">{{ tier.note }}</span>
+          }
         </div>
-      </div>
+      </a>
     }
   </div>
 </div>

@@ -211,6 +211,10 @@ The role comes from `user.team` (`{ role, owner_name, member_count, show_welcome
 
 **Export** has two placements and no route. `<app-export-menu>` (`shared/components/ui/export-menu/`) sits inside the filter bar on Inspections, Feeding and Harvest — the filter is the scope, so it asks only for a format and its note says what the file holds — and in the costs toolbar on Financial (`chrome="bare" size="sm"`). Profile's "Your data" card is the account export. Both go through `ExportService`, which saves the file the API answers with.
 
+## Plans and the launch offer
+
+The plans are `core/data/plans.ts`, in dollars since 2026-12-27: `planTiers(offer)` for the band on `/` and `/pricing`, and the same prices by hand in `seo.config.ts` (offers), `server.ts` (llms.txt), Terms §3 and the help center's "Plans and billing". **The launch offer** (brief `PRICING-PROMO-USD-2026-12-27`): an account opened by 1 February 2027 starts on Pro for three months with no card. The API gives it; the pages only say so, through `LaunchOfferService.open`, which starts from the date (`LAUNCH_OFFER.endsAt`, so the prerender and the browser agree) and is corrected once by `GET billing/plans`. While it is open: one ink line on top of the fixed public header (`.offer-bar`; `--header-height` grows by its 36 px through `:root:has(.offer-bar)`), a box above the tiers on the light ground (no border: the owner refused an orange one), Pro as "$0 for 3 months, then $5 / month" and first where the tiers stack, and a line above the sign-up form. After the date all of it goes by itself. Each tier is one link (`a.pricing__tier`), its button drawn inside. Profile's Plan card reads `offerEndsAt` ("free until …") and is where the reminder's email and its `offer_ending` line in the bell lead (`/user/profile?show=plan`).
+
 ## Diagnosis
 
 **The automatic reading of the beekeeper's data — no language model.** The API's

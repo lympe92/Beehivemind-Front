@@ -7,6 +7,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { DatePipe } from '@angular/common';
 import { NotificationsActions } from '../../../../store/notifications/notifications.actions';
@@ -35,6 +36,7 @@ export class NotificationBellComponent implements OnInit {
   private store   = inject(Store);
   private elRef   = inject(ElementRef);
   private modal   = inject(ModalService);
+  private router  = inject(Router);
 
   notifications  = this.store.selectSignal(selectAllNotifications);
   unreadCount    = this.store.selectSignal(selectUnreadCount);
@@ -67,7 +69,8 @@ export class NotificationBellComponent implements OnInit {
 
   /**
    * Read it, and where it points somewhere, go there: a hive's reading
-   * (`hive_attention`, the morning diagnosis run) opens that hive's diagnosis.
+   * (`hive_attention`, the morning diagnosis run) opens that hive's diagnosis,
+   * and `offer_ending` opens Profile at the Plan card.
    */
   async open(notification: Notification, event: Event): Promise<void> {
     this.markRead(notification, event);
@@ -79,6 +82,12 @@ export class NotificationBellComponent implements OnInit {
         width: '640px',
         data: { beehiveId: notification.entityId },
       });
+    }
+
+    // The launch offer's free months end in a week: the Plan card is where a plan is chosen.
+    if (notification.type === 'offer_ending') {
+      this.isOpen.set(false);
+      await this.router.navigate(['/user/profile'], { queryParams: { show: 'plan' } });
     }
   }
 

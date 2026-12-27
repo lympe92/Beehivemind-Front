@@ -14,6 +14,8 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LinkButtonComponent } from '../../../shared/components/ui/link-button/link-button';
 import { ImageComponent } from '../../../shared/components/ui/image/image';
+import { LAUNCH_OFFER_LINE } from '../../../core/data/plans';
+import { LaunchOfferService } from '../../../core/services/launch-offer.service';
 
 /**
  * The fixed public navigation bar. Owns three pieces of state: the mobile
@@ -38,6 +40,11 @@ export class PublicHeaderComponent {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
 
+  /** The launch offer's line above the bar (core/data/plans.ts), while it runs. */
+  private readonly launchOffer = inject(LaunchOfferService);
+  readonly offerOpen = this.launchOffer.open;
+  readonly offerLine = LAUNCH_OFFER_LINE;
+
   menuOpen = signal(false);
   dropdownOpen = signal(false);
   scrolled = signal(false);
@@ -50,6 +57,8 @@ export class PublicHeaderComponent {
   ];
 
   constructor() {
+    this.launchOffer.check();
+
     // Navigating anywhere closes the menu and the dropdown.
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))

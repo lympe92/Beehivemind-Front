@@ -730,6 +730,14 @@ select.form-control,
   line-height: 1.5;
 }
 
+/* A notice that is not a result: the light ground, no border (the launch
+   offer's line above the sign-up form). */
+.auth-info--plain {
+  margin-bottom: var(--spacing-md);
+  background: var(--surface-muted);
+  border-color: transparent;
+}
+
 .auth-info--muted {
   background: var(--form-success-bg);
   border-color: var(--form-success-border);

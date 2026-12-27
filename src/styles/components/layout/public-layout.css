@@ -15,6 +15,70 @@
 }
 
 /* Past 10px of scroll the bar tightens and the logo shrinks. */
+/* The launch offer: one ink line on top of the fixed bar, on every public page
+   while the offer runs. One line at every width (the label goes first on a
+   phone), so the bar's height is known and the pages can clear it: with the
+   line on screen --header-height grows by its 36px. The 10px of padding the
+   bar has above the logo is given back under the line. */
+.offer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 36px;
+  margin: -10px 0 10px;
+  padding: 0 var(--gutter);
+  background: var(--surface-band-dark);
+  color: var(--color-white);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.offer-bar:hover {
+  color: var(--color-white);
+}
+
+.offer-bar__label {
+  font-size: var(--structural-size);
+  font-weight: var(--structural-weight);
+  letter-spacing: var(--structural-tracking);
+  text-transform: uppercase;
+}
+
+.offer-bar__more {
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-underline-offset: 4px;
+}
+
+.offer-bar:focus-visible {
+  outline-color: var(--focus-ring-color-inverse);
+  outline-offset: -4px;
+}
+
+.public-header.scroll-on .offer-bar {
+  margin: -5px 0 5px;
+}
+
+@media (max-width: 767px) {
+  .offer-bar__label {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .offer-bar__more {
+    display: none;
+  }
+}
+
+:root:has(.offer-bar) {
+  --header-height: 108px;
+}
+
 .public-header.scroll-on {
   padding: 5px 0;
   box-shadow: 0 5px 10px 0 rgba(138, 155, 165, 0.15);
