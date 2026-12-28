@@ -65,7 +65,7 @@ export class AdminDashboardComponent implements OnInit {
         }
       : {
           title: 'Start charging?',
-          message: `The plans apply to every team at once: Free holds one hive, Pro €5 up to 50, Pro Unlimited €10 above. Hives past a team's plan become read-only until the owner pays or removes hives. Terms §11 asks that users are emailed before a change like this.`,
+          message: `The plans apply to every team at once: Free holds one hive, Pro $5 up to 50, Pro Unlimited $10 above. Hives past a team's plan become read-only until the owner pays or removes hives. Terms §11 asks that users are emailed before a change like this.`,
           confirmLabel: 'Start charging',
           danger: true,
         });

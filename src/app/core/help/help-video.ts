@@ -21,12 +21,12 @@ export interface HelpVideo {
  * a video recorded again gets its number changed here.
  */
 export const HELP_VIDEO_SECONDS: Record<string, number> = {
-  welcome: 77,
+  welcome: 76,
   'tutorial-apiary': 55, 'tutorial-feeding': 44, 'tutorial-treatments': 54, 'tutorial-inspection': 65,
-  'tutorial-harvest': 40, 'tutorial-costs': 50, 'tutorial-around': 52,
+  'tutorial-harvest': 40, 'tutorial-costs': 44, 'tutorial-around': 52,
   dashboard: 35, todoList: 23, calendar: 26, apiaries: 49, apiaryCards: 28, apiaryMap: 28, apiaryView: 37,
   beehives: 37, treatments: 45, treatmentSessions: 38, inspections: 61, feeding: 44, harvest: 46,
-  financial: 53, profile: 42,
+  financial: 54, profile: 42,
 };
 
 export const helpVideo = (id: string, title: string): HelpVideo => ({

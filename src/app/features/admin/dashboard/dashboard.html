@@ -9,7 +9,7 @@
         <p class="admin-billing__title">{{ b.free_for_all ? 'Everything is free for everyone' : 'Plans are on' }}</p>
         <p class="admin-billing__text">
           @if (b.free_for_all) {
-            No hive limit, no checkout. Turning this off applies the plans (Free 1 hive, €5 up to 50, €10 above) to every team.
+            No hive limit, no checkout. Turning this off applies the plans (Free 1 hive, $5 up to 50, $10 above) to every team.
           } @else {
             Teams pay for more than one hive. Turning free for all back on lifts every limit.
           }
@@ -54,11 +54,11 @@
         <span class="admin-stat__value">{{ s.users.by_plan.free | number }}</span>
       </div>
       <div class="admin-stat">
-        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Pro (€5)</span>
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Pro ($5)</span>
         <span class="admin-stat__value">{{ s.users.by_plan.pro | number }}</span>
       </div>
       <div class="admin-stat">
-        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Pro Unlimited (€10)</span>
+        <span class="admin-stat__label"><span class="admin-stat__dot"></span>Pro Unlimited ($10)</span>
         <span class="admin-stat__value">{{ s.users.by_plan.pro_unlimited | number }}</span>
       </div>
       <div class="admin-stat">
