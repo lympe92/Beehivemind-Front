@@ -18,7 +18,8 @@
     "guide-video": "node guide-video-check.mjs",
     "help-center": "node help-center-check.mjs",
     "return-to": "node return-to-check.mjs",
-    "help-videos": "node help-videos.mjs"
+    "help-videos": "node help-videos.mjs",
+    "app-shots": "node app-page-shots.mjs"
   },
   "dependencies": {
     "puppeteer-core": "^23.11.1"

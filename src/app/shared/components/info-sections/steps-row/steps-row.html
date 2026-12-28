@@ -1,0 +1,12 @@
+<div class="container">
+  <h2 class="text-center">{{ title() }}</h2>
+  <ol class="steps-row__grid">
+    @for (step of steps(); track step.title; let i = $index) {
+      <li>
+        <span class="steps-row__label">Step {{ i + 1 }}</span>
+        <h3 class="band-item__title">{{ step.title }}</h3>
+        <p>{{ step.description }}</p>
+      </li>
+    }
+  </ol>
+</div>

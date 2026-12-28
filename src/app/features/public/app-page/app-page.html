@@ -1,50 +1,43 @@
 <main>
-  <section app-hero-left-content
+  <section app-hero-app
     [title]="page.hero.title"
     [subtitle]="page.hero.subtitle"
-    [image]="page.hero.image"
-    [primaryCta]="page.hero.primaryCta"
-    [secondaryCta]="page.hero.secondaryCta"></section>
+    [storeLinks]="page.hero.storeLinks"
+    [cta]="page.hero.cta"
+    [proof]="page.hero.proof"
+    [said]="page.hero.said"
+    [screen]="page.hero.screen"
+    [art]="page.hero.art"></section>
 
-  <section app-ribbon
-    [mode]="page.ribbon.mode"
-    [quote]="page.ribbon.quote"></section>
+  <section app-steps-row
+    [title]="page.steps.title"
+    [steps]="page.steps.steps"></section>
 
   <section app-split-content
-    [title]="page.splitContent.title"
-    [description]="page.splitContent.description"
-    [image]="page.splitContent.image"></section>
+    frame="phone"
+    [title]="page.readings.title"
+    [description]="page.readings.description"
+    [image]="page.readings.image"
+    [points]="page.readings.points ?? []"
+    [note]="page.readings.note ?? ''"></section>
 
-  <section app-text-columns [columns]="page.textColumns"></section>
+  <section app-feature-pair [items]="page.field"></section>
 
-  <section app-split-accordion
-    [title]="page.splitAccordion1.title"
-    [image]="page.splitAccordion1.image"
-    [items]="page.splitAccordion1.items"></section>
-
-  <section app-application-download
-    [title]="page.applicationDownload.title"
-    [subtitle]="page.applicationDownload.subtitle"
-    [logo]="page.applicationDownload.logo"
-    [storeLinks]="page.applicationDownload.storeLinks"></section>
-
-  <section app-split-accordion
-    [title]="page.splitAccordion2.title"
-    [image]="page.splitAccordion2.image"
-    [items]="page.splitAccordion2.items"></section>
+  <section app-screens-grid
+    [title]="page.website.title"
+    [lead]="page.website.lead"
+    [items]="page.website.items"
+    [also]="page.website.also"></section>
 
   <section app-split-accordion
     [title]="page.questions.title"
     [image]="page.questions.image"
     [items]="page.questions.items"></section>
 
-  <section app-info-columns
-    [title]="page.infoColumns.title"
-    [items]="page.infoColumns.items"></section>
-
   <section app-cta-banner
     [title]="page.ctaBanner.title"
     [description]="page.ctaBanner.description ?? ''"
+    [storeLinks]="page.ctaBanner.storeLinks ?? []"
     [cta]="page.ctaBanner.cta"
     [secondary]="page.ctaBanner.secondary"></section>
 </main>

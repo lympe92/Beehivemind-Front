@@ -1,0 +1,33 @@
+<div class="hero-app__row">
+  <div class="hero-app__body">
+    <h1>{{ title() }}</h1>
+    <p class="hero-left__subtitle">{{ subtitle() }}</p>
+    <div class="hero-app__actions">
+      <app-store-badges [links]="storeLinks()" />
+      <app-link [routerLink]="cta().routerLink" [variant]="cta().variant ?? 'outline'" [size]="cta().size ?? 'md'">
+        {{ cta().label }}
+      </app-link>
+    </div>
+    @if (proof().length) {
+      <ul class="hero-left__proof">
+        @for (item of proof(); track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    }
+  </div>
+  <div class="hero-app__media">
+    <div class="hero-app__aside">
+      <div class="hero-app__art">
+        <app-image [src]="art().src" [alt]="art().alt" [width]="art().width" [height]="art().height" />
+      </div>
+      <blockquote class="said">
+        <span class="said__label">You say</span>
+        <span>{{ said() }}</span>
+      </blockquote>
+    </div>
+    <div class="phone-frame hero-app__phone">
+      <app-image [src]="screen().src" [alt]="screen().alt" [width]="screen().width" [height]="screen().height" [priority]="true" />
+    </div>
+  </div>
+</div>

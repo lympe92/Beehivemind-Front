@@ -33,7 +33,7 @@
       @switch (col.key) {
         @case ('date') { {{ row.date | date:'mediumDate' }} }
         @case ('category') { <span class="dt__muted">{{ categoryName()(row.category_id) }}</span> }
-        @case ('amount') { €{{ row.amount | number:'1.0-2' }} }
+        @case ('amount') { ${{ row.amount | number:'1.0-2' }} }
         @default { {{ row[col.key] ?? '—' }} }
       }
     </ng-template>

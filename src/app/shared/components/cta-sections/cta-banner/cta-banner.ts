@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { LinkButtonComponent } from '../../ui/link-button/link-button';
 import { CtaLink } from '../../ui/link-button/link-button.model';
+import { StoreBadgesComponent } from '../../ui/store-badges/store-badges';
+import { StoreLink } from '../application-download/application-download.model';
 
 /**
  * The page's closing band: ink, centred, one action — and, where the page has
@@ -12,7 +14,7 @@ import { CtaLink } from '../../ui/link-button/link-button.model';
 @Component({
   selector: 'section[app-cta-banner]',
   standalone: true,
-  imports: [LinkButtonComponent],
+  imports: [LinkButtonComponent, StoreBadgesComponent],
   templateUrl: './cta-banner.html',
   host: { class: 'cta-banner' },
 })
@@ -22,4 +24,6 @@ export class CtaBannerComponent {
   cta = input.required<CtaLink>();
   /** Optional second action, drawn the same way; the product pages point it at their blog category. */
   secondary = input<CtaLink | undefined>(undefined);
+  /** The store badges ahead of the action: the page about the phone app closes on them. */
+  storeLinks = input<StoreLink[]>([]);
 }

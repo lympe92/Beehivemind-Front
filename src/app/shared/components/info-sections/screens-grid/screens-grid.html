@@ -1,0 +1,24 @@
+<div class="container">
+  <h2 class="text-center">{{ title() }}</h2>
+  @if (lead()) {
+    <p class="screens-grid__lead">{{ lead() }}</p>
+  }
+  <div class="screens-grid__grid">
+    @for (item of items(); track item.title) {
+      <div>
+        <div class="browser-frame">
+          <app-image [src]="item.image.src" [alt]="item.image.alt" [width]="item.image.width" [height]="item.image.height" />
+        </div>
+        <h3 class="band-item__title">{{ item.title }}</h3>
+        <p>{{ item.description }}</p>
+      </div>
+    }
+  </div>
+  @if (also().length) {
+    <ul class="dot-list screens-grid__also">
+      @for (line of also(); track line) {
+        <li>{{ line }}</li>
+      }
+    </ul>
+  }
+</div>

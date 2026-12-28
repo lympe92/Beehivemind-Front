@@ -1,7 +1,8 @@
 <div class="container">
   <div class="split-content__row" [class.split-content__row--media-end]="mediaSide() === 'end'">
-    <div class="split-content__media">
+    <div class="split-content__media" [class.split-content__media--phone]="frame() === 'phone'">
       <app-image
+        [class.phone-frame]="frame() === 'phone'"
         [src]="image().src"
         [alt]="image().alt"
         [width]="image().width"
@@ -20,6 +21,16 @@
             </li>
           }
         </ol>
+      }
+      @if (points().length) {
+        <ul class="dot-list split-content__points">
+          @for (point of points(); track point) {
+            <li>{{ point }}</li>
+          }
+        </ul>
+      }
+      @if (note()) {
+        <p class="split-content__note">{{ note() }}</p>
       }
     </div>
   </div>

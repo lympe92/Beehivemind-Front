@@ -1202,3 +1202,359 @@ a.post-list__tag:hover {
   margin-top: var(--spacing-2xl);
   font-size: var(--font-size-sm);
 }
+
+/* ---------- The app page's parts (brief APP-PAGE-REDESIGN-2026-12-27) ----------
+   A screen of the phone app, a screen of the website, the store badges and a
+   dotted list of short names: drawn once here, used by the sections below. */
+.band--light {
+  background: var(--surface-muted);
+}
+
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.store-badges a,
+.store-badges img {
+  display: block;
+}
+
+.store-badges img {
+  height: 48px;
+  width: auto;
+}
+
+/* A button beside the badges stands as tall as they do. */
+:is(.hero-app__actions, .cta-banner__action):has(.store-badges) .btn {
+  min-height: 48px;
+}
+
+.phone-frame {
+  display: block;
+  overflow: hidden;
+  border: 8px solid var(--color-dark);
+  border-radius: 34px;
+  background: var(--color-white);
+}
+
+.phone-frame--sm {
+  border-width: 6px;
+  border-radius: 24px;
+}
+
+.phone-frame img,
+.browser-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.browser-frame {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The window's bar and its three dots. */
+.browser-frame::before {
+  content: "";
+  display: block;
+  height: 26px;
+  border-bottom: 1px solid var(--border-color);
+  background:
+    radial-gradient(circle at 16px 50%, var(--color-light-grey) 4px, transparent 4.5px),
+    radial-gradient(circle at 30px 50%, var(--color-light-grey) 4px, transparent 4.5px),
+    radial-gradient(circle at 44px 50%, var(--color-light-grey) 4px, transparent 4.5px),
+    var(--surface-muted);
+}
+
+.dot-list {
+  display: grid;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot-list li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.dot-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+/* A title inside a band's grid: an h3 in the outline, set as an h4. */
+.band-item__title {
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--h4-size-sm);
+  font-weight: var(--heading-weight-sm);
+  letter-spacing: var(--h4-tracking);
+}
+
+@media (min-width: 768px) {
+  .band-item__title {
+    font-size: var(--h4-size);
+  }
+}
+
+/* What the beekeeper says to the app, quoted. The light ground, no border. */
+.said {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  line-height: 1.45;
+}
+
+.said__label {
+  font-size: var(--structural-size);
+  font-weight: var(--structural-weight);
+  letter-spacing: var(--structural-tracking);
+  text-transform: uppercase;
+}
+
+/* ---------- Hero, app variant ----------
+   Copy and the store badges first; the app's screen beside them from 992 and
+   under them below it, so a phone's first screen ends on the badges. */
+.hero-app__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--band-gap-y) var(--band-gap-x);
+}
+
+.hero-app__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+.hero-app__media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.hero-app__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.hero-app__art {
+  display: none;
+}
+
+.hero-app__phone {
+  width: 280px;
+  max-width: 100%;
+}
+
+@media (min-width: 992px) {
+  .hero-app__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .hero-app__media {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+  }
+
+  .hero-app__aside {
+    flex: 1;
+    padding-top: var(--spacing-xl);
+  }
+
+  .hero-app__art {
+    display: block;
+    width: 150px;
+    align-self: flex-end;
+  }
+
+  .hero-app__phone {
+    flex: none;
+    width: min(300px, 55%);
+  }
+}
+
+/* ---------- Steps row ---------- */
+.steps-row h2,
+.screens-grid h2 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.steps-row__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--band-gap-y) var(--band-gap-x);
+  margin: var(--band-gap-y) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 992px) {
+  .steps-row__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.steps-row__label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--structural-size);
+  font-weight: var(--structural-weight);
+  letter-spacing: var(--structural-tracking);
+  text-transform: uppercase;
+  color: var(--text-lead);
+}
+
+:is(.steps-row__grid, .screens-grid__grid, .feature-pair__body) p {
+  margin: 0;
+  color: var(--text-lead);
+  text-wrap: pretty;
+}
+
+/* ---------- Split content: a phone screen, a dotted list ---------- */
+.split-content__media--phone {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .split-content__media--phone {
+    display: flex;
+    justify-content: center;
+  }
+
+  .split-content__media--phone .phone-frame {
+    width: 300px;
+    max-width: 100%;
+  }
+}
+
+.split-content__points {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--spacing-lg);
+}
+
+@media (min-width: 576px) {
+  .split-content__points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.split-content__note {
+  margin-top: var(--spacing-md);
+  color: var(--text-lead);
+}
+
+/* ---------- Feature pair ---------- */
+.feature-pair__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--band-gap-y) var(--band-gap-x);
+}
+
+.feature-pair__item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+}
+
+.feature-pair__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.feature-pair__title {
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--h3-size-sm);
+  letter-spacing: var(--h3-tracking);
+}
+
+.feature-pair__phone {
+  display: none;
+  flex: none;
+  width: 170px;
+}
+
+@media (min-width: 768px) {
+  .feature-pair__title {
+    font-size: var(--h3-size);
+  }
+}
+
+@media (min-width: 992px) {
+  .feature-pair__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature-pair__phone {
+    display: block;
+  }
+}
+
+/* ---------- Screens grid ---------- */
+.screens-grid__lead {
+  max-width: 46ch;
+  margin: 0 auto;
+  text-align: center;
+  font-size: var(--h4-size-sm);
+  letter-spacing: var(--h4-tracking);
+  line-height: var(--line-height-heading);
+  color: var(--text-lead);
+  text-wrap: pretty;
+}
+
+.screens-grid__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--band-gap-y) var(--band-gap-x);
+  margin-top: var(--band-gap-y);
+}
+
+.screens-grid__grid .band-item__title {
+  margin-top: var(--spacing-lg);
+}
+
+.screens-grid__also {
+  margin-top: var(--band-gap-y);
+}
+
+@media (min-width: 768px) {
+  .screens-grid__lead {
+    font-size: var(--h4-size);
+  }
+
+  .screens-grid__grid,
+  .screens-grid__also {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .screens-grid__also {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

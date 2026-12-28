@@ -12,7 +12,7 @@ The logged-out website: product pages, plans, help, legal, blog. No store, no se
 |------|-----------|-------|
 | `/` | `home/` | HeroLeft (proof strip) → Ribbon → SplitContent (product shot, steps) → SplitAccordion → FeaturesRow → Ribbon → SplitList → PricingTiers → ApplicationDownload → InfoColumns → CtaBanner |
 | `/features` | `features-page/` | HeroCenter → SplitList ×3 → Ribbon → SplitList ×2 → CtaBanner (media side alternates across the ribbon) |
-| `/app` | `app-page/` | HeroLeft → Ribbon → SplitContent → TextColumns → SplitAccordion → ApplicationDownload → SplitAccordion → SplitAccordion (Common questions) → InfoColumns → CtaBanner |
+| `/app` | `app-page/` | HeroApp (store badges, the Record screen) → StepsRow → SplitContent (`frame="phone"`, the readings as `points`) → FeaturePair → ScreensGrid (four website screens, `also`) → SplitAccordion (Common questions) → CtaBanner (with `storeLinks`). No price band, on the owner's word (brief `APP-PAGE-REDESIGN-2026-12-27`) |
 | `/pricing` | `pricing/` | PageIntro → PricingTiers → TextColumns (level 2, the questions band) → CtaBanner |
 | `/apiariesandbeehives`, `/harvestandfeeding` | `apiaries-and-beehives/`, `harvest-and-feeding/` | HeroCenter → SplitContent ×3 (alternating) → SplitAccordion (Common questions) → InfoColumns → CtaBanner |
 | `/inspections` | `inspections/` | HeroCenter → SplitAccordion → FeaturesListCta → SplitAccordion → CtaBanner (pivot) → SplitAccordion (Common questions) → InfoColumns → CtaBanner |
@@ -89,6 +89,9 @@ categories are written in the admin console and read from the API
 - Google no longer shows FAQ rich results for most sites (the Rich Results Test
   lists only Article, Breadcrumbs and Organization for a post); the FAQPage
   markup stays for Bing and the answer engines, which do read it.
+
+## The app page's pictures
+`src/assets/img/app/`: `phone-*.webp` are the Play listing's own screenshots (`beehivemind-Mobile/release/play-assets/screenshots`), resized; `web-*.webp` are the signed-in app at 1440 × 810 with the audit's mocked API and English names, taken by `cd audit && npm run app-shots` (dev server on 4321; it prints the line that turns its PNGs into WebP). When a screen they show changes, take them again. `.phone-frame`, `.browser-frame`, `.store-badges` (`<app-store-badges>`), `.dot-list` and `.band--light` in `sections.css` are the page's shared parts.
 
 ## Content flags
 - The "Built for the apiary" bands show "10+ Customers" (owner, 2026-10-17) and product facts; raise the count only to a real number. Every price/limit on `/pricing` and the home pricing band are **unconfirmed** (`TODO(content)` comments). The home pricing band duplicates `/pricing` — change a price in both.

@@ -57,6 +57,8 @@ export interface SplitContentConfig {
   description: string;
   image: ImageConfig;
   steps?: SplitContentStep[];
+  points?: string[];
+  note?: string;
 }
 
 export interface TextCenterColumnConfig {
@@ -91,6 +93,8 @@ export interface CtaBannerConfig {
   cta: CtaLink;
   /** A second, quieter link — the product pages point it at their blog category. */
   secondary?: CtaLink;
+  /** The store badges ahead of the action. */
+  storeLinks?: StoreLink[];
 }
 
 export interface PageIntroConfig {

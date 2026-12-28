@@ -1,0 +1,15 @@
+<div class="container">
+  <div class="feature-pair__grid">
+    @for (item of items(); track item.title) {
+      <div class="feature-pair__item">
+        <div class="feature-pair__body">
+          <h2 class="feature-pair__title">{{ item.title }}</h2>
+          <p>{{ item.description }}</p>
+        </div>
+        <div class="phone-frame phone-frame--sm feature-pair__phone">
+          <app-image [src]="item.screen.src" [alt]="item.screen.alt" [width]="item.screen.width" [height]="item.screen.height" />
+        </div>
+      </div>
+    }
+  </div>
+</div>

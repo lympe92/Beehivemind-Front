@@ -7,6 +7,9 @@
   </div>
 
   <div class="cta-banner__action">
+    @if (storeLinks().length) {
+      <app-store-badges [links]="storeLinks()" />
+    }
     <app-link
       [routerLink]="cta().routerLink"
       [variant]="cta().variant ?? 'primary'"
