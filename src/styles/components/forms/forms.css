@@ -110,6 +110,14 @@
   font-weight: 400;
 }
 
+/* A rule said under its field before any mistake (the sign-up password). */
+.form-hint {
+  margin-top: 0.25rem;
+  color: var(--form-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 /* ---------- Controls ---------- */
 .form-control,
 .form-group input,

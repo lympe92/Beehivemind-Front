@@ -114,7 +114,7 @@ export class LoginComponent implements OnInit {
         theme: 'outline',
         size: 'large',
         width: 340,
-        text: 'signin_with',
+        text: 'continue_with',
         shape: 'rectangular',
       });
     }

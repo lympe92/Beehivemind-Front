@@ -30,8 +30,8 @@ export class AuthService {
   }
 
   register(data: {
-    name: string;
-    surname: string;
+    name?: string;
+    surname?: string;
     email: string;
     password: string;
     country?: string | null;

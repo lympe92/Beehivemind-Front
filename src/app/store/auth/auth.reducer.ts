@@ -70,6 +70,11 @@ export const authReducer = createReducer(
       : state.user,
   })),
 
+  on(AuthActions.profileCompleted, (state, { changes }) => ({
+    ...state,
+    user: state.user ? { ...state.user, ...changes } : state.user,
+  })),
+
   on(
     AuthActions.logoutSuccess,
     AuthActions.accountDeleted,

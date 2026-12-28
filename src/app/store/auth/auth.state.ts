@@ -7,6 +7,8 @@ export interface User {
   id: number;
   name: string;
   surname: string;
+  /** The account still carries its address as a name: the setup wizard asks for the real one. */
+  needs_name?: boolean;
   email: string;
   role: UserRole;
   country: string | null;

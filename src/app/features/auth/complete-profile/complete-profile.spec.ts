@@ -99,6 +99,38 @@ describe('CompleteProfileComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('asks an email sign-up for its name, and a name alone is enough to continue', () => {
+    const unnamed: User = { ...owner, name: 'd', surname: '', needs_name: true };
+    const component = setup({ user: unnamed, pending: false });
+    expect(component.asksName()).toBe(true);
+    expect(component.canContinue()).toBe(false);
+
+    component.countryForm.controls.name.setValue(' Daniel ');
+    component.countryForm.controls.surname.setValue('Hart');
+    expect(component.canContinue()).toBe(true);
+    component.submit();
+
+    const req = http.expectOne(`${environment.apiUrl}user/profile`);
+    expect(req.request.body).toEqual({ name: 'Daniel', surname: 'Hart' });
+    req.flush({ success: true, data: null });
+    TestBed.tick();
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AuthActions.profileCompleted({ changes: { name: 'Daniel', surname: 'Hart', needs_name: false } }),
+    );
+    expect(component.step()).toBe(2);
+  });
+
+  it('keeps an unnamed account on step 1 even with a country, and asks nobody else for a name', () => {
+    const unnamed: User = { ...owner, name: 'd', surname: '', needs_name: true, country: 'United Kingdom' };
+    expect(setup({ user: unnamed, pending: false }).step()).toBe(1);
+    TestBed.resetTestingModule();
+    const named = setup({ user: owner });
+    expect(named.asksName()).toBe(false);
+    named.countryForm.controls.name.setValue('Typed');
+    expect(named.canContinue()).toBe(false);
+  });
+
   it('gives an invited editor one step: Continue goes to the dashboard and creates nothing', () => {
     const component = setup({ user: editor });
     expect(component.offersApiaryStep()).toBe(false);

@@ -9,7 +9,6 @@ import { AnalyticsService } from '../../../core/services/analytics.service';
 import { AuthActions } from '../../../store/auth/auth.actions';
 import { selectIsLoggedIn } from '../../../store/auth/auth.selectors';
 import { environment } from '../../../../environments/environment';
-import { COUNTRIES, Country } from '../../../core/data/countries';
 import { LAUNCH_OFFER_LINE } from '../../../core/data/plans';
 import { LaunchOfferService } from '../../../core/services/launch-offer.service';
 import { getFailedPasswordRules, passwordStrengthValidator, PasswordRule } from '../../../shared/components/ui/form/password-rules';
@@ -40,20 +39,14 @@ export class RegisterComponent implements OnInit {
   resendLoading = signal(false);
   resendMessage = signal<string | null>(null);
 
-  countries: Country[] = COUNTRIES;
-
   get passwordErrors(): PasswordRule[] {
     return getFailedPasswordRules(this.form.controls['password'].value);
   }
 
+  /** An email and a password alone (brief SIGNUP-FORM-2026-12-28): the name and the country are asked on the first sign-in. */
   form: FormGroup = this.fb.group({
-    name: ['', [Validators.required, Validators.maxLength(55)]],
-    surname: ['', [Validators.required, Validators.maxLength(55)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, passwordStrengthValidator()]],
-    country: [null],
-    country_latitude: [null],
-    country_longitude: [null],
   });
 
   /** The launch offer, said once above the form while it runs. */
@@ -92,20 +85,6 @@ export class RegisterComponent implements OnInit {
         this.error.set(err?.error?.message ?? 'Registration failed. Please try again.');
       },
     });
-  }
-
-  onCountryChange(event: Event): void {
-    const code = (event.target as HTMLSelectElement).value;
-    const country = this.countries.find(c => c.code === code) ?? null;
-    if (country) {
-      this.form.patchValue({
-        country: country.name,
-        country_latitude: country.latitude,
-        country_longitude: country.longitude,
-      });
-    } else {
-      this.form.patchValue({ country: null, country_latitude: null, country_longitude: null });
-    }
   }
 
   resendConfirmation(): void {
@@ -169,7 +148,7 @@ export class RegisterComponent implements OnInit {
         theme: 'outline',
         size: 'large',
         width: 340,
-        text: 'signup_with',
+        text: 'continue_with',
         shape: 'rectangular',
       });
     }

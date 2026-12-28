@@ -395,7 +395,7 @@ const ACCOUNT_ARTICLES: HelpArticle[] = [
         kind: 'terms',
         terms: [
           { label: 'Email and password', text: 'The password has at least 8 characters, with a capital letter, a lowercase letter and a number.' },
-          { label: 'Google', text: 'Press Sign in with Google. There is no password to remember.' },
+          { label: 'Google', text: 'Press Continue with Google. There is no password to remember.' },
         ],
       },
       { kind: 'text', text: 'An account made with Google can also get a password: on Profile, under Security, press Set password. After that both ways work.' },

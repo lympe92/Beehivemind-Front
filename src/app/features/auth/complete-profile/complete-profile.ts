@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 import { AuthActions } from '../../../store/auth/auth.actions';
+import { User } from '../../../store/auth/auth.state';
 import { AnalyticsService } from '../../../core/services/analytics.service';
 import { ApiaryService } from '../../../core/services/apiary.service';
 import { Apiary } from '../../../core/models/apiary.model';
@@ -49,10 +50,13 @@ const maxLength = (maximumLength: number): ValidatorFn => control =>
 
 /**
  * The setup wizard at /auth/complete-profile, reached after a new Google or
- * Apple sign-in that carries no country (and by anyone signed in who opens
- * the address). Step 1 saves the country, as "One last step" did; step 2
- * creates the first apiary with one hive. An invited editor, or a team that
- * already has an apiary, gets step 1 alone and no step indicator.
+ * Apple sign-in that carries no country, by an email sign-up on its first
+ * sign-in (the /user guard), and by anyone signed in who opens the address.
+ * Step 1 saves the country, and the name too for an account that has none
+ * yet: the sign-up form asks for an email and a password alone (brief
+ * SIGNUP-FORM-2026-12-28). Step 2 creates the first apiary with one hive. An
+ * invited editor, or a team that already has an apiary, gets step 1 alone and
+ * no step indicator.
  */
 @Component({
   selector: 'app-complete-profile',
@@ -88,7 +92,16 @@ export class CompleteProfileComponent implements OnInit {
   readonly step = signal<1 | 2>(1);
 
   // Step 1
-  readonly countryForm = new FormGroup({ country: new FormControl<string | null>(null) });
+  /** An email sign-up still carries its address as a name: step 1 asks for the real one. */
+  readonly asksName = computed(() => this.user()?.needs_name === true);
+  readonly countryForm = new FormGroup({
+    name:    new FormControl('', { nonNullable: true, validators: [maxLength(55)] }),
+    surname: new FormControl('', { nonNullable: true, validators: [maxLength(55)] }),
+    country: new FormControl<string | null>(null),
+  });
+  private readonly typedName = signal('');
+  /** Continue takes a country, a name, or both, and sends what was given. */
+  readonly canContinue = computed(() => !!this.selectedCountry() || (this.asksName() && !!this.typedName().trim()));
   readonly countryOptions = of<FieldOption[]>(COUNTRIES.map(c => ({ displayValue: c.name, returnValue: c.code })));
   readonly selectedCountry = signal<Country | null>(null);
   readonly loading         = signal(false);
@@ -104,6 +117,9 @@ export class CompleteProfileComponent implements OnInit {
   private readonly followCountry = this.countryForm.controls.country.valueChanges
     .pipe(takeUntilDestroyed())
     .subscribe(code => this.selectedCountry.set(this.countries.find(c => c.code === code) ?? null));
+  private readonly followName = this.countryForm.controls.name.valueChanges
+    .pipe(takeUntilDestroyed())
+    .subscribe(name => this.typedName.set(name));
 
   /**
    * A reload on step 2, or a second visit, must not make a second "first
@@ -124,7 +140,7 @@ export class CompleteProfileComponent implements OnInit {
 
     this.countryForm.controls.country.setValue(this.countries.find(c => c.name === user?.country)?.code ?? null);
     // Signed in with a country already: the country step is behind them (a reload on step 2).
-    if (!this.pendingUser() && user?.country && this.offersApiaryStep()) {
+    if (!this.pendingUser() && user?.country && !this.asksName() && this.offersApiaryStep()) {
       this.step.set(2);
     }
 
@@ -134,24 +150,30 @@ export class CompleteProfileComponent implements OnInit {
     }
   }
 
-  // ── Step 1: country ──────────────────────────────────────
+  // ── Step 1: country, and the name where there is none ────
 
   submit(): void {
     const country = this.selectedCountry();
-    if (!country || this.loading()) return;
+    if (!this.canContinue() || this.countryForm.invalid || this.loading()) return;
     this.loading.set(true);
     this.error.set(null);
 
+    const { name, surname } = this.countryForm.getRawValue();
+    const named = this.asksName() && !!name.trim();
+    const changes: Partial<User> = {
+      ...(named ? { name: name.trim(), surname: surname.trim(), needs_name: false } : {}),
+      ...(country ? { country: country.name } : {}),
+    };
+
     // The sign-in already set the session cookie; it signs this request.
     this.http.put(`${environment.apiUrl}user/profile`, {
-      country: country.name,
-      country_latitude: country.latitude,
-      country_longitude: country.longitude,
+      ...(named ? { name: name.trim(), surname: surname.trim() || null } : {}),
+      ...(country ? { country: country.name, country_latitude: country.latitude, country_longitude: country.longitude } : {}),
     }).subscribe({
       next: () => {
         this.analytics.event('complete_profile', { skipped: false });
         this.loading.set(false);
-        this.signIn(country.name);
+        this.signIn(changes);
         if (this.offersApiaryStep()) {
           this.step.set(2);
         } else {
@@ -167,7 +189,7 @@ export class CompleteProfileComponent implements OnInit {
 
   skip(): void {
     this.analytics.event('complete_profile', { skipped: true });
-    this.signIn(null);
+    this.signIn({});
     this.wizardOver();
     this.router.navigate(['/user/dashboard']);
   }
@@ -182,13 +204,14 @@ export class CompleteProfileComponent implements OnInit {
     this.onboarding.updateProgress({ seen: ['wizard'] }).subscribe({ error: () => {} });
   }
 
-  /** A pending sign-in becomes the session; one that already is stays as it is. */
-  private signIn(country: string | null): void {
+  /** A pending sign-in becomes the session, with what step 1 saved; a session that already exists takes the changes. */
+  private signIn(changes: Partial<User>): void {
     const user = this.pendingUser();
-    if (!user) return;
-    this.store.dispatch(AuthActions.loginSuccess({
-      user: country ? { ...user, country } : user,
-    }));
+    if (user) {
+      this.store.dispatch(AuthActions.loginSuccess({ user: { ...user, ...changes } }));
+    } else if (Object.keys(changes).length) {
+      this.store.dispatch(AuthActions.profileCompleted({ changes }));
+    }
   }
 
   // ── Step 2: the first apiary ─────────────────────────────

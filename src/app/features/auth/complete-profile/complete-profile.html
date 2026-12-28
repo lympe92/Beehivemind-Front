@@ -1,5 +1,6 @@
 @if (step() === 1) {
-  <app-auth-card title="Where are your apiaries?" subtitle="The country sets the season your hive advice follows.">
+  <app-auth-card [title]="asksName() ? 'A little about you' : 'Where are your apiaries?'"
+                 [subtitle]="asksName() ? 'Your name goes on your records. The country sets the season your hive advice follows.' : 'The country sets the season your hive advice follows.'">
     @if (offersApiaryStep()) {
       <ng-container authCardLead>
         <ng-container [ngTemplateOutlet]="steps" />
@@ -11,9 +12,15 @@
     }
 
     <form class="auth-form" novalidate [formGroup]="countryForm" (ngSubmit)="submit()">
+      @if (asksName()) {
+        <div class="form-row">
+          <app-form-input label="First name" placeholder="John" autocomplete="given-name" formControlName="name" />
+          <app-form-input label="Last name" placeholder="Doe" autocomplete="family-name" formControlName="surname" />
+        </div>
+      }
       <app-form-select label="Country" placeholder="Select your country" formControlName="country" [options]="countryOptions" />
 
-      <app-button type="submit" [fullWidth]="true" [disabled]="!selectedCountry() || loading()">
+      <app-button type="submit" [fullWidth]="true" [disabled]="!canContinue() || loading()">
         {{ loading() ? 'Saving…' : 'Continue' }}
       </app-button>
     </form>
@@ -64,7 +71,7 @@
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
         </span>
       }
-      <span class="wizard-step__label">Country</span>
+      <span class="wizard-step__label">{{ asksName() ? 'About you' : 'Country' }}</span>
     </li>
     <li class="wizard-step__rule" aria-hidden="true"></li>
     <li class="wizard-step" [class.wizard-step--current]="step() === 2" [attr.aria-current]="step() === 2 ? 'step' : null">

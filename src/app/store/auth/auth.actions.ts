@@ -31,5 +31,8 @@ export const AuthActions = createActionGroup({
     'Session Cleared': emptyProps(),
 
     'Team Welcome Dismissed': emptyProps(),
+
+    // The setup wizard saved a name or a country for a session that already exists.
+    'Profile Completed': props<{ changes: Partial<User> }>(),
   },
 });
