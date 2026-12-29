@@ -90,6 +90,17 @@ export class BeehivesComponent implements OnInit {
       : this.allBeehives().filter(b => b.apiaryId === id);
   });
 
+  /**
+   * Where Create puts new hives: the apiary in the filter, or the only one
+   * there is. 0 with several and none chosen: the field then says to choose.
+   */
+  readonly createApiaryId = computed(() => {
+    const chosen = this.selectedApiaryId();
+    if (chosen !== 0) return chosen;
+    const apiaries = this.apiaries();
+    return apiaries.length === 1 ? apiaries[0].id : 0;
+  });
+
   /** All apiaries at once: the apiary gets a column, to say where each hive stands. */
   columns = computed<ColumnDef[]>(() => [
     { key: 'number', label: 'Beehive' },
@@ -160,7 +171,7 @@ export class BeehivesComponent implements OnInit {
   // ── Bulk create ──────────────────────────────────────────
 
   addBeehives(): void {
-    const apiaryId = this.selectedApiaryId();
+    const apiaryId = this.createApiaryId();
     if (apiaryId === 0) {
       this.toast.error('Select an apiary first.');
       return;
