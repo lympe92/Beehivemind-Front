@@ -79,7 +79,7 @@ interface DynamicField {
   cascadeFrom?: string;                                  // control name to watch for cascading
   conditions?: {
     disabled?: FieldCondition[];   // implemented
-    visible?: FieldCondition[];    // defined but NOT yet implemented
+    visible?: FieldCondition[];    // implemented: the field is on the page only while the rule holds (and out of the value)
     required?: FieldCondition[];   // defined but NOT yet implemented
   };
 }

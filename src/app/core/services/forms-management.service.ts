@@ -109,6 +109,32 @@ export class FormManagementService {
     });
   }
 
+  /**
+   * The names of the fields whose `conditions.visible` rule does not hold now:
+   * the form leaves them out of the page, and out of its value (the control
+   * is disabled, so its rules do not hold a hidden field against the user).
+   */
+  hiddenFields(form: FormGroup, fields: DynamicField[]): Set<string> {
+    const hidden = new Set<string>();
+    fields.forEach(f => {
+      const condition = f.conditions?.visible?.[0];
+      if (!condition) return;
+
+      const trigger = form.get(condition.triggerField);
+      const target = form.get(f.name);
+      if (!trigger || !target) return;
+
+      const visible = this.evaluateCondition(condition.operator ?? 'equals', condition.triggerValue, trigger.value);
+      if (!visible) {
+        hidden.add(f.name);
+        if (target.enabled) target.disable({ emitEvent: false });
+      } else if (target.disabled && !f.conditions?.disabled?.length) {
+        target.enable({ emitEvent: false });
+      }
+    });
+    return hidden;
+  }
+
   private evaluateCondition(operator: ConditionOperator, value: unknown, triggerValue: unknown): boolean {
     switch (operator) {
       case 'equals':            return triggerValue === value;

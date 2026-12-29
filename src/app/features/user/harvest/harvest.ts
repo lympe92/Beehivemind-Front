@@ -48,7 +48,7 @@ export class HarvestComponent implements OnInit {
     { key: 'beehiveId', label: 'Beehive', width: '26%' },
     { key: 'date', label: 'Date' },
     { key: 'honey_type', label: 'Type' },
-    { key: 'honey_description', label: 'Description' },
+    { key: 'honey_description', label: 'Variety' },
     { key: 'food_quantity', label: 'Quantity' },
   ];
 
@@ -195,8 +195,10 @@ export class HarvestComponent implements OnInit {
           {
             name: 'honey_description',
             type: 'text',
-            label: 'Description (honey only, optional)',
-            hideOptional: true,
+            label: 'Honey variety',
+            placeholder: 'e.g. Thyme, wildflower',
+            // Only honey has a variety: the field is not on the page for the other products.
+            conditions: { visible: [{ triggerField: 'honey_type', triggerValue: 'honey', targetFields: ['honey_description'], action: 'show' }] },
             size: 'full',
             value: '',
           },
@@ -300,8 +302,10 @@ export class HarvestComponent implements OnInit {
           {
             name: 'honey_description',
             type: 'text',
-            label: 'Description (honey only, optional)',
-            hideOptional: true,
+            label: 'Honey variety',
+            placeholder: 'e.g. Thyme, wildflower',
+            // Only honey has a variety: the field is not on the page for the other products.
+            conditions: { visible: [{ triggerField: 'honey_type', triggerValue: 'honey', targetFields: ['honey_description'], action: 'show' }] },
             size: 'full',
             value: row.honey_description,
           },

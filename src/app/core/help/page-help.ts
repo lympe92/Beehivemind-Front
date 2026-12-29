@@ -204,7 +204,7 @@ export const PAGE_HELP = page({
     about: 'A harvest is what you took on one day: honey, pollen, royal jelly or propolis, and the total quantity.',
     video: tour('harvest', 'Recording a harvest'),
     actions: [
-      { label: '+ Add Record', text: 'An apiary, a date, the product, the total quantity and its unit. Leave the hive on "All beehives" to record it for the whole apiary. The description is kept for honey only.' },
+      { label: '+ Add Record', text: 'An apiary, a date, the product, the total quantity and its unit. Leave the hive on "All beehives" to record it for the whole apiary. For honey you can also name the variety, such as thyme.' },
       { label: 'Edit', text: 'Corrects the record.' },
       { label: 'Delete', text: 'Removes the record. It cannot be undone.', danger: true },
       { label: 'Filter', text: 'Apiary, then hive. The table and the export both follow it.' },

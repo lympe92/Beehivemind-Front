@@ -1,7 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
+  computed, signal,
   DestroyRef,
   inject,
   input,
@@ -71,11 +71,15 @@ export class FormComponent implements OnInit {
   );
 
   form!: FormGroup;
+  /** Fields a `conditions.visible` rule keeps off the page right now. */
+  readonly hidden = signal<Set<string>>(new Set());
 
   ngOnInit(): void {
     this.form = this.formManagementService.getDynamicForm(this.fields());
+    this.hidden.set(this.formManagementService.hiddenFields(this.form, this.fields()));
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.formManagementService.disableFieldsIfNeeded(this.form, this.fields());
+      this.hidden.set(this.formManagementService.hiddenFields(this.form, this.fields()));
     });
   }
 

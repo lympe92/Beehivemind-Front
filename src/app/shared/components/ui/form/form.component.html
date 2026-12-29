@@ -1,6 +1,7 @@
 <form [formGroup]="form" class="dform" (ngSubmit)="submit()" novalidate>
   <div class="dform__grid">
     @for (field of fields(); track field.name) {
+      @if (!hidden().has(field.name)) {
       <div
         class="dform__field"
         [class.dform__field--half]="field.size === 'half'"
@@ -78,6 +79,7 @@
           />
         }
       </div>
+      }
     }
   </div>
 

@@ -412,7 +412,7 @@ export const SCENES = {
       await v.choose(await v.field('Apiary', D), 'Kalamos North');
       await v.date(await v.field('Date', D), TODAY);
       await v.choose(await v.field('Type', D), 'Honey');
-      await v.type(await v.field('Description (honey only)', D), 'Thyme');
+      await v.type(await v.field('Honey variety', D), 'Thyme');
       await v.type(await v.field('Total Quantity', D), '48');
       await v.choose(await v.field('Unit', D), 'Kg');
       await v.say('Leave the hive on "All beehives" to record it for the whole apiary.');
@@ -778,7 +778,7 @@ Object.assign(SCENES, {
       await v.choose(await v.field('Apiary', D), 'Kalamos North');
       await v.date(await v.field('Date', D), TODAY);
       await v.choose(await v.field('Type', D), 'Honey');
-      await v.type(await v.field('Description (honey only)', D), 'Thyme');
+      await v.type(await v.field('Honey variety', D), 'Thyme');
       await v.type(await v.field('Total Quantity', D), '48');
       await v.choose(await v.field('Unit', D), 'Kg');
       await v.wait(1200);

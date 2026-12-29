@@ -37,9 +37,9 @@ const FEEDING = [
 ];
 
 const HARVEST = [
-  { id: 91, beehive_id: 11, date: '2026-07-18', honey_type: 'Thyme', honey_description: 'Very dense', food_quantity: 18.5, unit: 'kg' },
-  { id: 92, beehive_id: 12, date: '2026-07-18', honey_type: 'Thyme', honey_description: '', food_quantity: 14, unit: 'kg' },
-  { id: 93, beehive_id: 21, date: '2026-07-25', honey_type: 'Pine', honey_description: 'Late flow', food_quantity: 9.5, unit: 'kg' },
+  { id: 91, beehive_id: 11, date: '2026-07-18', honey_type: 'honey', honey_description: 'Thyme', food_quantity: 18.5, unit: 'kg' },
+  { id: 92, beehive_id: 12, date: '2026-07-18', honey_type: 'honey', honey_description: 'Thyme', food_quantity: 14, unit: 'kg' },
+  { id: 93, beehive_id: 21, date: '2026-07-25', honey_type: 'honey', honey_description: 'Pine', food_quantity: 9.5, unit: 'kg' },
 ];
 
 const TREATMENT_TYPES = [
