@@ -50,6 +50,7 @@ Both pages show `<app-empty-state>` once their slice has loaded with nothing in 
 ## Helpers worth knowing
 - `apiaryName(id)` — resolves an apiary id to its name, `'All Apiaries'` when `null`.
 - `instancesDone(session)` — counts `instances` with `status === 'done'` (drives progress display).
+- **Doses are a timeline** (`.dose-line*` in `_app-page.scss`; brief `TREATMENT-TIMELINE-2026-12-29`): a done dose is a filled green node, a planned one a hollow orange node, a skipped one grey and struck through, each with its state in words under the date. `nextIndex(session)` puts the "Next" badge on the first planned dose; `behind(session, i)` draws the line under a dose solid when it and the one after it are settled, dashed otherwise. A dose's notes stay in the tooltip.
 
 ## Deep links (Getting started)
 On `/user/treatments`, `?add=type` opens New treatment type and `?add=session` opens Apply treatment on the newest type (with none, New treatment type instead), once types, apiaries and beehives have loaded. See the root `CLAUDE.md`, "Getting started (tutorials)".

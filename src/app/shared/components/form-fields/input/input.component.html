@@ -1,12 +1,13 @@
 <div class="form-group">
   @if (label) {
-    <label class="form-label">{{ label }}{{ isRequired ? ' *' : '' }}</label>
+    <label class="form-label"><span>{{ label }}{{ isRequired ? ' *' : '' }}@if (showOptional && !isRequired) {&ngsp;<span class="form-optional">(optional)</span> }</span></label>
   }
   <div class="input-container" [class.has-icon]="inputType === 'password'">
     <input
       #inputElement
       class="form-control"
       [class.no-spinners]="noSpinners"
+      [appNoNegative]="inputType === 'number' && !allowNegative"
       [class.filled]="value"
       [class.invalid]="isFieldValid()"
       [autocomplete]="autocomplete"

@@ -93,6 +93,7 @@ export class CouponsComponent implements OnInit {
       {
         name: 'value_unit', type: 'select', label: 'Unit', size: 'half',
         value: row?.value_unit ?? 'days',
+        syncValidators: [syncValidators.required()],
         options: of([
           { displayValue: 'Days', returnValue: 'days' },
           { displayValue: 'Months', returnValue: 'months' },
@@ -105,8 +106,8 @@ export class CouponsComponent implements OnInit {
           ],
         },
       },
-      { name: 'max_uses', type: 'number', label: 'Max uses (optional)', size: 'half', value: row?.max_uses ?? null, syncValidators: [syncValidators.rangeNumber({ min: 1 })] },
-      { name: 'expires_at', type: 'date', label: 'Expires (optional)', size: 'half', value: row?.expires_at ?? '' },
+      { name: 'max_uses', type: 'number', label: 'Max uses', size: 'half', value: row?.max_uses ?? null, syncValidators: [syncValidators.rangeNumber({ min: 1 })] },
+      { name: 'expires_at', type: 'date', label: 'Expires', size: 'half', value: row?.expires_at ?? '' },
       { name: 'is_active', type: 'toggle', label: 'Active', size: 'full', placeholder: 'An inactive coupon is rejected at checkout even before it expires.', value: row?.is_active ?? true },
     ];
   }

@@ -248,7 +248,7 @@ async function director(page, scene = {}) {
       // Waited for: a step's button may still be on its way to the page whose dialog holds the field.
       const found = await page.waitForFunction((l, s) => {
         const root = document.querySelector(s);
-        const lab = root && [...root.querySelectorAll('label, .form-label')].find((e) => e.textContent.replace(/\s+/g, ' ').trim().replace(/\s*\*$/, '').toLowerCase() === l.toLowerCase());
+        const lab = root && [...root.querySelectorAll('label, .form-label')].find((e) => e.textContent.replace(/\s+/g, ' ').trim().replace(/\s*(\*|\(optional\))$/i, '').toLowerCase() === l.toLowerCase());
         if (!lab) return false;
         const wrap = lab.closest('.form-group, .form-field, app-form-input, app-form-select, app-form-textarea') ?? lab.parentElement;
         return wrap.querySelector('input, select, textarea') ?? false;

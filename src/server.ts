@@ -443,7 +443,7 @@ const LLMS_TXT_TAIL = `
 ## Facts
 
 - Voice commands are in English; the platform's diagnoses are available in English and Greek.
-- Inspection readings: date, frames, population, pollen, honey, eggs, closed brood, varroa, American foulbrood, European foulbrood, nosema, queen seen, queen cells, queen year.
+- Inspection readings: date, frames, population, pollen, honey, eggs, closed brood, varroa, American foulbrood, European foulbrood, nosema, queenright, queen cells, queen year.
 - Records are the beekeeper's and exportable on every plan.
 
 ## Contact

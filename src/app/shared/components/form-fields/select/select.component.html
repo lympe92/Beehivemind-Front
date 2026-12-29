@@ -1,6 +1,6 @@
 <div class="form-group">
   @if (label) {
-    <label class="form-label">{{ label }}{{ isRequired ? ' *' : '' }}</label>
+    <label class="form-label"><span>{{ label }}{{ isRequired ? ' *' : '' }}@if (showOptional && !isRequired) {&ngsp;<span class="form-optional">(optional)</span> }</span></label>
   }
   <!-- Two elements, not one with [multiple]="isMultiple": Angular picks the
        value accessor from the attributes a <select> is written with, and a

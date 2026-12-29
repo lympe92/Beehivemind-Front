@@ -61,21 +61,44 @@
                 <p class="app-tile__notes">{{ session.notes }}</p>
               }
 
-              <div class="app-instances">
-                @for (inst of session.instances; track inst.id) {
-                  <div class="app-instance"
-                    [class.app-instance--done]="inst.status === 'done'"
-                    [class.app-instance--skipped]="inst.status === 'skipped'"
+              <ol class="dose-line">
+                @for (inst of session.instances; track inst.id; let i = $index) {
+                  <li class="dose-line__item"
+                    [class.dose-line__item--done]="inst.status === 'done'"
+                    [class.dose-line__item--skipped]="inst.status === 'skipped'"
+                    [class.dose-line__item--behind]="behind(session, i)"
                     [appTip]="inst.notes ?? ''">
-                    <span class="app-instance__dot"></span>
-                    <span>{{ inst.scheduledDate | date:'mediumDate' }}</span>
-                    @if (inst.actualDate && inst.actualDate !== inst.scheduledDate) {
-                      <span class="app-instance__actual">→ {{ inst.actualDate | date:'mediumDate' }}</span>
-                    }
-                    <span class="app-instance__status">{{ inst.status }}</span>
-                  </div>
+                    <span class="dose-line__node" aria-hidden="true">
+                      @if (inst.status === 'done') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                      } @else if (inst.status === 'skipped') {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>
+                      }
+                    </span>
+                    <div class="dose-line__text">
+                      <span class="dose-line__date">
+                        <span>{{ inst.scheduledDate | date:'mediumDate' }}</span>
+                        @if (i === nextIndex(session)) {
+                          <span class="app-badge dose-line__next">Next</span>
+                        }
+                      </span>
+                      <span class="dose-line__state">
+                        @switch (inst.status) {
+                          @case ('done') {
+                            @if (inst.actualDate && inst.actualDate !== inst.scheduledDate) {
+                              Done {{ inst.actualDate | date:'mediumDate' }}, planned for {{ inst.scheduledDate | date:'MMM d' }}
+                            } @else {
+                              Done
+                            }
+                          }
+                          @case ('skipped') { Skipped }
+                          @default { Planned }
+                        }
+                      </span>
+                    </div>
+                  </li>
                 }
-              </div>
+              </ol>
 
             </div>
           }

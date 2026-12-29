@@ -227,7 +227,7 @@ const PHONE_ARTICLES: HelpArticle[] = [
           { label: '“Six frames honey”', hint: '<n> frames honey', text: 'Frames of capped and uncapped honey together.' },
           { label: '“Three frames open brood”', hint: '<n> frames open brood', text: 'Eggs and uncapped larvae.' },
           { label: '“Three frames closed brood”', hint: '<n> frames closed brood', text: "Capped brood. Recorded separately so you can predict the hive's next three weeks." },
-          { label: '“Queen exists”', hint: 'queen exists · no queen', text: 'Whether you saw her. Say the year too, “queen twenty twenty four”, to record her age.' },
+          { label: '“Queenright”', hint: 'queenright · queen seen · no queen', text: 'Whether the colony has a laying queen; “queen seen” says the same. Say the year too, “queen twenty twenty four”, to record her age.' },
           { label: '“Queen cells”', hint: 'queen cells', text: 'Marks the hive as preparing to swarm or replace its queen.' },
           { label: '“Varroa”', hint: 'varroa · nosema · american foulbrood · european foulbrood', text: 'Names a detection. Say it only when you find it; silence means absent.' },
         ],

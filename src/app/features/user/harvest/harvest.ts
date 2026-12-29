@@ -195,7 +195,8 @@ export class HarvestComponent implements OnInit {
           {
             name: 'honey_description',
             type: 'text',
-            label: 'Description (honey only)',
+            label: 'Description (honey only, optional)',
+            hideOptional: true,
             size: 'full',
             value: '',
           },
@@ -299,7 +300,8 @@ export class HarvestComponent implements OnInit {
           {
             name: 'honey_description',
             type: 'text',
-            label: 'Description (honey only)',
+            label: 'Description (honey only, optional)',
+            hideOptional: true,
             size: 'full',
             value: row.honey_description,
           },

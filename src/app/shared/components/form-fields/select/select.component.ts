@@ -35,6 +35,8 @@ import { FieldOption } from '../../../../core/models/form-fields.model';
 })
 export class SelectComponent implements ControlValueAccessor {
   @Input() label!: string;
+  /** A field with no required rule says "(optional)" after its label; false leaves the label as written. */
+  @Input() showOptional: boolean = true;
   @Input() placeholder: string = '';
   @Input() isMultiple = false;
   @Input() options?: Observable<FieldOption[]> | ((value: unknown) => Observable<FieldOption[]>);

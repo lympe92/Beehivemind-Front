@@ -175,7 +175,7 @@ export const PAGE_HELP = page({
     about: 'An inspection is what you saw in one hive on one visit. Each one is read by rules as soon as it is saved, and that reading is its Status.',
     video: tour('inspections', 'Recording an inspection and reading its diagnosis'),
     actions: [
-      { label: '+ Add Record', text: 'One hive, one date: frames, population, pollen, honey, eggs, closed brood, the queen and any sign of disease. A hive takes one inspection per day.' },
+      { label: '+ Add Record', text: 'One hive, one date: frames, population, pollen, honey, eggs, closed brood, the queen and any sign of disease. Queenright starts on: it says the colony has a laying queen, whether or not you saw her; switch it off for a queenless hive. A hive takes one inspection per day.' },
       { label: 'Status', text: 'The badge on each row is the diagnosis. Press it for the risks, what to do, what to avoid and why.' },
       { label: 'Edit', text: 'Corrects a reading. The hive itself cannot be changed; the diagnosis is read again.' },
       { label: 'Delete', text: 'Removes the inspection and its diagnosis. It cannot be undone.', danger: true },

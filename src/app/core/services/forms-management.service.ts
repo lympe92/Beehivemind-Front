@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, UntypedFormBuilder } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, UntypedFormBuilder, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { DynamicField } from '../models/form.model';
+
+/** Kept here, not imported from the form's validators: the service must not depend on a component's folder. */
+const notNegative: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const value = control.value;
+  if (value === null || value === undefined || value === '') return null;
+  return Number(value) < 0 ? { greaterThanOrEqual: { min: 0, actual: value } } : null;
+};
 
 export type ConditionOperator =
   | 'equals'
@@ -39,12 +46,18 @@ export class FormManagementService {
           disabled: this.getInitialFieldDisabledStatus(f, fields),
         },
         {
-          validators: f.syncValidators || [],
+          validators: this.rulesOf(f),
           asyncValidators: f.asyncValidators || [],
         },
       );
     });
     return new FormGroup(group);
+  }
+
+  /** A number field refuses a negative value unless it says it takes one. */
+  private rulesOf(field: DynamicField): ValidatorFn[] {
+    const rules = field.syncValidators ?? [];
+    return field.type === 'number' && !field.allowNegative ? [...rules, notNegative] : rules;
   }
 
   private getRightFormControlValue(field: DynamicField): unknown {

@@ -1,6 +1,6 @@
 <div class="form-group">
   @if (label) {
-    <label class="form-label">{{ label }}{{ isRequired ? ' *' : '' }}</label>
+    <label class="form-label"><span>{{ label }}{{ isRequired ? ' *' : '' }}@if (showOptional && !isRequired) {&ngsp;<span class="form-optional">(optional)</span> }</span></label>
   }
   <div class="map-wrap" [class.invalid]="isFieldValid()">
     <app-map-picker

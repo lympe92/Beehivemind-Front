@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { of } from 'rxjs';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Inspection } from '../../../core/models/inspection.model';
 import { beehiveLabel, beehiveTag } from '../../../core/models/beehive.model';
@@ -52,7 +52,7 @@ interface InspectionFormValue {
 @Component({
   selector: 'app-inspections',
   standalone: true,
-  imports: [DataTableComponent, CardComponent, EmptyStateComponent, FilterBarComponent, ExportMenuComponent, DatePipe, DiagnosisBadgeComponent],
+  imports: [DataTableComponent, CardComponent, EmptyStateComponent, FilterBarComponent, ExportMenuComponent, DatePipe, DiagnosisBadgeComponent, RouterLink],
   templateUrl: './inspections.html',
 })
 export class InspectionsComponent implements OnInit {
@@ -414,7 +414,7 @@ export class InspectionsComponent implements OnInit {
       { name: 'american_foulbrood', type: 'toggle', label: 'Amer. Foulbrood', size: 'half', value: !!row?.american_foulbrood },
       { name: 'european_foulbrood', type: 'toggle', label: 'Eur. Foulbrood', size: 'half', value: !!row?.european_foulbrood },
       { name: 'nosema', type: 'toggle', label: 'Nosema', size: 'half', value: !!row?.nosema },
-      { name: 'queen_exists', type: 'toggle', label: 'Queen Seen', size: 'half', value: row ? !!row.queen_exists : true },
+      { name: 'queen_exists', type: 'toggle', label: 'Queenright', size: 'half', value: row ? !!row.queen_exists : true },
       { name: 'queen_cells', type: 'toggle', label: 'Queen Cells', size: 'half', value: !!row?.queen_cells },
       {
         name: 'queen_year',

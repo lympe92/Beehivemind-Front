@@ -28,6 +28,17 @@
   <app-card title="Inspection Data" [flush]="true">
     <button card-header-end type="button" class="app-btn app-btn--primary" (click)="startAdd()">+ Add Record</button>
 
+      <!-- Always there (brief INSPECTIONS-APP-BAND-2026-12-29): the form on
+           this page is the slow way to record what the phone hears at the hive. -->
+      <p class="card-band">
+        <svg class="card-band__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" /><path d="M12 18v3" />
+        </svg>
+        <span class="card-band__text">The fastest way to inspect is by voice, with the phone app at the hive.</span>
+        <a class="card-band__link" routerLink="/help/voice-recording">How it works »</a>
+      </p>
+
       <app-data-table
         [columns]="columns"
         [rows]="pagedInspections()"

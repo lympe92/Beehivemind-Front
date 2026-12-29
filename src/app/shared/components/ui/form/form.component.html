@@ -9,15 +9,17 @@
         @if (field.type === 'text' || field.type === 'number' || field.type === 'email' || field.type === 'password' || field.type === 'date') {
           <app-form-input
             [label]="field.label"
+            [showOptional]="!field.hideOptional"
             [inputType]="field.type"
             [placeholder]="field.placeholder ?? ''"
-            [noSpinners]="field.type === 'number'"
+            [allowNegative]="!!field.allowNegative"
             [formControlName]="field.name"
           />
         }
         @if (field.type === 'textarea') {
           <app-form-textarea
             [label]="field.label"
+            [showOptional]="!field.hideOptional"
             [placeholder]="field.placeholder ?? ''"
             [formControlName]="field.name"
           />
@@ -26,6 +28,7 @@
           <app-form-select
             [formControlName]="field.name"
             [label]="field.label"
+            [showOptional]="!field.hideOptional"
             [placeholder]="field.placeholder ?? ''"
             [options]="field.options"
             [cascadeFrom]="field.cascadeFrom"
@@ -42,6 +45,7 @@
         @if (field.type === 'checkbox') {
           <app-form-checkboxes
             [label]="field.label"
+            [showOptional]="!field.hideOptional"
             [options]="($any(field.options) | async) ?? []"
             [formControlName]="field.name"
           />
@@ -69,6 +73,7 @@
         @if (field.type === 'map') {
           <app-form-map
             [label]="field.label"
+            [showOptional]="!field.hideOptional"
             [formControlName]="field.name"
           />
         }

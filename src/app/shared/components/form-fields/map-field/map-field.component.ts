@@ -26,6 +26,8 @@ import { MapPickerComponent } from '../../ui/map-picker/map-picker';
 })
 export class MapFieldComponent implements ControlValueAccessor, OnInit {
   @Input() label!: string;
+  /** A field with no required rule says "(optional)" after its label; false leaves the label as written. */
+  @Input() showOptional: boolean = true;
 
   protected marker: google.maps.LatLngLiteral | null = null;
   protected disabled = false;

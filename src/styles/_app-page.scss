@@ -194,3 +194,147 @@
 html {
   scroll-behavior: auto;
 }
+
+/* ---------- Treatment session doses, as a timeline ----------
+   (brief TREATMENT-TIMELINE-2026-12-29, the owner's choice of four.) A dose
+   that was given is a filled node, one still to give a hollow one, so the two
+   are told apart by shape before colour. Replaces .app-instance on the
+   sessions page. */
+.dose-line {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 8px 0 2px 2px;
+  list-style: none;
+}
+
+.dose-line__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The stretch of line down to the next dose. */
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    bottom: 2px;
+    left: 10px;
+    border-left: 2px dashed var(--app-gray-300);
+  }
+}
+
+.dose-line__item--behind:not(:last-child)::before {
+  border-left: 2px solid var(--app-success);
+}
+
+.dose-line__node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  background: var(--app-bg-panel);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.dose-line__item--done .dose-line__node {
+  border-color: var(--app-success);
+  background: var(--app-success);
+  color: var(--app-bg-panel);
+}
+
+.dose-line__item--skipped .dose-line__node {
+  border-color: var(--app-gray-200);
+  background: var(--app-gray-200);
+  color: var(--app-gray-600);
+}
+
+.dose-line__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.dose-line__date {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--app-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.dose-line__item--done .dose-line__date {
+  font-weight: var(--font-weight-normal);
+}
+
+.dose-line__item--skipped .dose-line__date {
+  color: var(--app-gray-600);
+  font-weight: var(--font-weight-normal);
+  text-decoration: line-through;
+}
+
+.dose-line__next {
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--app-bg-panel));
+  color: var(--app-text-primary);
+}
+
+.dose-line__state {
+  color: var(--app-gray-600);
+  font-size: 0.78rem;
+}
+
+/* ---------- A standing line inside a card, over its content ----------
+   (brief INSPECTIONS-APP-BAND-2026-12-29.) One sentence and one link on the
+   accent's tint, between the card's header and its table. It is not a callout:
+   it has no title, no border of its own and cannot be dismissed. */
+.card-band {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--app-border);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--app-bg-panel));
+  color: var(--app-text-primary);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.card-band__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.card-band__text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.card-band__link {
+  color: var(--app-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}

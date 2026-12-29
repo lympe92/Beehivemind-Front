@@ -80,7 +80,7 @@ export class AppPageComponent {
       title: 'Every reading of an inspection, in plain words',
       description: 'You speak in the phrases a beekeeper already uses. The list is in the app, one tap away, with an example of each.',
       image: phone('commands', 'The Voice Commands screen: the phrases for frames, pollen, nectar, eggs, closed brood, queen and diseases'),
-      points: ['Population', 'Frames', 'Honey', 'Pollen', 'Nectar', 'Eggs', 'Closed brood', 'Queen seen', 'Queen cells', 'Varroa', 'Foulbrood', 'Nosema'],
+      points: ['Population', 'Frames', 'Honey', 'Pollen', 'Nectar', 'Eggs', 'Closed brood', 'Queenright', 'Queen cells', 'Varroa', 'Foulbrood', 'Nosema'],
       note: 'Harvests are recorded the same way.',
     },
     field: [

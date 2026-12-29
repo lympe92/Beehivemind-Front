@@ -82,6 +82,7 @@ export class EmployeeManagementComponent implements OnInit {
         name: 'password', type: 'password', size: 'full',
         label: row ? 'Password (leave blank to keep)' : 'Password (leave blank to email a link)',
         placeholder: 'Min. 10 characters',
+        hideOptional: true,
         value: '',
         // Blank on a new employee: the API mails them a link and they choose it.
         syncValidators: [],

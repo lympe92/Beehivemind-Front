@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NoNegativeDirective } from '../../../core/directives/no-negative.directive';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Beehive, beehiveLabel } from '../../../core/models/beehive.model';
@@ -38,7 +39,7 @@ interface BeehiveForm {
 @Component({
   selector: 'app-beehives',
   standalone: true,
-  imports: [FormsModule, FilterBarComponent, DataTableComponent, CardComponent, EmptyStateComponent],
+  imports: [FormsModule, FilterBarComponent, DataTableComponent, CardComponent, EmptyStateComponent, NoNegativeDirective],
   templateUrl: './beehives.html',
 })
 export class BeehivesComponent implements OnInit {

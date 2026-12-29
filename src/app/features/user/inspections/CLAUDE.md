@@ -45,3 +45,7 @@ Service `core/services/diagnosis.service.ts`, model `diagnosis.model.ts`.
 
 ## Related
 [Root](../../../../../CLAUDE.md) · [Feeding](../feeding/CLAUDE.md) · [Harvest](../harvest/CLAUDE.md) · [Form System](../../../shared/components/ui/form/CLAUDE.md) · form-modal, filter-bar, data-table.
+
+## The phone app band
+
+A standing line inside the card, between its header and the table (`.card-band*` in `_app-page.scss`; brief `INSPECTIONS-APP-BAND-2026-12-29`): one sentence saying that inspecting by voice with the phone app is the fastest way, and a link to `/help/voice-recording`. It cannot be dismissed and stores nothing. The switch `queen_exists` is labelled **Queenright** and starts on: it says the colony has a laying queen, not that she was seen (the phone hears "queenright" and "queen seen" as the same command).

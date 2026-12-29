@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NoNegativeDirective } from '../../../../../core/directives/no-negative.directive';
 import { DialogRef } from '@angular/cdk/dialog';
 import { MODAL_DATA } from '../../../../../core/modal/modal.types';
 import { TreatmentType } from '../../../../../core/models/treatment-type.model';
@@ -30,7 +31,7 @@ export const DISEASE_OPTIONS = [
 @Component({
   selector: 'app-treatment-type-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, ModalShellComponent],
+  imports: [ReactiveFormsModule, ModalShellComponent, NoNegativeDirective],
   templateUrl: './treatment-type-modal.html',
   styleUrl: './treatment-type-modal.scss',
 })

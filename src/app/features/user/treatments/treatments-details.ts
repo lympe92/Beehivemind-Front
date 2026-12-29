@@ -123,4 +123,20 @@ export class TreatmentsDetailsComponent implements OnInit {
   instancesDone(session: TreatmentSession): number {
     return session.instances.filter(i => i.status === 'done').length;
   }
+
+  /** The first dose still to give: the timeline names it "Next". -1 when none is left. */
+  nextIndex(session: TreatmentSession): number {
+    return session.instances.findIndex(i => i.status === 'planned');
+  }
+
+  /**
+   * Whether the stretch of line under dose `index` is behind us: this dose
+   * and the one after it are both settled (done or skipped). It is then drawn
+   * solid; a stretch that reaches a planned dose is dashed.
+   */
+  behind(session: TreatmentSession, index: number): boolean {
+    const here = session.instances[index];
+    const after = session.instances[index + 1];
+    return !!after && here.status !== 'planned' && after.status !== 'planned';
+  }
 }

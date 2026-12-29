@@ -128,7 +128,7 @@ export class InspectionsComponent {
         },
         {
           title: 'What does one inspection record?',
-          body: 'Frames of bees and the space they have, open and capped brood, pollen, honey, whether you saw the queen or queen cells, and any disease you found, varroa, nosema and both foulbroods included. Each visit becomes one row per hive, so the next visit is compared with the last one rather than with memory.',
+          body: 'Frames of bees and the space they have, open and capped brood, pollen, honey, whether the colony is queenright, any queen cells, and any disease you found, varroa, nosema and both foulbroods included. Each visit becomes one row per hive, so the next visit is compared with the last one rather than with memory.',
           linkHref: '/help',
           linkLabel: 'The phrases the app understands »',
         },

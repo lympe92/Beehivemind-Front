@@ -121,7 +121,7 @@ export class RawListComponent implements OnInit {
       case 'textarea':
         return { ...base, type: 'textarea', size: 'full', value: (current as string) ?? '' };
       case 'number':
-        return { ...base, type: 'number', size: 'half', value: current === undefined || current === null ? null : Number(current) };
+        return { ...base, type: 'number', size: 'half', allowNegative: f.key === 'latitude' || f.key === 'longitude', value: current === undefined || current === null ? null : Number(current) };
       case 'date':
       case 'datetime':
         return { ...base, type: 'date', size: 'half', value: (current as string) ?? '' };

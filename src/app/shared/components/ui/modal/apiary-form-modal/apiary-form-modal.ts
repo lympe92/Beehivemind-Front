@@ -34,7 +34,7 @@ export class ApiaryFormModalComponent implements OnInit {
 
   form = new FormGroup({
     name: new FormControl('', { validators: [Validators.required, Validators.maxLength(55)], nonNullable: true }),
-    hivesNumber: new FormControl<number | null>(null),
+    hivesNumber: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
     location: new FormControl('', { nonNullable: true }),
     dateEstablished: new FormControl<string | null>(null, { validators: [Validators.required] }),
   });

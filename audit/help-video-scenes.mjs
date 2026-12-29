@@ -340,7 +340,7 @@ export const SCENES = {
         await v.type(await v.field(label, D), value);
       }
       await v.say('The switches record the queen and any sign of disease.');
-      await v.point(await v.el(`${D} button, ${D} label`, 'Queen Seen', { has: true }));
+      await v.point(await v.el(`${D} button, ${D} label`, 'Queenright', { has: true }));
       await v.wait(3000);
       await v.say('Save. Each inspection is read by rules at once, and that reading is its Status.');
       await v.click(await dialogButton(v, 'Save'));

@@ -85,7 +85,7 @@ export class PostEditorComponent implements OnInit {
     excerpt: ['', [Validators.required, Validators.maxLength(SEO_LIMITS.excerpt)]],
     body: [{ html: '', json: null } as RichTextValue],
 
-    status: ['draft'],
+    status: ['draft', Validators.required],
     published_at: [''],
     category_id: [null as number | null],
     tags: [''],

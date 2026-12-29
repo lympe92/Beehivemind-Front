@@ -1,6 +1,6 @@
 <div class="form-group checkbox-group">
   @if (label) {
-    <span class="checkbox-group__label">{{ label }}{{ isRequired ? ' *' : '' }}</span>
+    <span class="checkbox-group__label"><span>{{ label }}{{ isRequired ? ' *' : '' }}@if (showOptional && !isRequired) {&ngsp;<span class="form-optional">(optional)</span> }</span></span>
   }
   <div class="checkbox-group__options" [class.row]="direction === 'row'">
     @for (option of options; track option.returnValue; let i = $index) {

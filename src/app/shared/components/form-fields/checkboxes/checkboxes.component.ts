@@ -29,6 +29,8 @@ import { FieldOption } from '../../../../core/models/form-fields.model';
 })
 export class CheckboxesComponent implements ControlValueAccessor {
   @Input() label!: string;
+  /** A field with no required rule says "(optional)" after its label; false leaves the label as written. */
+  @Input() showOptional: boolean = true;
   @Input() options!: FieldOption[];
   @Input() direction: 'row' | 'column' = 'column';
 

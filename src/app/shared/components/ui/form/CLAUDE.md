@@ -179,6 +179,10 @@ Import from `src/app/shared/components/ui/form/validators.config.ts`. Call the f
 | `number` | `syncValidators.number()` | Value must be a number type |
 | `rangeNumber` | `syncValidators.rangeNumber({ min, max })` | Value within numeric range — passes if null |
 
+**Required and optional show themselves.** A field whose control has a required rule gets ` *` after its label; one without gets "(optional)" (`.form-optional`), in `app-form-input`, `-textarea`, `-select`, `-checkboxes` and `-map` (toggles, ranges, radios and the rich text say neither). So a select that always holds a value needs `required()`, or it reads as optional. `hideOptional: true` on a field (or `[showOptional]="false"` on the component) is for a label that already says it in its own words. A hand-written label in a modal writes the span itself: `<label class="form-label"><span>Dose <span class="form-optional">(optional)</span></span></label>`.
+
+**A number field shows the browser's arrows and cannot hold a negative value** (owner's rule, 2026-12-29). `NoNegativeDirective` (`core/directives/no-negative.directive.ts`, `<input type="number" appNoNegative>`) refuses the minus sign typed or pasted and gives the field `min="0"` when it names no `min`, so the arrows stop there. `app-form-input` applies it to every `inputType="number"`, and `FormManagementService` adds the matching rule to every `number` field; `allowNegative: true` (or `[allowNegative]="true"`) is for the rare field that takes one (the raw-data latitude and longitude). A hand-written `<input type="number">` carries the attribute itself. `noSpinners` is no longer passed anywhere.
+
 ### asyncValidators
 
 | Factory | Usage | Description |

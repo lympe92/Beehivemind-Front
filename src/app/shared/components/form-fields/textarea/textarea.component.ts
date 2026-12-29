@@ -24,6 +24,8 @@ import { ErrorsComponent } from '../errors/errors.component';
 })
 export class TextareaComponent implements ControlValueAccessor {
   @Input() label!: string;
+  /** A field with no required rule says "(optional)" after its label; false leaves the label as written. */
+  @Input() showOptional: boolean = true;
   @Input() placeholder: string = '';
   @Input() rows: number = 4;
 

@@ -77,7 +77,7 @@ export class BlogCategoriesComponent implements OnInit {
       {
         // Left blank, the API derives one. Typing one after the archive has
         // been linked to changes a live URL.
-        name: 'slug', type: 'text', label: 'Slug (optional)', size: 'half',
+        name: 'slug', type: 'text', label: 'Slug', size: 'half',
         placeholder: 'Derived from the name', value: row?.slug ?? '',
       },
       {

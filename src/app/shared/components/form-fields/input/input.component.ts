@@ -11,6 +11,7 @@ import {
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { SAFormControlNameDirective } from '../../../../core/directives/dynamic-field.directive';
 import { ErrorsComponent } from '../errors/errors.component';
+import { NoNegativeDirective } from '../../../../core/directives/no-negative.directive';
 
 /** The workhorse text field. Styles: `.form-group` / `.form-control` in styles/components/forms/forms.css. */
 @Component({
@@ -30,15 +31,19 @@ import { ErrorsComponent } from '../errors/errors.component';
       multi: true,
     },
   ],
-  imports: [ErrorsComponent],
+  imports: [ErrorsComponent, NoNegativeDirective],
 })
 export class InputComponent implements ControlValueAccessor {
   @Input() label!: string;
+  /** A field with no required rule says "(optional)" after its label; false leaves the label as written. */
+  @Input() showOptional: boolean = true;
   @Input() inputType: 'text' | 'number' | 'email' | 'password' | 'date' = 'text';
   @Input() placeholder: string = '';
   @Input() displayErrors: boolean = true;
   @Input() autocomplete!: string;
   @Input() noSpinners: boolean = false;
+  /** A number field refuses the minus sign unless this says otherwise (a latitude). */
+  @Input() allowNegative: boolean = false;
 
   @Output() inputChanged = new EventEmitter<string | number>();
   @ViewChild('inputElement') inputElement!: ElementRef<HTMLInputElement>;

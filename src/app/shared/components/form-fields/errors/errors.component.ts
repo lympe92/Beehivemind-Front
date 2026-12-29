@@ -17,6 +17,7 @@ const ERROR_MESSAGES: Record<string, (params?: ErrorParams) => string> = {
   maxLength:          (p) => `Maximum ${p?.maximumLength} characters allowed`,
   range:              (p) => `Value must be between ${p?.min} and ${p?.max}`,
   number:             ()  => 'Must be a number',
+  min:                (p) => `Must be ${p?.min} or more`,
   apiValidator:       ()  => 'This value is not available',
   lessThan:           (p) => `Must be less than ${p?.max}`,
   greaterThan:        (p) => `Must be greater than ${p?.min}`,

@@ -92,7 +92,7 @@
       <aside class="pe__side">
         <app-card title="Publish">
           <app-form-select label="Status" formControlName="status" [options]="statusOptions" />
-          <label class="form-label" for="pe-date">Publish date</label>
+          <label class="form-label" for="pe-date"><span>Publish date <span class="form-optional">(optional)</span></span></label>
           <input id="pe-date" class="app-input" type="datetime-local" formControlName="published_at" />
           <p class="pe__hint">
             A scheduled post appears by itself once this time passes. Left blank, publishing uses now.
@@ -101,7 +101,7 @@
 
         <app-card title="Organise">
           <app-form-select label="Category" formControlName="category_id" [options]="categoryOptions()" />
-          <label class="form-label" for="pe-tags">Tags</label>
+          <label class="form-label" for="pe-tags"><span>Tags <span class="form-optional">(optional)</span></span></label>
           <input id="pe-tags" class="app-input" type="text" formControlName="tags" placeholder="Comma separated" />
         </app-card>
 
