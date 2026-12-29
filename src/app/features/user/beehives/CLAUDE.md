@@ -3,21 +3,22 @@
 > Follows [root conventions](../../../../../CLAUDE.md).
 
 ## Purpose
-Manage beehives (κυψέλες) within apiaries — bulk-create, renumber, set queen year, show QR code, delete.
+Manage beehives (κυψέλες) within apiaries — bulk-create, renumber, move to another apiary, set queen year, show QR code, delete.
 
-**A hive has a number, never a name** (product decision, 2026-10). The number is an integer ≥ 1, unique within its apiary; the API numbers new hives itself (the apiary's highest + 1) and answers a duplicate with 422 `"Beehive {number} already exists in this apiary."`. Every page labels a hive through `beehiveLabel()` → "Beehive 12", or `beehiveTag()` → "#12" in a table cell under a **Beehive** header (both in `core/models/beehive.model.ts`).
+**A hive has a number, never a name** (product decision, 2026-10). The number is an integer ≥ 1 and **the hive's own across the whole team** (owner's decision, 2026-12-29; it used to be unique within an apiary), so it goes with the hive when the hive moves; the API numbers new hives itself (the team's highest + 1) and answers a number another hive has with 422 `"Beehive {number} is already in {apiary}."`. Every page labels a hive through `beehiveLabel()` → "Beehive 12", or `beehiveTag()` → "#12" in a table cell under a **Beehive** header (both in `core/models/beehive.model.ts`).
 
 ## Route
 `/user/beehives` → `beehives.ts` (`BeehivesComponent`), under `authGuard`.
 
 ## State & Data
 - **Store:** `beehives` (`selectAllBeehives`, `selectBeehivesLoading`) + `apiaries` (`selectAllApiaries`) for the filter dropdown.
-- **Service:** `core/services/beehive.service.ts` — `createBeehives(apiaryId, count)` (bulk, `hives_number`; the API picks the numbers), `updateBeehive` (sends `{ number }`), `deleteBeehive`. Lists come back sorted by `compareBeehives` (apiary, then number), so every list and dropdown fed from the slice is in number order. **Model:** `beehive.model.ts` (`number`, `uuid`, `queen?.year`).
+- **Service:** `core/services/beehive.service.ts` — `createBeehives(apiaryId, count)` (bulk, `hives_number`; the API picks the numbers), `updateBeehive` (sends `{ number }`), `moveBeehives(ids, apiaryId, movedAt)` (`POST beehives/move`, all or none), `deleteBeehive`. Lists come back sorted by `compareBeehives` (apiary, then number), so every list and dropdown fed from the slice is in number order. **Model:** `beehive.model.ts` (`number`, `uuid`, `queen?.year`, `lastMove`: where the hive came from and when, null for one never moved). The page also reads `treatmentSessions`, for the Move dialog's warning.
 
 ## UI specifics
 - **Apiary filter** via `FilterBarComponent`; `selectedApiaryId` signal (0 = all). `beehives` is a `computed` filtered list.
-- **Columns:** Beehive (`#12`) · Apiary (only when the filter is "All": two apiaries both have a Beehive 1) · Queen Year.
-- **Inline edit** (not a modal): `editingId` + `editForm` (`FormsModule`, `[(ngModel)]`), confirmed with `confirmEdit()`. The **Number** field is a numeric input; `numberError()` says what is wrong under it (required · whole number ≥ 1 · the API's refusal) and disables Save.
+- **Columns:** Beehive · Apiary (only when the filter is "All") · Queen Year. A hive that was moved to where it stands has a second, quieter line (`.dt__note`): "From North Field, 29 Dec 2026", under the apiary, or under the number when one apiary is chosen.
+- **Move** (brief `MOVE-HIVE-2026-12-29`): a row button, present only when the team has a second apiary. `moveRow()` opens `MoveBeehivesModalComponent` with the apiary's hives (the pressed one ticked, others can go along), the other apiaries and, by hive, the treatments that still have a dose to give. The hive keeps its number, queen and records; the API writes the move in `beehive_moves`. Afterwards `beehives` **and** `apiaries` are reloaded (the apiaries carry hive counts). A treatment stays under the apiary it started in and still counts the hive: doses belong to the session, not to a hive, so nothing on the To-Do list moves.
+- **Inline edit** (not a modal): `editingId` + `editForm` (`FormsModule`, `[(ngModel)]`), confirmed with `confirmEdit()`. The **Number** field is a numeric input; `numberError()` says what is wrong under it (required · whole number ≥ 1 · a number another hive of any apiary has, found in the slice · the API's refusal) and disables Save.
 - **Bulk create:** enter a count → `createBeehives(apiaryId, count)`. Requires an apiary selected first (else `toast.error`).
 - **QR code:** `showQr()` opens `QrCodeModalComponent` with the beehive `uuid`.
 

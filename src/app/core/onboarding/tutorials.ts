@@ -107,7 +107,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
       {
         id: 'apiary.hive',
         title: 'Add a hive',
-        text: 'A hive is one colony. It has a number, not a name, and the app gives it the next one in its apiary.',
+        text: 'A hive is one colony. It has a number, not a name, and the app gives it the next free one.',
         short: 'A hive is one colony.',
         button: 'Add a hive',
         link: { path: '/user/beehives', queryParams: { add: 1 } },

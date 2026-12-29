@@ -2,9 +2,19 @@ export interface Queen {
   year: number;
 }
 
+/** One move of a hive between apiaries. The apiary it left may since have been deleted. */
+export interface BeehiveMove {
+  fromApiaryId: number | null;
+  fromApiaryName: string | null;
+  /** `YYYY-MM-DD`. */
+  movedAt: string;
+}
+
 /**
- * A hive is known by its number — never a name. The number is an integer ≥ 1,
- * unique within its apiary; the API numbers new hives itself (max + 1).
+ * A hive is known by its number — never a name. The number is an integer ≥ 1
+ * and the hive's own across the whole team, so it goes with the hive when the
+ * hive moves to another apiary; the API numbers new hives itself (the team's
+ * highest + 1).
  */
 export interface Beehive {
   id: number;
@@ -12,6 +22,8 @@ export interface Beehive {
   number: number;
   apiaryId: number;
   queen: Queen | null;
+  /** How the hive came to the apiary it stands in, when it was moved there; null for one never moved. */
+  lastMove: BeehiveMove | null;
   /**
    * Past the team's plan: it can be seen, exported and deleted but takes no
    * new record until the team moves up a plan or removes a hive.

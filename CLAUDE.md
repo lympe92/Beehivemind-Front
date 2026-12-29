@@ -358,6 +358,7 @@ Modals are powered by Angular CDK `Dialog`. All overlay styles are **global** be
 | `src/app/shared/components/ui/modal/form-modal/form-modal.ts` | Generic dialog around one `<app-form>` config (`title`, `fields`, `submitLabel`, `cancelLabel`) |
 | `src/app/shared/components/ui/modal/suspend-user-modal/` | Admin: how long to suspend an account |
 | `src/app/shared/components/ui/modal/diagnosis-modal/` | The full diagnosis of an inspection or a hive (see Diagnosis) |
+| `src/app/shared/components/ui/modal/move-beehives-modal/` | Moves a hive, or several of one apiary, to another apiary (`{ hive, from, hives, apiaries, treatments }` → `{ apiaryId, movedAt, beehiveIds }`; see [`beehives/CLAUDE.md`](src/app/features/user/beehives/CLAUDE.md)) |
 | `src/app/shared/components/ui/modal/page-help-modal/` | "How this page works": a drawer drawing one `PAGE_HELP` entry (see Page help) |
 | `src/app/shared/components/ui/modal/video-modal/` | One help video in a dialog, playing from the moment it opens (`{ id, title, subtitle?, video, action? }`; closes with `'action'` when its footer button is pressed). The guide's "Watch" buttons open it |
 | `src/styles/_modal.scss` | CDK overlay/backdrop/panel glue |

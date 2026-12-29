@@ -12,6 +12,7 @@ interface BeehivePayload {
   number: number;
   apiary_id: number;
   queen?: Beehive['queen'];
+  last_move?: { from_apiary_id: number | null; from_apiary_name: string | null; moved_at: string } | null;
   read_only?: boolean;
 }
 
@@ -32,15 +33,15 @@ export class BeehiveService {
     );
   }
 
-  /** The API numbers the new hives itself, after the apiary's highest number. */
+  /** The API numbers the new hives itself, after the team's highest number. */
   createBeehives(apiaryId: number, count: number): Observable<ApiResponse<Beehive[]>> {
     return this.request.postRequest<Beehive[]>('beehives', { apiary_id: apiaryId, hives_number: count });
   }
 
   /**
-   * A number already taken in the apiary answers 422 ("Beehive 3 already
-   * exists in this apiary."); the edit row shows it under the field, so that
-   * status is not toasted too (`inlineErrors(422)`).
+   * A number another hive of the team has, in any apiary, answers 422
+   * ("Beehive 3 is already in Hill yard."); the edit row shows it under the
+   * field, so that status is not toasted too (`inlineErrors(422)`).
    */
   updateBeehive(id: number, data: Partial<Beehive>): Observable<ApiResponse<Beehive>> {
     const payload: { number?: number } = {};
@@ -48,6 +49,18 @@ export class BeehiveService {
     return this.request.putRequest<BeehivePayload>(`beehives/${id}`, payload, { context: inlineErrors(422) }).pipe(
       map(res => ({ ...res, data: this.fromApi(res.data) }))
     );
+  }
+
+  /**
+   * Hives go to another apiary of the team, all of them or none. Each keeps
+   * its number, its queen and its records; the API writes the move down.
+   */
+  moveBeehives(beehiveIds: number[], apiaryId: number, movedAt: string): Observable<ApiResponse<{ moved: number }>> {
+    return this.request.postRequest<{ moved: number }>('beehives/move', {
+      beehive_ids: beehiveIds,
+      apiary_id: apiaryId,
+      moved_at: movedAt,
+    });
   }
 
   /**
@@ -70,6 +83,9 @@ export class BeehiveService {
       number:   b.number,
       apiaryId: b.apiary_id,
       queen:    b.queen ?? null,
+      lastMove: b.last_move
+        ? { fromApiaryId: b.last_move.from_apiary_id, fromApiaryName: b.last_move.from_apiary_name, movedAt: b.last_move.moved_at }
+        : null,
       readOnly: b.read_only ?? false,
     };
   }

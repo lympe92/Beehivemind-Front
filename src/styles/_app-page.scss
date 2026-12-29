@@ -69,6 +69,12 @@
 
 /* A cell whose value is a name or a date: it reads as one token, never as
    three lines, however many columns sit beside it (the inspections table). */
+// A second, quieter line under a cell's value: where a moved hive came from.
+.dt__note {
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+}
+
 .dt__nowrap {
   white-space: nowrap;
 }

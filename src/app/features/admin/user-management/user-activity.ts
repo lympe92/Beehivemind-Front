@@ -226,6 +226,7 @@ export function eventText(e: UserEvent): { text: string; detail: string } {
     case 'guide_closed': return plain('Closed the Getting started guide');
     case 'apiary_added': return plain('Added an apiary');
     case 'hives_added': return plain(`Added ${plural(e.count, 'hive')}`);
+    case 'hives_moved': return plain(`Moved ${plural(e.count, 'hive')} to another apiary`);
     case 'records_sent':
       return plain(records('Sent'), d.input === 'voice' ? 'By voice' : d.input === 'typed' ? 'Typed' : '');
     case 'record_edited': return plain(records('Edited'));

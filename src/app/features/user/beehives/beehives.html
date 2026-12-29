@@ -50,8 +50,18 @@
                 @if (row.readOnly) {
                   <span class="app-badge app-badge--pending" title="Past your plan's hive limit: no new records until you move up a plan or remove a hive">Read-only</span>
                 }
+                @if (selectedApiaryId() !== 0) {
+                  @if (movedNote(row); as note) {
+                    <div class="dt__note">{{ note }}</div>
+                  }
+                }
               }
-              @case ('apiary') { {{ apiaryName(row.apiaryId) }} }
+              @case ('apiary') {
+                {{ apiaryName(row.apiaryId) }}
+                @if (movedNote(row); as note) {
+                  <div class="dt__note">{{ note }}</div>
+                }
+              }
               @case ('queen_year') { {{ row.queen?.year ?? '—' }} }
               @default { {{ row[col.key] ?? '—' }} }
             }
@@ -83,6 +93,9 @@
 
           <ng-template #actionsTpl let-row>
             <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="showQr(row)">QR</button>
+            @if (canMove()) {
+              <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="moveRow(row)">Move</button>
+            }
             <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="startEdit(row)">Edit</button>
             <button type="button" class="app-btn app-btn--danger app-btn--sm" (click)="deleteRow(row)">Delete</button>
           </ng-template>

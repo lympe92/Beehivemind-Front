@@ -133,11 +133,12 @@ export const PAGE_HELP = page({
 
   beehives: {
     title: 'Beehives',
-    about: 'Every hive, by apiary. A hive has a number, not a name; the numbers are unique inside an apiary and new hives take the next ones.',
+    about: 'Every hive, by apiary. A hive has a number, not a name; the number is its own across all your apiaries, and new hives take the next ones.',
     video: tour('beehives', 'Adding hives, the QR code, and deleting a hive'),
     actions: [
       { label: 'Create', text: 'Choose an apiary in the filter first. Then enter how many hives to add: they are created at once and numbered after the last one.' },
-      { label: 'Edit', text: 'Changes the hive\'s number. A number already used in that apiary is refused.' },
+      { label: 'Edit', text: 'Changes the hive\'s number. A number another hive already has, in any apiary, is refused.' },
+      { label: 'Move', text: 'Takes the hive, or several hives of the same apiary, to another apiary. Each keeps its number, its queen and everything recorded on it.' },
       { label: 'QR', text: 'Shows the hive\'s QR code, which can be downloaded as a picture.' },
       { label: 'Delete', text: 'Removes the hive with every inspection, feeding and harvest recorded on it. If it has a queen you are asked whether she is gone too or moved to another hive. It cannot be undone.', danger: true },
     ],

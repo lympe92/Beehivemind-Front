@@ -1,0 +1,81 @@
+<app-modal-shell [title]="title()" [subtitle]="subtitle()" (close)="cancel()">
+  <div class="form-stack">
+    <p class="team__dialog-copy">
+      A hive keeps its number, its queen and everything recorded on it: inspections, feedings, harvests, treatments.
+      Only the apiary changes.
+    </p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="move-to">Move to *</label>
+        <select id="move-to" class="form-control" name="move_to"
+                [class.invalid]="pressed() && target() === null"
+                [ngModel]="target()" (ngModelChange)="target.set($event)">
+          <option [ngValue]="null">Select an apiary</option>
+          @for (apiary of data.apiaries; track apiary.id) {
+            <option [ngValue]="apiary.id">{{ apiary.name }}</option>
+          }
+        </select>
+        @if (pressed() && target() === null) {
+          <div class="error" role="alert">Choose where the hives go.</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="move-date">Date moved *</label>
+        <input id="move-date" class="form-control" type="date" name="moved_at" [max]="today"
+               [class.invalid]="!!dateError()"
+               [ngModel]="movedAt()" (ngModelChange)="movedAt.set($event)" />
+        @if (dateError(); as problem) {
+          <div class="error" role="alert">{{ problem }}</div>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">
+        <span>Beehives *</span>
+        <span class="tsm-count">{{ checked().size }} selected</span>
+      </span>
+
+      <div class="tsm-beehives">
+        <label class="tsm-beehives__all">
+          <input type="checkbox" [checked]="allChecked()" (change)="toggleAll($any($event.target).checked)" />
+          {{ allChecked() ? 'Clear all' : 'Select all' }}
+        </label>
+        <div class="checkbox-group__options row tsm-beehives__list">
+          @for (hive of data.hives; track hive.id) {
+            <label class="checkbox-group__option">
+              <input type="checkbox" [checked]="isChecked(hive.id)" (change)="toggle(hive.id, $any($event.target).checked)" />
+              <span class="checkbox-group__option--label">{{ label(hive) }}</span>
+            </label>
+          }
+        </div>
+      </div>
+      @if (pressed() && checked().size === 0) {
+        <div class="error" role="alert">Tick at least one hive.</div>
+      }
+    </div>
+
+    @if (warnings().length) {
+      <div class="callout callout--warning" role="note">
+        <svg class="callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5L2.5 20h19L12 3.5z" /><path d="M12 9v5" /><path d="M12 17.5v.5" />
+        </svg>
+        <div class="callout__body">
+          <span class="callout__title">Doses still to give</span>
+          @for (line of warnings(); track line) {
+            <p class="callout__text">{{ line }}</p>
+          }
+          <p class="callout__text">A treatment stays listed under {{ data.from.name }}, where it started, and still counts the hive.</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <button type="button" class="app-btn app-btn--ghost" (click)="cancel()">Cancel</button>
+    <button type="button" class="app-btn app-btn--primary" (click)="confirm()">{{ submitLabel() }}</button>
+  </ng-template>
+</app-modal-shell>

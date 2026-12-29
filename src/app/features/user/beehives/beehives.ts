@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, inject, Injector, OnInit, signal } from '@angular/core';
+import { formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -20,6 +21,13 @@ import {
   DeleteBeehiveModalData,
   DeleteBeehiveResult,
 } from '../../../shared/components/ui/modal/delete-beehive-modal/delete-beehive-modal';
+import {
+  MoveBeehivesModalComponent,
+  MoveBeehivesModalData,
+  MoveBeehivesResult,
+} from '../../../shared/components/ui/modal/move-beehives-modal/move-beehives-modal';
+import { TreatmentSessionsActions } from '../../../store/treatment-sessions/treatment-sessions.actions';
+import { selectAllTreatmentSessions } from '../../../store/treatment-sessions/treatment-sessions.selectors';
 import { DeepLink, onDeepLink } from '../../../core/onboarding/deep-link';
 
 interface BeehiveForm {
@@ -46,6 +54,22 @@ export class BeehivesComponent implements OnInit {
   loading = this.store.selectSignal(selectBeehivesLoading);
   private apiariesLoaded = this.store.selectSignal(selectApiariesLoaded);
   private beehivesLoaded = this.store.selectSignal(selectBeehivesLoaded);
+  private sessions = this.store.selectSignal(selectAllTreatmentSessions);
+
+  /** A hive moves between apiaries, so there must be another one to go to. */
+  readonly canMove = computed(() => this.apiaries().length > 1);
+
+  /** By hive id, the treatments it is part of that still have a dose to give: the Move dialog says so. */
+  private readonly openTreatments = computed<Record<number, string[]>>(() => {
+    const byHive: Record<number, string[]> = {};
+    for (const session of this.sessions()) {
+      if (!session.instances.some(i => i.status === 'planned')) continue;
+      const name = session.treatmentType?.name ?? 'a treatment';
+      for (const id of session.beehiveIds) (byHive[id] ??= []).push(name);
+    }
+
+    return byHive;
+  });
 
   /**
    * The team has no hive at all (a filter that matches none keeps the table's
@@ -66,7 +90,7 @@ export class BeehivesComponent implements OnInit {
       : this.allBeehives().filter(b => b.apiaryId === id);
   });
 
-  /** All apiaries at once: "Beehive 1" alone no longer says which one, so the apiary gets a column. */
+  /** All apiaries at once: the apiary gets a column, to say where each hive stands. */
   columns = computed<ColumnDef[]>(() => [
     { key: 'number', label: 'Beehive' },
     ...(this.selectedApiaryId() === 0 ? [{ key: 'apiary', label: 'Apiary' }] : []),
@@ -78,7 +102,7 @@ export class BeehivesComponent implements OnInit {
   beehivesToCreate: number | null = null;
   editingId: number | null = null;
   editForm: BeehiveForm = this.blank();
-  /** The API's refusal of the number (422: already taken in this apiary). */
+  /** The API's refusal of the number (422: another hive of the team has it). */
   numberRefusal = signal<string | null>(null);
 
   /**
@@ -105,6 +129,7 @@ export class BeehivesComponent implements OnInit {
   ngOnInit(): void {
     this.store.dispatch(ApiariesActions.load());
     this.store.dispatch(BeehivesActions.load());
+    this.store.dispatch(TreatmentSessionsActions.load());
   }
 
   // ── Apiary filter ─────────────────────────────────────────
@@ -179,6 +204,11 @@ export class BeehivesComponent implements OnInit {
     if (value === null || value === undefined || String(value).trim() === '') return 'Enter the beehive number.';
     const n = Number(value);
     if (!Number.isInteger(n) || n < 1) return 'The number is a whole number, 1 or more.';
+
+    // A number is the hive's own across every apiary, so the whole list is checked.
+    const taken = this.allBeehives().find(b => b.number === n && b.id !== this.editingId);
+    if (taken) return `${beehiveLabel(taken)} is already in ${this.apiaryName(taken.apiaryId)}.`;
+
     return this.numberRefusal();
   }
 
@@ -220,9 +250,56 @@ export class BeehivesComponent implements OnInit {
       // 422 is the only status the interceptor leaves to this row: the number is taken.
       error: err => {
         if (err?.status === 422) {
-          this.numberRefusal.set(err.error?.message ?? 'That number is already taken in this apiary.');
+          this.numberRefusal.set(err.error?.message ?? 'Another hive already has that number.');
         }
       },
+    });
+  }
+
+  // ── Move ─────────────────────────────────────────────────
+
+  /** "From North Field, 29 Dec 2026" under a hive that was moved to where it stands; null for one never moved. */
+  movedNote(row: Beehive): string | null {
+    if (!row.lastMove) return null;
+    const day = formatDate(row.lastMove.movedAt, 'd MMM y', 'en-US');
+
+    return row.lastMove.fromApiaryName ? `From ${row.lastMove.fromApiaryName}, ${day}` : `Moved ${day}`;
+  }
+
+  async moveRow(row: Beehive): Promise<void> {
+    const from = this.apiaries().find(a => a.id === row.apiaryId);
+    if (!from) return;
+
+    const result = await this.modal.open<MoveBeehivesResult>(MoveBeehivesModalComponent, {
+      type: 'center',
+      width: '560px',
+      data: {
+        hive: row,
+        from: { id: from.id, name: from.name },
+        hives: this.allBeehives().filter(b => b.apiaryId === row.apiaryId),
+        apiaries: this.apiaries().filter(a => a.id !== row.apiaryId).map(a => ({ id: a.id, name: a.name })),
+        treatments: this.openTreatments(),
+      } satisfies MoveBeehivesModalData,
+    });
+    if (!result) return;
+
+    const to = this.apiaryName(result.apiaryId);
+    const moved = result.beehiveIds.length === 1
+      ? beehiveLabel(this.allBeehives().find(b => b.id === result.beehiveIds[0]) ?? row)
+      : `${result.beehiveIds.length} hives`;
+
+    this.beehiveService.moveBeehives(result.beehiveIds, result.apiaryId, result.movedAt).subscribe({
+      next: res => {
+        if (res.success) {
+          // The apiaries carry their hive counts, so both lists are read again.
+          this.store.dispatch(BeehivesActions.reload());
+          this.store.dispatch(ApiariesActions.reload());
+          this.toast.success(`${moved} moved to ${to}.`);
+        } else {
+          this.toast.error('Something went wrong. Please try again.');
+        }
+      },
+      error: () => {},
     });
   }
 

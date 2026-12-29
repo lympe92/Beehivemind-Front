@@ -34,7 +34,7 @@ describe('BeehiveService', () => {
     });
 
     expect(result.map(b => [b.apiaryId, b.number])).toEqual([[1, 2], [1, 10], [2, 1]]);
-    expect(result[0]).toEqual({ id: 7, uuid: 'g', number: 2, apiaryId: 1, queen: { year: 2025 }, readOnly: false });
+    expect(result[0]).toEqual({ id: 7, uuid: 'g', number: 2, apiaryId: 1, queen: { year: 2025 }, lastMove: null, readOnly: false });
   });
 
   it('sends the number on an edit', () => {
@@ -54,12 +54,35 @@ describe('BeehiveService', () => {
     });
 
     http.expectOne(environment.apiUrl + 'beehives/7').flush(
-      { success: false, message: 'Beehive 3 already exists in this apiary.' },
+      { success: false, message: 'Beehive 3 is already in Hill yard.' },
       { status: 422, statusText: 'Unprocessable Content' },
     );
 
     expect(status).toBe(422);
-    expect(message).toBe('Beehive 3 already exists in this apiary.');
+    expect(message).toBe('Beehive 3 is already in Hill yard.');
+  });
+
+  it('reads how a hive came to its apiary', () => {
+    let result: Beehive[] = [];
+    service.getBeehives().subscribe(res => (result = res.data));
+
+    http.expectOne(environment.apiUrl + 'beehives').flush({
+      success: true,
+      data: [
+        { id: 4, uuid: 'd', number: 4, apiary_id: 2, queen: null, last_move: { from_apiary_id: 1, from_apiary_name: 'North Field', moved_at: '2026-12-29' } },
+      ],
+    });
+
+    expect(result[0].lastMove).toEqual({ fromApiaryId: 1, fromApiaryName: 'North Field', movedAt: '2026-12-29' });
+  });
+
+  it('moves hives to another apiary in one request', () => {
+    service.moveBeehives([4, 5], 2, '2026-12-29').subscribe();
+
+    const req = http.expectOne(environment.apiUrl + 'beehives/move');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ beehive_ids: [4, 5], apiary_id: 2, moved_at: '2026-12-29' });
+    req.flush({ success: true, data: { moved: 2 } });
   });
 });
 
@@ -70,7 +93,7 @@ describe('beehive labels', () => {
   });
 
   it('orders by apiary, then number', () => {
-    const hive = (id: number, apiaryId: number, number: number): Beehive => ({ id, uuid: '', number, apiaryId, queen: null, readOnly: false });
+    const hive = (id: number, apiaryId: number, number: number): Beehive => ({ id, uuid: '', number, apiaryId, queen: null, lastMove: null, readOnly: false });
     expect([hive(1, 1, 10), hive(2, 1, 9), hive(3, 0, 50)].sort(compareBeehives).map(b => b.id)).toEqual([3, 2, 1]);
   });
 });

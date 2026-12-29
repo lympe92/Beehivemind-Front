@@ -37,8 +37,22 @@
     cursor: pointer;
     border-bottom: 1px solid var(--form-border);
     user-select: none;
+    // It sits inside a .form-group, whose labels are field names: spread to
+    // both edges, in the structural voice. This one is a control with a tick
+    // beside it, so the box stays its own size at the left and the words read
+    // as words.
+    justify-content: flex-start;
+    letter-spacing: normal;
+    text-transform: none;
 
-    input { cursor: pointer; accent-color: var(--form-accent); }
+    input {
+      flex: none;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      accent-color: var(--form-accent);
+    }
   }
 
   &__list {
