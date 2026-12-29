@@ -116,7 +116,7 @@ export const SCENES = {
       await v.wait(1500);
       await v.say('Give it a name and say how many hives stand there.');
       await v.type(await v.field('Name', D), 'Hillside yard');
-      await v.type(await v.field('Hives', D), '6');
+      await v.type(await v.field('Number of hives', D), '6');
       await v.wait(1200);
       await v.say('Press its spot on the map, and write the place in words if you like.');
       await v.el(`${D} google-map .gm-style`, null, { timeout: 20000 });
@@ -584,7 +584,7 @@ Object.assign(SCENES, {
       await v.wait(1500);
       await v.say('Give it a name, enter one hive, and click the map to mark where it is.');
       await v.type(await v.field('Name', D), 'Hillside yard');
-      await v.type(await v.field('Hives', D), '1');
+      await v.type(await v.field('Number of hives', D), '1');
       await v.el(`${D} google-map .gm-style`, null, { timeout: 20000 });
       await v.wait(1200);
       await v.click(await v.el(`${D} .apiary-form__map`), { dx: 0.47, dy: 0.42 });

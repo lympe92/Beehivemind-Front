@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogRef } from '@angular/cdk/dialog';
 import { MODAL_DATA } from '../../../../../core/modal/modal.types';
+import { reverseGeocode } from '../../../../../core/utils/reverse-geocode';
 import { Apiary } from '../../../../../core/models/apiary.model';
 import { ModalShellComponent } from '../modal-shell/modal-shell';
 import { MapPickerComponent } from '../../map-picker/map-picker';
@@ -35,12 +36,14 @@ export class ApiaryFormModalComponent implements OnInit {
     name: new FormControl('', { validators: [Validators.required, Validators.maxLength(55)], nonNullable: true }),
     hivesNumber: new FormControl<number | null>(null),
     location: new FormControl('', { nonNullable: true }),
-    dateEstablished: new FormControl<string | null>(null),
+    dateEstablished: new FormControl<string | null>(null, { validators: [Validators.required] }),
   });
 
   marker = signal<google.maps.LatLngLiteral | null>(null);
   geocoding = signal(false);
   coordinatesError = signal(false);
+
+  private lookup: AbortController | null = null;
 
   get isEdit(): boolean {
     return !!this.data.apiary;
@@ -68,27 +71,20 @@ export class ApiaryFormModalComponent implements OnInit {
   onMarkerChange(pos: google.maps.LatLngLiteral): void {
     this.marker.set(pos);
     this.coordinatesError.set(false);
-    this.reverseGeocode(pos);
+    void this.nameThePlace(pos);
   }
 
-  private reverseGeocode(pos: google.maps.LatLngLiteral): void {
-    if (typeof google === 'undefined') return;
+  /** The Location follows the pin; a newer click drops the older question. */
+  private async nameThePlace(pos: google.maps.LatLngLiteral): Promise<void> {
+    this.lookup?.abort();
+    const lookup = (this.lookup = new AbortController());
+
     this.geocoding.set(true);
-    new google.maps.Geocoder().geocode({ location: pos }, (results, status) => {
-      this.geocoding.set(false);
-      if (status === 'OK' && results?.[0]) {
-        this.form.patchValue({ location: this.extractLocation(results[0]) });
-      }
-    });
-  }
+    const place = await reverseGeocode(pos.lat, pos.lng, lookup.signal);
+    if (lookup.signal.aborted) return;
 
-  private extractLocation(result: google.maps.GeocoderResult): string {
-    const get = (type: string) =>
-      result.address_components.find(c => c.types.includes(type))?.long_name;
-    const city = get('locality') ?? get('administrative_area_level_2') ?? get('administrative_area_level_1');
-    const country = get('country');
-    if (city && country) return `${city}, ${country}`;
-    return result.formatted_address;
+    this.geocoding.set(false);
+    if (place) this.form.patchValue({ location: place });
   }
 
   submit(): void {

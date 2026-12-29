@@ -19,7 +19,7 @@ Manage apiaries (μελισσοκομεία) — locations with GPS coordinates 
 - **Service:** `core/services/apiary.service.ts` — `createApiary / updateApiary / deleteApiary / getApiary`. **Model:** `apiary.model.ts`.
 
 ## Modal
-`shared/components/ui/modal/apiary-form-modal/` — create (`data: {}`) / edit (`data: { apiary }`). Returns `{ name, hivesNumber, latitude, longitude, location?, dateEstablished? }`. Uses the map picker for coordinates.
+`shared/components/ui/modal/apiary-form-modal/` — create (`data: {}`) / edit (`data: { apiary }`). Returns `{ name, hivesNumber, latitude, longitude, location?, dateEstablished }`: name, coordinates and Date Established are required here (the API still takes an apiary without a date, which is what the setup wizard and the phone send). Uses the map picker for coordinates. A click on the map also fills Location ("Ashford, United Kingdom") from OpenStreetMap's Nominatim (`core/utils/reverse-geocode.ts`), not from Google's Geocoder: that one answers only for a project with billing on, and the field stayed empty in silence.
 
 ## Patterns / gotchas
 - **Mutations reload BOTH slices:** `private reload()` dispatches `ApiariesActions.reload()` **and** `BeehivesActions.reload()` (deleting an apiary cascades to its beehives).
