@@ -3,6 +3,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { MODAL_DATA } from '../../../../../core/modal/modal.types';
 import { HelpVideo } from '../../../../../core/help/help-video';
 import { AnalyticsService } from '../../../../../core/services/analytics.service';
+import { YoutubePlayerComponent } from '../../youtube-player/youtube-player';
 import { ModalShellComponent } from '../modal-shell/modal-shell';
 
 export interface VideoModalData {
@@ -24,7 +25,7 @@ export type VideoModalResult = 'action';
 @Component({
   selector: 'app-video-modal',
   standalone: true,
-  imports: [ModalShellComponent],
+  imports: [ModalShellComponent, YoutubePlayerComponent],
   templateUrl: './video-modal.html',
   styleUrl: './video-modal.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +40,11 @@ export class VideoModalComponent {
 
   constructor() {
     // The press that opened the dialog is the request to play; a browser that still refuses leaves the poster and its controls.
-    afterNextRender(() => this.player()?.nativeElement.play()?.catch(() => {}));
+    afterNextRender(() => {
+      // YouTube's frame starts by itself and tells nothing: opening the dialog is the play.
+      if (this.data.video.youtube) return this.onPlay();
+      this.player()?.nativeElement.play()?.catch(() => {});
+    });
   }
 
   /** Once per opening, however often it is paused and resumed. */

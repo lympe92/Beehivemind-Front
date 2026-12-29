@@ -1,8 +1,16 @@
 <figure class="hv">
   <div class="hv__frame">
+    @if (video().youtube; as key) {
+      @if (started()) {
+        <app-youtube-player class="hv__video" [key]="key" [title]="video().title" />
+      } @else {
+        <img class="hv__video" [src]="video().poster" alt="" loading="lazy" />
+      }
+    } @else {
     <video #player class="hv__video" playsinline preload="none" [controls]="started()"
            [src]="video().src" [attr.poster]="video().poster ?? null" [attr.aria-label]="video().title"
            (play)="onPlay()"></video>
+    }
     @if (!started()) {
       <button type="button" class="hv__play" [attr.aria-label]="'Play the video: ' + video().title" (click)="start()">
         <span class="hv__disc">

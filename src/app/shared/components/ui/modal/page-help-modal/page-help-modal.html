@@ -3,10 +3,15 @@
     <div class="ph">
 
       @if (h.video; as v) {
+        @if (v.youtube) {
+          <!-- YouTube is asked only once play is pressed: the poster and its button, as in the help center. -->
+          <app-help-video [video]="v">{{ v.title }}</app-help-video>
+        } @else {
         <figure class="ph__video">
           <video controls preload="none" playsinline [src]="v.src" [attr.poster]="v.poster ?? null" [attr.aria-label]="v.title"></video>
           <figcaption class="ph__text">{{ v.title }}</figcaption>
         </figure>
+        }
       }
 
       <section class="ph__block">

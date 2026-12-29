@@ -179,6 +179,8 @@ export interface VideoObjectSchema extends BaseSchema {
   description: string;
   thumbnailUrl: string;
   contentUrl: string;
+  /** The player's address, when the video plays from YouTube. */
+  embedUrl?: string;
   uploadDate: string;
   /** ISO 8601: `PT47S`. */
   duration?: string;

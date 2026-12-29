@@ -18,6 +18,7 @@ export function videoSchema(video: HelpVideo, description: string): VideoObjectS
     description,
     thumbnailUrl: `${BASE}${video.poster ?? ''}`,
     contentUrl: `${BASE}${video.src}`,
+    ...(video.youtube ? { embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtube}` } : {}),
     uploadDate: VIDEOS_UPLOADED,
     ...(video.seconds ? { duration: `PT${video.seconds}S` } : {}),
   };

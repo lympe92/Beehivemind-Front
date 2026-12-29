@@ -1,7 +1,11 @@
 <app-modal-shell [title]="data.title" [subtitle]="data.subtitle ?? ''" (close)="close()">
+  @if (data.video.youtube; as key) {
+    <app-youtube-player class="vmodal__video" [key]="key" [title]="data.video.title" />
+  } @else {
   <video #player class="vmodal__video" controls playsinline preload="none"
          [src]="data.video.src" [attr.poster]="data.video.poster ?? null" [attr.aria-label]="data.video.title"
          (play)="onPlay()"></video>
+  }
 
   @if (data.action) {
     <ng-template #footer>

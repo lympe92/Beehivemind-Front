@@ -3,6 +3,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { RouterLink } from '@angular/router';
 import { MODAL_DATA } from '../../../../../core/modal/modal.types';
 import { PageHelp, pageHelp, PageHelpId, pageHelpSlug } from '../../../../../core/help/page-help';
+import { HelpVideoComponent } from '../../help-video/help-video';
 import { ModalShellComponent } from '../modal-shell/modal-shell';
 
 export interface PageHelpModalData {
@@ -24,7 +25,7 @@ export type PageHelpModalResult = 'tutorial';
 @Component({
   selector: 'app-page-help-modal',
   standalone: true,
-  imports: [ModalShellComponent, RouterLink],
+  imports: [ModalShellComponent, RouterLink, HelpVideoComponent],
   templateUrl: './page-help-modal.html',
   styleUrl: './page-help-modal.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
