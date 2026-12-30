@@ -32,9 +32,39 @@ async function filterAndExport(v) {
   await v.wait(2800);
 }
 
+/* What the assistant answered when it was asked this about a hive with the same diagnosis (the API's own
+   model on the owner's machine, 2026-12-30, word for word): the film shows a real reply, not a written one. */
+const ASKED = 'What should I do first for this hive?';
+const ANSWERED = `According to the app's diagnosis, the first action is to provide emergency fondant feeding. This is because the hive has critically low food stores, which can be life-threatening for the colony during the winter.
+
+The app's recommended actions, in order, are:
+
+1. Emergency fondant feeding
+2. Insulate hive for winter
+3. Minimize hive disturbance
+4. Schedule follow-up inspection in 3 days
+
+The app advises against sugar syrup feeding, which is not suitable for cold weather.`;
+
 export const SCENES = {
   dashboard: {
     path: '/user/dashboard',
+    account({ list }) {
+      // The reply the page will fetch once its question is sent.
+      Object.assign(list('ai/messages/10'), { id: 10, conversation_id: 3, content: ANSWERED });
+    },
+    write(method, route, body, list) {
+      if (method !== 'POST' || route !== 'ai/chat') return {};
+      const now = new Date().toISOString();
+      // The new conversation is in the list under its question, as the API titles it.
+      list('ai/conversations').unshift({ ...list('ai/conversations')[0], id: 3, title: body.message, beehive_id: body.beehive_id, last_message_at: now, created_at: now });
+      return {
+        conversation_id: 3,
+        message: { id: 9, conversation_id: 3, role: 'user', status: 'done', content: body.message, error: null, user_feedback: null, created_at: now },
+        reply: { id: 10, conversation_id: 3, role: 'assistant', status: 'pending', content: '', error: null, user_feedback: null, created_at: now },
+        quota: list('ai/quota'),
+      };
+    },
     async run(v) {
       await v.say('The dashboard: the hives that need you, and what your inspections recorded.', 3600);
       await v.say('"Hives needing attention" lists every hive with a serious diagnosis.');
@@ -43,7 +73,20 @@ export const SCENES = {
       await v.say('Press one for its risks, what to do, what to avoid and why.');
       await v.click('[aria-label="Open the diagnosis of Beehive 14"]');
       await v.wait(5200);
-      await v.click(await dialogButton(v, 'Close'));
+      await v.say('"Ask the assistant" opens a chat about this hive, with its readings and this diagnosis in front of it.');
+      await v.point(await dialogButton(v, 'Ask the assistant'));
+      await v.wait(3600);
+      await v.click(await dialogButton(v, 'Ask the assistant'));
+      await v.el('textarea[aria-label="Message"]');
+      await v.wait(1400);
+      await v.say('Ask what you want to know about the hive, in your own words.');
+      await v.type('textarea[aria-label="Message"]', ASKED);
+      await v.click(await v.el('button', 'Send'));
+      await v.el('.app-msg--assistant', 'fondant', { has: true, timeout: 15000 });
+      await v.wait(1200);
+      await v.say('The answer explains the diagnosis and what to do first. It does not replace it.');
+      await v.wait(6200);
+      await v.go('/user/dashboard');
       await v.say('The filter narrows the list and every chart to one apiary, then one hive.');
       await v.choose('app-filter-bar select', 'Kalamos North');
       await v.wait(2800);
@@ -114,17 +157,18 @@ export const SCENES = {
       await v.say('"+ Add" opens the form for a new apiary.');
       await v.click(await v.el('button', '+ Add'));
       await v.wait(1500);
-      await v.say('Give it a name and say how many hives stand there.');
+      await v.say('Give it a name, the date it was set up, and how many hives stand there.');
       await v.type(await v.field('Name', D), 'Hillside yard');
       await v.type(await v.field('Number of hives', D), '6');
+      await v.date(await v.field('Date Established', D), TODAY);
       await v.wait(1200);
-      await v.say('Press its spot on the map, and write the place in words if you like.');
+      await v.say('Press its spot on the map. The place is written for you, and you can change it.');
       await v.el(`${D} google-map .gm-style`, null, { timeout: 20000 });
       await v.wait(1200);
       await v.click(await v.el(`${D} .apiary-form__map`), { dx: 0.47, dy: 0.42 });
-      await v.wait(1200);
-      await v.type(await v.field('Location', D), 'Thebes, Boeotia');
-      await v.wait(1400);
+      await v.wait(1600);
+      await v.point(await v.field('Location', D));
+      await v.wait(2200);
       await v.say('Save. The apiary is listed, and its hives are created with it.');
       await v.click(await dialogButton(v, 'Add'));
       const added = await row(v, 'Hillside yard');
@@ -225,12 +269,22 @@ export const SCENES = {
       await v.type('#bh-count', '2');
       await v.click(await v.el('button', 'Create'));
       await v.wait(3600);
+      await v.say('Status is what the rules made of the hive\'s latest inspection. Press it for the full reading.');
+      await v.click(await v.named('Open the diagnosis of Beehive 14'));
+      await v.wait(4600);
+      await v.click(await dialogButton(v, 'Close'));
+      await v.wait(600);
       const first = await row(v, 'Beehive 11');
       await v.say('"QR" shows the hive\'s code, which you can download as a picture.');
       await v.click(await v.inside(first, 'button', 'QR'));
       await v.wait(3600);
       await v.click(await dialogButton(v, 'Close'));
-      await v.say('"Edit" changes the hive\'s number. One already used in the apiary is refused.');
+      await v.say('"Move" takes the hive to another apiary, with its number and everything recorded on it.');
+      await v.click(await v.inside(await row(v, 'Beehive 11'), 'button', 'Move'));
+      await v.wait(4400);
+      await v.click(await dialogButton(v, 'Cancel'));
+      await v.wait(600);
+      await v.say('"Edit" changes the hive\'s number. One that another hive already has is refused.');
       await v.point(await v.inside(await row(v, 'Beehive 11'), 'button', 'Edit'));
       await v.wait(3600);
       await v.say('"Delete" removes the hive with all its records, and asks what happened to its queen.');
@@ -297,6 +351,9 @@ export const SCENES = {
       await v.say('A session lists its doses and how many of them are done.');
       await v.point(await v.el('span, div', '2/3 done', { has: true, nth: await count(v, '2/3 done', 'span, div') - 1 }));
       await v.wait(3600);
+      await v.say('Each dose is a point on a line: green once it is given, with the next one named.');
+      await v.point(await v.el('.dose-line__next'));
+      await v.wait(3600);
       await v.say('"+ Apply Treatment": the type, the start date and the hives.');
       await v.click(await v.el('button', '+ Apply Treatment'));
       await v.wait(900);
@@ -330,6 +387,9 @@ export const SCENES = {
     },
     async run(v) {
       await v.say('Inspections: what you saw in one hive on one visit.', 3400);
+      await v.say('The fastest way to inspect is by voice, with the phone app at the hive. This page is for the desk.');
+      await v.point(await v.el('.card-band__link'));
+      await v.wait(4200);
       await v.say('"+ Add Record": one hive, one date, and what you counted.');
       await v.click(await v.el('button', '+ Add Record'));
       await v.wait(900);
@@ -582,9 +642,10 @@ Object.assign(SCENES, {
       await v.say('An apiary is the place where your hives stand. The step\'s button opens the real form.');
       await v.click(await guide(v, 'Add apiary'));
       await v.wait(1500);
-      await v.say('Give it a name, enter one hive, and click the map to mark where it is.');
+      await v.say('Give it a name, one hive and the date, and click the map to mark where it is.');
       await v.type(await v.field('Name', D), 'Hillside yard');
       await v.type(await v.field('Number of hives', D), '1');
+      await v.date(await v.field('Date Established', D), TODAY);
       await v.el(`${D} google-map .gm-style`, null, { timeout: 20000 });
       await v.wait(1200);
       await v.click(await v.el(`${D} .apiary-form__map`), { dx: 0.47, dy: 0.42 });
@@ -887,7 +948,7 @@ Object.assign(SCENES, {
       await v.go('/user/inspections');
       await v.click(await v.el('button', '+ Add Record'));
       await v.wait(500);
-      await v.say('After a visit, record what you saw in each hive.');
+      await v.say('Record what you saw in each hive: by voice on the phone at the hive, or here afterwards.');
       await v.choose(await v.field('Apiary', D), 'Kalamos North');
       await v.choose(await v.field('Beehive', D), '12');
       await v.date(await v.field('Date', D), TODAY);

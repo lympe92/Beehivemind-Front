@@ -2,6 +2,10 @@ import { afterNextRender, Component, computed, inject, Injector, OnInit, signal 
 import { formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NoNegativeDirective } from '../../../core/directives/no-negative.directive';
+import { DiagnosisService } from '../../../core/services/diagnosis.service';
+import { DiagnosisSummary } from '../../../core/models/diagnosis.model';
+import { DiagnosisBadgeComponent } from '../../../shared/components/ui/diagnosis-badge/diagnosis-badge';
+import { DiagnosisModalComponent } from '../../../shared/components/ui/modal/diagnosis-modal/diagnosis-modal';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Beehive, beehiveLabel } from '../../../core/models/beehive.model';
@@ -39,12 +43,13 @@ interface BeehiveForm {
 @Component({
   selector: 'app-beehives',
   standalone: true,
-  imports: [FormsModule, FilterBarComponent, DataTableComponent, CardComponent, EmptyStateComponent, NoNegativeDirective],
+  imports: [FormsModule, FilterBarComponent, DataTableComponent, CardComponent, EmptyStateComponent, NoNegativeDirective, DiagnosisBadgeComponent],
   templateUrl: './beehives.html',
 })
 export class BeehivesComponent implements OnInit {
   private store = inject(Store);
   private beehiveService = inject(BeehiveService);
+  private diagnosisService = inject(DiagnosisService);
   private toast = inject(ToastService);
   private modal = inject(ModalService);
   private router = inject(Router);
@@ -106,6 +111,8 @@ export class BeehivesComponent implements OnInit {
   columns = computed<ColumnDef[]>(() => [
     { key: 'number', label: 'Beehive' },
     ...(this.selectedApiaryId() === 0 ? [{ key: 'apiary', label: 'Apiary' }] : []),
+    // The rules' reading of the hive's latest inspection; the badge opens it in full.
+    { key: 'diagnosis', label: 'Status' },
     { key: 'queen_year', label: 'Queen Year' },
   ]);
 
@@ -142,6 +149,34 @@ export class BeehivesComponent implements OnInit {
     this.store.dispatch(ApiariesActions.load());
     this.store.dispatch(BeehivesActions.load());
     this.store.dispatch(TreatmentSessionsActions.load());
+    this.loadDiagnoses();
+  }
+
+  /**
+   * Each hive's current diagnosis, by hive id (brief BEEHIVES-STATUS-2026-12-29).
+   * A hive that was never inspected has none. A move does not change a hive's
+   * reading, so the list is read once; a failure leaves the column on its dashes.
+   */
+  private diagnoses = signal<Map<number, DiagnosisSummary>>(new Map());
+
+  diagnosisOf(beehiveId: number): DiagnosisSummary | undefined {
+    return this.diagnoses().get(beehiveId);
+  }
+
+  private loadDiagnoses(): void {
+    this.diagnosisService.getBeehives().subscribe({
+      next: res => this.diagnoses.set(new Map(res.data.map(d => [d.beehiveId, d]))),
+      error: () => {},
+    });
+  }
+
+  /** The hive's reading in full, in the same dialog the dashboard and Inspections open. */
+  async openDiagnosis(row: Beehive): Promise<void> {
+    await this.modal.open(DiagnosisModalComponent, {
+      type: 'center',
+      width: '640px',
+      data: { beehiveId: row.id },
+    });
   }
 
   // ── Apiary filter ─────────────────────────────────────────

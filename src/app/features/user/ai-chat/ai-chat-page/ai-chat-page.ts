@@ -45,6 +45,13 @@ const EXAMPLE_PROMPTS = [
   'What should a September inspection look for?',
 ];
 
+/** With a hive in front of the assistant, the questions are about that hive. */
+const HIVE_PROMPTS = [
+  'What should I do first for this hive?',
+  'Why is this hive in this state?',
+  'What should I look for at the next inspection?',
+];
+
 @Component({
   selector: 'app-ai-chat-page',
   standalone: true,
@@ -120,7 +127,8 @@ export class AiChatPageComponent implements OnInit, AfterViewChecked {
     return `${left} of ${q.limit} free message${q.limit === 1 ? '' : 's'} left this month`;
   });
 
-  readonly examplePrompts = EXAMPLE_PROMPTS;
+  /** Questions to start from: about the hive when one is attached, general ones otherwise. */
+  readonly examplePrompts = computed(() => (this.contextLabel() ? HIVE_PROMPTS : EXAMPLE_PROMPTS));
 
   // ── Scroll ───────────────────────────────────────────────────
   private messagesContainer = viewChild<ElementRef<HTMLDivElement>>('messagesContainer');

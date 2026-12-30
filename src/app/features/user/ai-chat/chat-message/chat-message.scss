@@ -7,7 +7,14 @@
 
 .msg__content {
   overflow-wrap: anywhere;
+}
 
+// What the assistant's text is turned into (formatContent) reaches the page
+// through [innerHTML], and those elements carry none of this component's
+// attributes: scoped rules never matched them, so paragraphs and lists ran
+// together and a numbered list had no numbers. `::ng-deep` under the content
+// box is what reaches them, and it reaches nothing else.
+.msg__content ::ng-deep {
   p,
   ul,
   ol {
@@ -27,6 +34,15 @@
   ul,
   ol {
     padding-left: 1.4em;
+  }
+
+  // The reset takes the markers off every list; these are prose.
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
   }
 
   li + li {
@@ -54,6 +70,6 @@
   gap: var(--spacing-sm);
 }
 
-.app-msg--user .msg__content code {
+.app-msg--user .msg__content ::ng-deep code {
   background: rgba(255, 255, 255, 0.18);
 }

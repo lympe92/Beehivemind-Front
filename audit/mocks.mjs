@@ -145,7 +145,9 @@ const DIAGNOSIS_FULL = {
   ],
   recommended_actions: [
     { code: 'emergency_fondant_feeding', name_en: 'Emergency fondant feeding', name_el: 'Τάισμα με ζυμαρικό', urgency: 'immediate', category: 'feeding' },
+    { code: 'insulate_hive', name_en: 'Insulate hive for winter', name_el: 'Μόνωση κυψέλης', urgency: 'within_week', category: 'management' },
     { code: 'minimize_disturbance', name_en: 'Minimise disturbance', name_el: 'Ελάχιστη ενόχληση', urgency: 'within_week', category: 'management' },
+    { code: 'follow_up_inspection', name_en: 'Schedule follow-up inspection in 3 days', name_el: 'Επανέλεγχος σε 3 ημέρες', urgency: 'within_week', category: 'management' },
   ],
   forbidden_actions: [{ code: 'sugar_syrup_feeding', name_en: 'Sugar syrup feeding', name_el: 'Σιρόπι' }],
   reasoning: { en: 'Inspection shows critically low food stores (1 honey frame) with an active colony (3 frames covered by bees). Emergency fondant feeding required.', el: '' },
@@ -429,6 +431,7 @@ export function mock(method, path) {
   if (/^beehives\/apiary\/\d+$/.test(route)) return ok(BEEHIVES.filter(b => b.apiary_id === Number(route.split('/')[2])));
   if (route === 'inspections') return ok(INSPECTIONS);
   if (route === 'diagnosis/attention') return ok(DIAGNOSES.filter(d => ['survival', 'attention'].includes(d.level)));
+  if (route === 'diagnosis/beehives') return ok(DIAGNOSES);
   if (route === 'diagnosis/records') return ok(DIAGNOSES);
   if (/^diagnosis\/(records|beehives)\/\d+$/.test(route)) return ok(DIAGNOSIS_FULL);
   if (/^diagnosis\/apiaries\/\d+$/.test(route)) return ok(BEEHIVES.filter(b => b.apiary_id === 1).map(b => ({

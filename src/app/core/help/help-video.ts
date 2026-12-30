@@ -60,12 +60,12 @@ export const youtubeEmbedUrl = (key: string): string =>
  * a video recorded again gets its number changed here.
  */
 export const HELP_VIDEO_SECONDS: Record<string, number> = {
-  welcome: 76,
-  'tutorial-apiary': 55, 'tutorial-feeding': 44, 'tutorial-treatments': 54, 'tutorial-inspection': 65,
-  'tutorial-harvest': 40, 'tutorial-costs': 44, 'tutorial-around': 52,
-  dashboard: 35, todoList: 23, calendar: 26, apiaries: 49, apiaryCards: 28, apiaryMap: 28, apiaryView: 37,
-  beehives: 37, treatments: 45, treatmentSessions: 38, inspections: 61, feeding: 44, harvest: 46,
-  financial: 54, profile: 42,
+  welcome: 71,
+  'tutorial-apiary': 45, 'tutorial-feeding': 38, 'tutorial-treatments': 47, 'tutorial-inspection': 55,
+  'tutorial-harvest': 34, 'tutorial-costs': 42, 'tutorial-around': 47,
+  dashboard: 71, todoList: 22, calendar: 23, apiaries: 45, apiaryCards: 28, apiaryMap: 27, apiaryView: 35,
+  beehives: 52, treatments: 43, treatmentSessions: 40, inspections: 60, feeding: 41, harvest: 42,
+  financial: 50, profile: 39,
 };
 
 export function helpVideo(id: string, title: string, youtube: string | undefined = HELP_VIDEO_YOUTUBE[id]): HelpVideo {

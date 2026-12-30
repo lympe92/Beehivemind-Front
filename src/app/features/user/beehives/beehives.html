@@ -66,6 +66,15 @@
                   <div class="dt__note">{{ note }}</div>
                 }
               }
+              @case ('diagnosis') {
+                @if (diagnosisOf(row.id); as d) {
+                  <button type="button" class="app-badge-btn" [attr.aria-label]="'Open the diagnosis of ' + label(row)" (click)="openDiagnosis(row)">
+                    <app-diagnosis-badge [level]="d.level" />
+                  </button>
+                } @else {
+                  <span class="app-badge app-badge--neutral">—</span>
+                }
+              }
               @case ('queen_year') { {{ row.queen?.year ?? '—' }} }
               @default { {{ row[col.key] ?? '—' }} }
             }
@@ -85,6 +94,13 @@
             @if (selectedApiaryId() === 0) {
               <td>{{ apiaryName(row.apiaryId) }}</td>
             }
+            <td>
+              @if (diagnosisOf(row.id); as d) {
+                <app-diagnosis-badge [level]="d.level" />
+              } @else {
+                <span class="app-badge app-badge--neutral">—</span>
+              }
+            </td>
             <td>
               <input class="app-input app-input--sm" type="number" min="2000" appNoNegative [(ngModel)]="editForm.queen_year"
                      name="edit_qy" placeholder="e.g. 2023" aria-label="Queen year" />

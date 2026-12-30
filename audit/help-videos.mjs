@@ -9,6 +9,7 @@
      node help-videos.mjs --only=feeding,harvest
      node help-videos.mjs --explore       no recording: a screenshot and the buttons of every page
      node help-videos.mjs --silent        captions only, also where a caption has no voice yet
+     node help-videos.mjs --draft         spoken where a caption has a voice, caption only where it has none yet
    Every caption is also spoken: its sentence is looked up in help-voice/lines/ (see
    help-voice.mjs, which says what is missing and cuts a spoken take into sentences).
    A scene with an unspoken caption is not recorded unless --silent is given.
@@ -97,6 +98,8 @@ async function open(browser, scene) {
         const wrapped = res && res.status;
         return await req.respond({ status: wrapped ? res.status : 200, headers: CORS, body: (wrapped ? res.body : res) == null ? '' : JSON.stringify(wrapped ? res.body : res) });
       }
+      // The apiary form asks OpenStreetMap what the pressed spot is called: one fixed place, so the film does not depend on the network.
+      if (url.startsWith('https://nominatim.openstreetmap.org/reverse')) return await req.respond({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify({ address: { town: 'Thebes', country: 'Greece' } }) });
       if (url === BASE + '/cdn-cgi/trace') return await req.respond({ status: 200, body: 'loc=US\n' });
       if (url.startsWith(BASE) || url.startsWith('data:') || url.startsWith('blob:') || /maps\.googleapis\.com|maps\.gstatic\.com|khms|googleusercontent/.test(url)) return await req.continue();
       return await req.abort();
@@ -330,7 +333,8 @@ async function film(page, dir) {
 }
 
 async function record(browser, id, scene) {
-  if (!args.silent) {
+  // --draft: a film to look at before the new sentences are spoken. What has a voice is spoken, the rest is caption only.
+  if (!args.silent && !args.draft) {
     const unspoken = (await sceneLines(scene)).filter((l) => !voiceFile(l));
     if (unspoken.length) throw new Error(`${unspoken.length} caption(s) have no voice yet (node help-voice.mjs lines), or pass --silent`);
   }

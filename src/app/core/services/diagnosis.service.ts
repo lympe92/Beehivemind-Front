@@ -72,6 +72,13 @@ export class DiagnosisService {
     );
   }
 
+  /** The current diagnosis of every hive of the team that has one — the Status column on Beehives. */
+  getBeehives(): Observable<ApiResponse<DiagnosisSummary[]>> {
+    return this.request.getRequest<SummaryPayload[]>('diagnosis/beehives').pipe(
+      map(res => ({ ...res, data: (res.data ?? []).map(summaryFromApi) }))
+    );
+  }
+
   /** A summary per inspection of the last year, in the given filter (0 = all). */
   getRecordSummaries(apiaryId = 0, beehiveId = 0): Observable<ApiResponse<DiagnosisSummary[]>> {
     const params = new URLSearchParams();

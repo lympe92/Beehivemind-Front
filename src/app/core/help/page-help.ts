@@ -136,6 +136,7 @@ export const PAGE_HELP = page({
     about: 'Every hive, by apiary. A hive has a number, not a name; the number is its own across all your apiaries, and new hives take the next ones.',
     video: tour('beehives', 'Adding hives, the QR code, and deleting a hive'),
     actions: [
+      { label: 'Status', text: 'What the rules made of the hive\'s latest inspection. Press it for the risks, what to do, what to avoid and why. A hive that was never inspected shows a dash.' },
       { label: 'Create', text: 'Choose an apiary in the filter first. Then enter how many hives to add: they are created at once and numbered after the last one.' },
       { label: 'Edit', text: 'Changes the hive\'s number. A number another hive already has, in any apiary, is refused.' },
       { label: 'Move', text: 'Takes the hive, or several hives of the same apiary, to another apiary. Each keeps its number, its queen and everything recorded on it.' },

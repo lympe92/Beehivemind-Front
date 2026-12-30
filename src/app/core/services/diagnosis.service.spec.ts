@@ -20,6 +20,18 @@ describe('DiagnosisService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads every hive\'s current diagnosis from one list', () => {
+    let result: { beehiveId: number; level: string }[] = [];
+    service.getBeehives().subscribe(res => (result = res.data));
+
+    http.expectOne(environment.apiUrl + 'diagnosis/beehives').flush({
+      success: true, code: 200, message: 'OK',
+      data: [{ id: 7, record_id: 504, date: '2026-08-27', level: 'watch', is_current: true, mode: 'normal', beehive: { id: 14, number: 3, apiary_id: 1 }, apiary: { id: 1, name: 'North Field' }, top_risks: [], risk_count: 0, action_count: 0, first_action: null, evaluated_at: '2026-09-06T08:00:00Z' }],
+    });
+
+    expect(result.map(d => [d.beehiveId, d.level])).toEqual([[14, 'watch']]);
+  });
+
   it('maps a summary to the app shape', () => {
     let result: unknown;
     service.getAttention().subscribe(res => (result = res.data));
