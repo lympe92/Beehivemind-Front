@@ -62,7 +62,7 @@ export const HELP_VIDEO_SECONDS: Record<string, number> = {
   welcome: 68,
   'tutorial-apiary': 45, 'tutorial-feeding': 38, 'tutorial-treatments': 47, 'tutorial-inspection': 54,
   'tutorial-harvest': 35, 'tutorial-costs': 42, 'tutorial-around': 48,
-  dashboard: 106, todoList: 23, calendar: 39, apiaries: 59, apiaryCards: 29, apiaryMap: 28, apiaryView: 37,
+  dashboard: 106, todoList: 23, calendar: 43, apiaries: 59, apiaryCards: 29, apiaryMap: 28, apiaryView: 37,
   beehives: 52, treatments: 47, treatmentSessions: 40, inspections: 60, feeding: 41, harvest: 51,
   financial: 50, profile: 39,
 };

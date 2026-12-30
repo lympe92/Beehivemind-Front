@@ -1,3 +1,4 @@
+import { Apiary } from '../../../core/models/apiary.model';
 import { Beehive } from '../../../core/models/beehive.model';
 import { Feeding } from '../../../core/models/feeding.model';
 import { Harvest } from '../../../core/models/harvest.model';
@@ -9,7 +10,8 @@ import { CALENDAR_KINDS, CalendarKind, calendarEvents } from './calendar-events'
 const all = new Set<CalendarKind>(CALENDAR_KINDS.map(k => k.key));
 
 const src = {
-  beehives:    [{ id: 11, number: 4 }] as Beehive[],
+  apiaries:    [{ id: 1, name: 'North Field' }] as Apiary[],
+  beehives:    [{ id: 11, number: 4, apiaryId: 1 }, { id: 12, number: 5, apiaryId: 1 }, { id: 21, number: 9, apiaryId: 2 }] as Beehive[],
   inspections: [{ id: 1, date: '2026-09-05', beehiveId: 11 }] as Inspection[],
   feedings:    [{ id: 1, date: '2026-09-06', beehiveId: 11 }] as Feeding[],
   harvests:    [{ id: 1, date: '2026-07-18', beehiveId: 99 }] as Harvest[],
@@ -43,6 +45,23 @@ describe('calendarEvents', () => {
     expect(doses[1]).toMatchObject({ title: 'Formic strips', date: '2026-08-24' });
     expect(doses[2]).toMatchObject({ title: 'Formic strips (planned)', label: 'Treatment, planned', date: '2027-01-10' });
     expect(doses[2].meta).toEqual({ kind: 'treatment', id: 900 });
+  });
+
+  it('makes one entry of the records of one kind, one day and one apiary', () => {
+    const feedings = [
+      { id: 1, date: '2026-09-06', beehiveId: 11 },
+      { id: 2, date: '2026-09-06', beehiveId: 12 },
+      { id: 3, date: '2026-09-06', beehiveId: 21 },
+      { id: 4, date: '2026-09-07', beehiveId: 12 },
+    ] as Feeding[];
+    const events = calendarEvents({ ...src, feedings }, new Set<CalendarKind>(['feeding']));
+
+    expect(events.map(e => [e.id, e.title])).toEqual([
+      ['feeding-2026-09-06-a1', 'North Field · 2 hives'],
+      ['feeding-3', 'Beehive 9'],
+      ['feeding-4', 'Beehive 5'],
+    ]);
+    expect(events[0]).toMatchObject({ label: 'Feeding', date: '2026-09-06', color: 'green' });
   });
 
   it('shows only the kinds that are ticked', () => {

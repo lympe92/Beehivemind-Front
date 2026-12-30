@@ -74,7 +74,7 @@ export const PAGE_HELP = page({
 
   calendar: {
     title: 'Calendar',
-    about: 'Your inspections, feedings, harvests and treatment doses on their days, each kind in its own colour. A dose still to come is there too, on the day it is due.',
+    about: 'Your inspections, feedings, harvests and treatment doses on their days, each kind in its own colour. A dose still to come is there too, on the day it is due. Several hives of one apiary recorded on the same day show as one entry with the apiary\'s name.',
     video: tour('calendar', 'Moving through the calendar'),
     actions: [
       { label: 'Month, Week, Day', text: 'Changes how much time is on screen.' },
