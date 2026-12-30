@@ -93,6 +93,16 @@ export class AiChatService {
       .pipe(map(res => !!res.data?.enabled));
   }
 
+  /**
+   * Tells the API the assistant was opened, so it wakes the model: on a
+   * serverless GPU the first answer otherwise waits a minute or more for a
+   * worker to start. Answers at once; a failure is silent, the question that
+   * follows will say what is wrong if anything is.
+   */
+  warm(): Observable<unknown> {
+    return this.request.postRequest('ai/warm', {}, { context: inlineErrors() });
+  }
+
   getQuota(): Observable<ChatQuota> {
     return this.request
       .getRequest<QuotaPayload>('ai/quota')
