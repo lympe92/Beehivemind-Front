@@ -68,4 +68,5 @@ export interface QuotaExceededError {
 
 /** How long the client keeps polling a reply before giving up. */
 export const REPLY_POLL_INTERVAL_MS = 2500;
-export const REPLY_POLL_TIMEOUT_MS = 3 * 60 * 1000;
+// The API's job may wait seven minutes for a GPU that was off to start; the page waits a little longer.
+export const REPLY_POLL_TIMEOUT_MS = 8 * 60 * 1000;

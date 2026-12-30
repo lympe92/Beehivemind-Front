@@ -16,7 +16,7 @@
       @if (activeConversation(); as conv) {
         <span card-header-end class="ai-chat__meta">{{ conv.title }} · started {{ conv.createdAt | date:'d MMM yyyy' }}</span>
       } @else {
-        <span card-header-end class="ai-chat__meta">General beekeeping questions · answers take up to a minute</span>
+        <span card-header-end class="ai-chat__meta">General beekeeping questions · the first answer can take a few minutes</span>
       }
 
       <div class="app-chat">
@@ -70,7 +70,7 @@
             <div class="app-msg app-msg--assistant" aria-live="polite">
               <div class="app-msg__bubble ai-chat__thinking">
                 <span class="ai-chat__dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                Thinking… replies take up to a minute.
+                Thinking… the first answer after a quiet spell can take a few minutes while Aristaeus wakes up. The next ones come in seconds.
               </div>
             </div>
           }
