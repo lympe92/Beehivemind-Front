@@ -196,7 +196,7 @@ export const TUTORIALS: readonly TutorialDef[] = [
       {
         id: 'inspection.diagnosis',
         title: 'Open its diagnosis',
-        text: 'The inspection is read by rules the moment it is saved. The Status badge on its row opens the reading: the risks, what to do, what to avoid and why.',
+        text: 'The inspection is read by rules the moment it is saved. "Diagnosis" on its row opens the reading: the risks, what to do, what to avoid and why.',
         short: 'The inspection is read by rules the moment it is saved.',
         button: 'Open the diagnosis',
         link: { path: '/user/inspections', queryParams: { diagnosis: 'latest' } },
@@ -305,10 +305,10 @@ export const TUTORIALS: readonly TutorialDef[] = [
       },
       {
         id: 'around.assistant',
-        title: 'Ask the assistant',
+        title: 'Ask Aristaeus',
         text: 'It explains a diagnosis with that hive’s data in front of it, and never produces one.',
         short: 'It explains a diagnosis with that hive’s data in front of it, and never produces one.',
-        button: 'Open the assistant',
+        button: 'Open Aristaeus',
         link: { path: '/user/ai-chat' },
         done: () => false,
         optional: true,

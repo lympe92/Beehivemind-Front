@@ -18,8 +18,11 @@ The first card, above the charts: **every** hive whose current diagnosis is
 serious (`survival` or `attention`) — all of them, not a top few. Fetched once
 from `GET diagnosis/attention` (`DiagnosisService`) into `allAttention`; the
 `attention` computed narrows it by the same apiary/beehive filter as the charts.
-Each row is an `.app-tile.app-tile--action` button (repo helper in
-`_app-page.scss`) that opens `DiagnosisModalComponent` with `{ beehiveId }`.
+Each row is an `.app-tile.app-tile--split` (repo helper in `_app-page.scss`):
+the reading, and at its end a **Diagnosis** button that opens
+`DiagnosisModalComponent` with `{ beehiveId }` (brief
+`DIAGNOSIS-BUTTON-2026-12-30`: the tile itself used to be the button, and
+nothing said so).
 Empty state: "Nothing serious in the latest inspections."
 
 ## Patterns / gotchas

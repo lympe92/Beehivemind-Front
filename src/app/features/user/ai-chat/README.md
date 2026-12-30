@@ -7,10 +7,10 @@ A general beekeeping assistant on the API's local Ollama model. Connects to the 
 | URL | Behaviour |
 |-----|-----------|
 | `/user/ai-chat` | Start a new conversation |
-| `/user/ai-chat?beehive=12` | Start one about hive 12 (the diagnosis dialog's "Ask the assistant") |
+| `/user/ai-chat?beehive=12` | Start one about hive 12 (the diagnosis dialog's "Ask Aristaeus") |
 | `/user/ai-chat/:id` | Load an existing conversation |
 
-The sidebar nav entry "AI Assistant" links to `/user/ai-chat`.
+The sidebar nav entry "Aristaeus" links to `/user/ai-chat`.
 
 ## Files
 

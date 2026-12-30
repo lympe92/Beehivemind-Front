@@ -53,7 +53,7 @@ export const PAGE_HELP = page({
     about: 'The page to open each day. It lists the hives that need you and charts what your inspections recorded over time.',
     video: tour('dashboard', 'The hives that need you, the filter and the charts'),
     actions: [
-      { label: 'Hives needing attention', text: 'Every hive whose latest diagnosis is serious. Press one for its risks, what to do, what to avoid and why.' },
+      { label: 'Hives needing attention', text: 'Every hive whose latest diagnosis is serious. "Diagnosis" opens its risks, what to do, what to avoid and why.' },
       { label: 'Filter', text: 'Apiary, then hive. The list and every chart follow it; with nothing chosen they show the whole account.' },
       { label: 'Charts', text: 'Drawn from your inspections. A chart with nothing recorded yet stays empty.' },
     ],
@@ -136,7 +136,8 @@ export const PAGE_HELP = page({
     about: 'Every hive, by apiary. A hive has a number, not a name; the number is its own across all your apiaries, and new hives take the next ones.',
     video: tour('beehives', 'Adding hives, the QR code, and deleting a hive'),
     actions: [
-      { label: 'Status', text: 'What the rules made of the hive\'s latest inspection. Press it for the risks, what to do, what to avoid and why. A hive that was never inspected shows a dash.' },
+      { label: 'Status', text: 'What the rules made of the hive\'s latest inspection. A hive that was never inspected shows a dash.' },
+      { label: 'Diagnosis', text: 'Opens that reading in full: the risks, what to do, what to avoid and why. Only a hive that was inspected has the button.' },
       { label: 'Create', text: 'Choose an apiary in the filter first. Then enter how many hives to add: they are created at once and numbered after the last one.' },
       { label: 'Edit', text: 'Changes the hive\'s number. A number another hive already has, in any apiary, is refused.' },
       { label: 'Move', text: 'Takes the hive, or several hives of the same apiary, to another apiary. Each keeps its number, its queen and everything recorded on it.' },
@@ -177,7 +178,8 @@ export const PAGE_HELP = page({
     video: tour('inspections', 'Recording an inspection and reading its diagnosis'),
     actions: [
       { label: '+ Add Record', text: 'One hive, one date: frames, population, pollen, honey, eggs, closed brood, the queen and any sign of disease. Queenright starts on: it says the colony has a laying queen, whether or not you saw her; switch it off for a queenless hive. A hive takes one inspection per day.' },
-      { label: 'Status', text: 'The badge on each row is the diagnosis. Press it for the risks, what to do, what to avoid and why.' },
+      { label: 'Status', text: 'The badge on each row is what the rules made of that inspection.' },
+      { label: 'Diagnosis', text: 'Opens that reading in full: the risks, what to do, what to avoid and why.' },
       { label: 'Edit', text: 'Corrects a reading. The hive itself cannot be changed; the diagnosis is read again.' },
       { label: 'Delete', text: 'Removes the inspection and its diagnosis. It cannot be undone.', danger: true },
       { label: 'Filter', text: 'Apiary, then hive. The table and the export both follow it.' },

@@ -99,28 +99,26 @@
   outline-offset: 2px;
 }
 
-/* A tile that opens something (a hive on the dashboard's attention list): a
-   button with the tile's own chrome, text left like any tile, a hover ground
-   and the ink focus ring. Stacked ones keep the list's rhythm. */
-.app-tile--action {
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  appearance: none;
+/* A tile with one button at its end (a hive on the dashboard's attention
+   list and its Diagnosis button): the reading takes the room, the button
+   keeps its size, and on a phone it drops under the reading. Stacked ones
+   keep the list's rhythm. */
+.app-tile--split {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
 }
 
-.app-tile--action:hover {
-  background: var(--app-bg-hover);
+.app-tile--split .app-tile__main {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.app-tile--action:focus-visible {
-  outline: 2px solid var(--app-text-primary);
-  outline-offset: 2px;
-}
-
-.app-tile--action + .app-tile--action {
+.app-tile--split + .app-tile--split {
   margin-top: 10px;
 }
 

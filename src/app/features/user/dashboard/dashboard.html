@@ -27,7 +27,9 @@
     } @else {
       <div class="app-list">
         @for (d of attention(); track d.id) {
-          <button type="button" class="app-tile app-tile--action" [attr.aria-label]="'Open the diagnosis of ' + hiveLabel(d)" (click)="openDiagnosis(d)">
+          <!-- The tile is a reading; its Diagnosis button opens it (brief DIAGNOSIS-BUTTON-2026-12-30). -->
+          <div class="app-tile app-tile--split">
+            <div class="app-tile__main">
             <div class="app-tile__header">
               <div class="app-tile__title">
                 <span class="app-tile__name">{{ hiveLabel(d) }}</span>
@@ -45,7 +47,9 @@
             @if (d.firstAction) {
               <p class="app-tile__notes">First step: {{ d.firstAction }}</p>
             }
-          </button>
+            </div>
+            <button type="button" class="app-btn app-btn--primary" [attr.aria-label]="'Open the diagnosis of ' + hiveLabel(d)" (click)="openDiagnosis(d)">Diagnosis</button>
+          </div>
         }
       </div>
     }

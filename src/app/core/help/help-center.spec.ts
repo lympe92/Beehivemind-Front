@@ -40,7 +40,7 @@ describe('the help center', () => {
 
     // The assistant's optional row is not a step of the article.
     const around = helpArticle('tutorial-around')!.blocks.find(b => b.kind === 'steps');
-    expect(around?.kind === 'steps' && around.steps.some(s => s.title === 'Ask the assistant')).toBe(false);
+    expect(around?.kind === 'steps' && around.steps.some(s => s.title === 'Ask Aristaeus')).toBe(false);
 
     const inspections = helpArticle('inspections')!;
     expect(inspections.lead).toBe(PAGE_HELP.inspections.about);

@@ -32,36 +32,56 @@ async function filterAndExport(v) {
   await v.wait(2800);
 }
 
-/* What the assistant answered when it was asked this about a hive with the same diagnosis (the API's own
-   model on the owner's machine, 2026-12-30, word for word): the film shows a real reply, not a written one. */
-const ASKED = 'What should I do first for this hive?';
-const ANSWERED = `According to the app's diagnosis, the first action is to provide emergency fondant feeding. This is because the hive has critically low food stores, which can be life-threatening for the colony during the winter.
+/* Beehive 14 of the films is a hive that exists (see mocks.mjs): the three answers below are what the API's own
+   model gave about it on the owner's machine (2026-12-30), word for word. */
+/** The day the questions are asked in the film. */
+const ASKED_ON = '2026-11-12';
+const TALK = [
+  { asks: 'What should I do first for this hive?', answer: `According to the app's diagnosis, the first action is to apply a Nosema treatment. This is because Nosema infection is a medium-risk issue, and treating it promptly is crucial to prevent further damage to the colony.
 
-The app's recommended actions, in order, are:
+Here are the app's recommended actions, in order, as stated:
 
-1. Emergency fondant feeding
-2. Insulate hive for winter
-3. Minimize hive disturbance
-4. Schedule follow-up inspection in 3 days
+1. Apply Nosema treatment
+2. Consult experienced beekeeper or veterinarian
+3. Replace old/dark combs
+4. Schedule follow-up inspection in 7 days
+5. Insulate hive for winter
+6. Pollen substitute feeding
+7. Reduce hive entrance
+8. Sugar syrup feeding
 
-The app advises against sugar syrup feeding, which is not suitable for cold weather.`;
+As for why Nosema treatment is the first priority, it's because the infection can weaken the colony and reduce its chances of survival over winter. Treating it now will help to mitigate this risk.
+
+My view is that applying a Nosema treatment as soon as possible is essential to give the colony the best chance of recovery.`, shows: 'Apply Nosema treatment' },
+  { asks: 'Is it good practice to renew the queen now?', answer: `The app's diagnosis is status survival, colony mode survival, and the queen is from 2025, which means she is a bit old. However, there is no indication that the queen is failing or that the colony is raising its own queen. In fact, the latest inspection shows that the queenright status is "yes", which means the colony is queenright and the queen is present.
+
+Renewing the queen now might not be necessary, especially considering the colony's current status and the risks listed by the app (Nosema infection, Colony collapse, Colony starvation, and Winter colony loss). The priority should be to address the Nosema infection and ensure the colony's survival over winter.
+
+If you do decide to renew the queen, it's essential to do so after the Nosema treatment has taken effect and the colony's population has stabilized.`, shows: 'Renewing the queen now' },
+  { asks: 'Is it good practice to leave this colony with the 1 frame of honey, without any other support?', answer: `No, it's not good practice to leave the colony with only 1 frame of honey, especially considering the colony's current status and the risks listed by the app (Colony starvation and Winter colony loss). The app's recommended actions include feeding sugar syrup, which is a critical step to ensure the colony's survival over winter.
+
+According to the app's diagnosis, the colony needs 15-20 kg of honey to survive winter, which is equivalent to 8-10 full frames. With only 1 frame of honey, the colony is at high risk of starvation. Feeding sugar syrup immediately, as recommended by the app, will help to supplement the colony's energy reserves and support its survival over winter.`, shows: '15-20 kg' },
+];
 
 export const SCENES = {
   dashboard: {
     path: '/user/dashboard',
-    account({ list }) {
-      // The reply the page will fetch once its question is sent.
-      Object.assign(list('ai/messages/10'), { id: 10, conversation_id: 3, content: ANSWERED });
-    },
     write(method, route, body, list) {
       if (method !== 'POST' || route !== 'ai/chat') return {};
-      const now = new Date().toISOString();
-      // The new conversation is in the list under its question, as the API titles it.
-      list('ai/conversations').unshift({ ...list('ai/conversations')[0], id: 3, title: body.message, beehive_id: body.beehive_id, last_message_at: now, created_at: now });
+      const turn = TALK.findIndex((t) => t.asks === body.message);
+      // Asked two days after the last inspection, not on the day the film was recorded.
+      const now = `${ASKED_ON}T09:3${turn}:00Z`;
+      // The first question starts the conversation: it is in the list under that question, as the API titles it.
+      if (turn === 0) list('ai/conversations').unshift({ ...list('ai/conversations')[0], id: 3, title: body.message, beehive_id: body.beehive_id, last_message_at: now, created_at: now });
+      // The page reads the conversation back once the reply is in: it carries the same day.
+      Object.assign(list('ai/conversations/3'), { last_message_at: now, created_at: `${ASKED_ON}T09:30:00Z` });
+      const reply = { id: 10 + turn * 2, conversation_id: 3, role: 'assistant', status: 'pending', content: '', error: null, user_feedback: null, created_at: now };
+      // The reply the page will fetch for this question.
+      Object.assign(list(`ai/messages/${reply.id}`), reply, { status: 'done', content: TALK[turn].answer });
       return {
         conversation_id: 3,
-        message: { id: 9, conversation_id: 3, role: 'user', status: 'done', content: body.message, error: null, user_feedback: null, created_at: now },
-        reply: { id: 10, conversation_id: 3, role: 'assistant', status: 'pending', content: '', error: null, user_feedback: null, created_at: now },
+        message: { id: 9 + turn * 2, conversation_id: 3, role: 'user', status: 'done', content: body.message, error: null, user_feedback: null, created_at: now },
+        reply,
         quota: list('ai/quota'),
       };
     },
@@ -70,22 +90,50 @@ export const SCENES = {
       await v.say('"Hives needing attention" lists every hive with a serious diagnosis.');
       await v.point('[aria-label="Open the diagnosis of Beehive 14"]');
       await v.wait(2800);
-      await v.say('Press one for its risks, what to do, what to avoid and why.');
+      // The hive first: the viewer has to know which colony is asked about, and what time of year it is.
+      await v.go('/user/inspections');
+      await v.choose('app-filter-bar select', 'Kalamos North');
+      await v.choose(await v.el('app-filter-bar select', undefined, { nth: 1 }), '14');
+      await v.wait(900);
+      await v.say('Take Beehive 14. It was inspected in September, October and November, and every visit found fewer bees and less honey.');
+      await v.point(await row(v, 'Sep 5'));
+      await v.wait(1500);
+      await v.point(await row(v, 'Oct 10'));
+      await v.wait(1500);
+      await v.point(await row(v, 'Nov 10'));
+      await v.wait(2600);
+      // Back on the dashboard, its own button opens the reading.
+      await v.go('/user/dashboard');
+      await v.say('"Diagnosis" opens the risks, what to do, what to avoid and why.');
       await v.click('[aria-label="Open the diagnosis of Beehive 14"]');
       await v.wait(5200);
-      await v.say('"Ask the assistant" opens a chat about this hive, with its readings and this diagnosis in front of it.');
-      await v.point(await dialogButton(v, 'Ask the assistant'));
+      await v.say('"Ask Aristaeus" opens a chat about this hive, with its readings and this diagnosis in front of it.');
+      await v.point(await dialogButton(v, 'Ask Aristaeus'));
       await v.wait(3600);
-      await v.click(await dialogButton(v, 'Ask the assistant'));
+      await v.click(await dialogButton(v, 'Ask Aristaeus'));
       await v.el('textarea[aria-label="Message"]');
       await v.wait(1400);
+      // Each question is typed and sent; the wait for the reply is cut from the film (owner, 2026-12-30).
+      const ask = async ({ asks, shows }) => {
+        await v.type('textarea[aria-label="Message"]', asks);
+        await v.click(await v.el('button', 'Send'));
+        await v.wait(450);
+        const reply = await v.cut(() => v.el('.app-msg--assistant', shows, { has: true, timeout: 15000 }));
+        // The page keeps its place when a reply lands; the film brings the whole reply into view.
+        await reply.evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'smooth' }));
+        await v.wait(1100);
+      };
       await v.say('Ask what you want to know about the hive, in your own words.');
-      await v.type('textarea[aria-label="Message"]', ASKED);
-      await v.click(await v.el('button', 'Send'));
-      await v.el('.app-msg--assistant', 'fondant', { has: true, timeout: 15000 });
-      await v.wait(1200);
+      await ask(TALK[0]);
       await v.say('The answer explains the diagnosis and what to do first. It does not replace it.');
-      await v.wait(6200);
+      await v.wait(7000);
+      await v.say('Then ask what a beekeeper would ask next: is it a good idea to change the queen now?');
+      await ask(TALK[1]);
+      await v.wait(8500);
+      await v.say('Or whether the colony can be left as it is, with one frame of honey.');
+      await ask(TALK[2]);
+      await v.say('Each answer comes from this hive\u2019s own inspections and its diagnosis.');
+      await v.wait(8500);
       await v.go('/user/dashboard');
       await v.say('The filter narrows the list and every chart to one apiary, then one hive.');
       await v.choose('app-filter-bar select', 'Kalamos North');
@@ -269,7 +317,7 @@ export const SCENES = {
       await v.type('#bh-count', '2');
       await v.click(await v.el('button', 'Create'));
       await v.wait(3600);
-      await v.say('Status is what the rules made of the hive\'s latest inspection. Press it for the full reading.');
+      await v.say('Status is what the rules made of the hive\'s latest inspection. "Diagnosis" opens the full reading.');
       await v.click(await v.named('Open the diagnosis of Beehive 14'));
       await v.wait(4600);
       await v.click(await dialogButton(v, 'Close'));
@@ -405,7 +453,7 @@ export const SCENES = {
       await v.say('Save. Each inspection is read by rules at once, and that reading is its Status.');
       await v.click(await dialogButton(v, 'Save'));
       await v.wait(3800);
-      await v.say('Press a Status badge for the risks, what to do, what to avoid and why.');
+      await v.say('"Diagnosis" opens the risks, what to do, what to avoid and why.');
       await v.click(await v.inside(await row(v, 'Survival'), 'button', 'Open the diagnosis of this inspection'));
       await v.wait(5200);
       await v.click(await dialogButton(v, 'Close'));
@@ -804,7 +852,7 @@ Object.assign(SCENES, {
       await v.wait(800);
       await v.click(await dialogButton(v, 'Save'));
       await v.wait(2600);
-      await v.say('The inspection is read by rules the moment it is saved. Its Status badge opens the reading.');
+      await v.say('The inspection is read by rules the moment it is saved. "Diagnosis" on its row opens the reading.');
       await v.point(await v.named('Open the diagnosis of this inspection'));
       await v.wait(3400);
       await v.click(await guide(v, 'Open the diagnosis'));

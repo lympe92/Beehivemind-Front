@@ -13,7 +13,7 @@ import {
   REPLY_POLL_TIMEOUT_MS,
 } from '../../core/models/ai-chat.model';
 
-const GAVE_UP = 'The assistant is taking too long. Your message was saved — check back in a moment.';
+const GAVE_UP = 'Aristaeus is taking too long. Your message was saved — check back in a moment.';
 
 @Injectable()
 export class AiChatEffects {
@@ -137,7 +137,7 @@ export class AiChatEffects {
           map((reply: AiMessage | null) => {
             if (reply && reply.status === 'done') return AiChatActions.replyReceived({ reply });
             if (reply && reply.status === 'failed') {
-              return AiChatActions.replyFailed({ replyId, error: reply.error ?? 'The assistant could not answer.' });
+              return AiChatActions.replyFailed({ replyId, error: reply.error ?? 'Aristaeus could not answer.' });
             }
             if (Date.now() > deadline) return AiChatActions.replyFailed({ replyId, error: GAVE_UP });
             return null;

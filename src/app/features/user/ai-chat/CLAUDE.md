@@ -41,4 +41,4 @@ diagnosis in front of the model for that conversation.
 - `visibleMessages` filters to `user`/`assistant` with status `done`: pending is the thinking row, failed is not shown (an empty bubble said nothing after a reload; the callout already did at the time). Send disabled when empty, > 4000 chars, sending, or the allowance is spent.
 
 ## Related
-[Root](../../../../../CLAUDE.md) · `store/ai-chat/` · Diagnosis dialog's **Ask the assistant** (`shared/components/ui/modal/diagnosis-modal/`) · Admin: [AI Responses](../../admin/ai-responses/CLAUDE.md).
+[Root](../../../../../CLAUDE.md) · `store/ai-chat/` · Diagnosis dialog's **Ask Aristaeus** (`shared/components/ui/modal/diagnosis-modal/`) · Admin: [AI Responses](../../admin/ai-responses/CLAUDE.md).

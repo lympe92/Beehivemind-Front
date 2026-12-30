@@ -48,7 +48,7 @@ export class DiagnosisModalComponent implements OnInit {
   private service   = inject(DiagnosisService);
   private toast     = inject(ToastService);
   readonly data     = inject<DiagnosisModalData>(MODAL_DATA);
-  /** "Ask the assistant" only where the API takes messages. */
+  /** "Ask Aristaeus" only where the API takes messages. */
   readonly assistant = inject(AiAssistantStatusService);
 
   private beehives = this.store.selectSignal(selectAllBeehives);

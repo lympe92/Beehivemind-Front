@@ -134,7 +134,7 @@ async function director(page, scene = {}) {
   });
 
   /** What was said and when, in ms from the first frame: the sound track is laid from it. */
-  const track = { lines: [], busyUntil: 0 };
+  const track = { lines: [], busyUntil: 0, cuts: [] };
   const v = {
     page,
     track,
@@ -145,7 +145,8 @@ async function director(page, scene = {}) {
       // A caption waits for the sentence before it to end: one voice, never two at once.
       const left = track.busyUntil - performance.now();
       if (left > 0) await sleep(left);
-      await page.evaluate((t, up, aside) => window.__vid.say(t, up, aside), text, top, aside || scene.captions === 'aside');
+      // The sentence is spoken, not written on the picture: YouTube carries the subtitles (owner, 2026-12-30). `--captions` draws the bar as before.
+      await page.evaluate((t, up, aside) => window.__vid.say(t, up, aside), args.captions ? text : '', top, aside || scene.captions === 'aside');
       const file = text && !args.silent ? voiceFile(voice ?? spoken(text)) : null;
       if (file) {
         const now = performance.now();
@@ -195,6 +196,16 @@ async function director(page, scene = {}) {
       await page.mouse.up();
       await sleep(350);
       await page.evaluate(() => window.__vid.raise());
+    },
+    /** Takes what happens during `wait()` out of the film: a reply that is waited for appears at once. Never while a sentence is spoken. */
+    async cut(wait) {
+      const left = track.busyUntil - performance.now();
+      if (left > 0) await sleep(left);
+      const from = Date.now() / 1000;
+      const result = await wait();
+      await sleep(120);
+      track.cuts.push({ from, to: Date.now() / 1000 });
+      return result;
     },
     async type(target, text) {
       await v.click(target);
@@ -319,15 +330,22 @@ async function film(page, dir) {
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
   return {
-    async stop() {
+    async stop(cuts = []) {
       await cdp.send('Page.stopScreencast').catch(() => {});
       const end = Date.now() / 1000;
       await cdp.detach().catch(() => {});
       if (frames.length < 2) throw new Error('the screencast sent no frames');
-      const list = frames.map((f, i) => `file '${f.file.replace(/\\/g, '/')}'\nduration ${Math.max(0.001, (frames[i + 1]?.time ?? end) - f.time).toFixed(4)}`).join('\n');
+      // A cut span leaves the film: of the frames painted during it only the last is kept, at the moment the
+      // span began, and everything after it moves earlier by the span's length.
+      const at = (t) => t - cuts.reduce((gone, c) => gone + Math.max(0, Math.min(t, c.to) - c.from), 0);
+      const inside = (t) => cuts.findIndex((c) => t > c.from && t <= c.to);
+      const kept = frames.filter((f, i) => inside(f.time) < 0 || inside(frames[i + 1]?.time ?? Infinity) !== inside(f.time));
+      frames.length = 0;
+      frames.push(...kept.map((f) => ({ file: f.file, time: at(f.time) })));
+      const list = frames.map((f, i) => `file '${f.file.replace(/\\/g, '/')}'\nduration ${Math.max(0.001, (frames[i + 1]?.time ?? at(end)) - f.time).toFixed(4)}`).join('\n');
       const file = path.join(dir, 'frames.txt');
       writeFileSync(file, `${list}\nfile '${frames.at(-1).file.replace(/\\/g, '/')}'\n`);
-      return { list: file, start: frames[0].time };
+      return { list: file, start: frames[0].time, at };
     },
   };
 }
@@ -346,14 +364,14 @@ async function record(browser, id, scene) {
   let taken;
   try {
     let timer;
-    await Promise.race([scene.run(v), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the scene ran over two minutes')), 150000); })]).finally(() => clearTimeout(timer));
+    await Promise.race([scene.run(v), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the scene ran over three and a half minutes')), 210000); })]).finally(() => clearTimeout(timer));
     await v.say('');
     await sleep(700);
   } catch (e) {
     if (args.debug) await page.screenshot({ path: path.join(TMP, `${id}-fail.png`) }).catch(() => {});
     throw e;
   } finally {
-    taken = await rec.stop().catch((e) => e);
+    taken = await rec.stop(v.track.cuts).catch((e) => e);
     await page.close();
   }
   if (taken instanceof Error) throw taken;
@@ -363,7 +381,7 @@ async function record(browser, id, scene) {
   const said = v.track.lines;
   if (said.length) {
     // Each sentence starts just after its caption appeared.
-    const delayed = said.map((l, i) => `[${i + 1}:a]adelay=${Math.max(0, Math.round((l.shown - taken.start) * 1000) + 150)}:all=1[a${i}]`).join(';');
+    const delayed = said.map((l, i) => `[${i + 1}:a]adelay=${Math.max(0, Math.round((taken.at(l.shown) - taken.start) * 1000) + 150)}:all=1[a${i}]`).join(';');
     const mix = `${delayed};${said.map((_, i) => `[a${i}]`).join('')}amix=inputs=${said.length}:normalize=0:dropout_transition=0[a]`;
     execFileSync('ffmpeg', ['-y', '-v', 'error', ...picture, ...said.flatMap((l) => ['-i', l.file]), '-filter_complex', mix, '-map', '0:v', '-map', '[a]', ...video, '-c:a', 'aac', '-b:a', '64k', '-ac', '1', mp4]);
   } else {
@@ -386,7 +404,7 @@ try {
     // A scene that saves something changes the mock's lists, so each one is recorded by a process of its own.
     if (!args.explore && !args.child) {
       const flags = process.argv.slice(2).filter((a) => !a.startsWith('--only'));
-      const child = () => execFileSync(process.execPath, [fileURLToPath(import.meta.url), `--only=${id}`, '--child', ...flags], { stdio: 'inherit', timeout: 200000 });
+      const child = () => execFileSync(process.execPath, [fileURLToPath(import.meta.url), `--only=${id}`, '--child', ...flags], { stdio: 'inherit', timeout: 280000 });
       try { child(); } catch {
         // Headless Chrome now and then stops sending frames; a second take is the cure.
         console.log(`     ${id}: second take`);

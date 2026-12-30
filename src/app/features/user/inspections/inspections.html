@@ -55,10 +55,9 @@
             @case ('beehiveId') { <span class="dt__nowrap">{{ beehiveName(row.beehiveId) }}</span> }
             @case ('date') { <span class="dt__nowrap">{{ row.date | date:'mediumDate' }}</span> }
             @case ('diagnosis') {
+              <!-- A reading only: the row's Diagnosis button opens it (brief DIAGNOSIS-BUTTON-2026-12-30). -->
               @if (diagnosisOf(row.id); as d) {
-                <button type="button" class="app-badge-btn" [attr.aria-label]="'Open the diagnosis of this inspection'" (click)="openDiagnosis(row)">
-                  <app-diagnosis-badge [level]="d.level" />
-                </button>
+                <app-diagnosis-badge [level]="d.level" />
               } @else {
                 <span class="app-badge app-badge--neutral">—</span>
               }
@@ -87,6 +86,9 @@
         </ng-template>
 
       <ng-template #actionsTpl let-row>
+        @if (diagnosisOf(row.id)) {
+          <button type="button" class="app-btn app-btn--primary app-btn--sm" [attr.aria-label]="'Open the diagnosis of this inspection'" (click)="openDiagnosis(row)">Diagnosis</button>
+        }
         <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="startEdit(row)">Edit</button>
         <button type="button" class="app-btn app-btn--danger app-btn--sm" (click)="deleteRow(row)">Delete</button>
       </ng-template>

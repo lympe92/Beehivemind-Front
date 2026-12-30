@@ -12,7 +12,7 @@
     </app-card>
 
     <!-- Chat -->
-    <app-card title="AI Assistant" class="ai-chat__main">
+    <app-card title="Aristaeus" class="ai-chat__main">
       @if (activeConversation(); as conv) {
         <span card-header-end class="ai-chat__meta">{{ conv.title }} · started {{ conv.createdAt | date:'d MMM yyyy' }}</span>
       } @else {
@@ -26,7 +26,7 @@
           <div class="ai-chat__context">
             <span class="app-badge app-badge--apiary">About {{ label }}</span>
             @if (!activeConversationId()) {
-              <span class="ai-chat__context-note">The assistant sees this hive's latest inspections and its diagnosis.</span>
+              <span class="ai-chat__context-note">Aristaeus sees this hive's latest inspections and its diagnosis.</span>
               <button type="button" class="app-btn app-btn--ghost app-btn--sm" (click)="dropContext()">Ask without it</button>
             }
           </div>
@@ -77,8 +77,8 @@
         </div>
 
         @if (assistant.state() === false) {
-          <app-callout tone="warning" title="The assistant is not available yet">
-            You can read your past conversations. Sending will open when the assistant comes online.
+          <app-callout tone="warning" title="Aristaeus is not available yet">
+            You can read your past conversations. Sending will open when Aristaeus comes online.
           </app-callout>
         } @else if (quotaExceeded()) {
           <app-callout tone="warning" title="You've used your free messages for this month">

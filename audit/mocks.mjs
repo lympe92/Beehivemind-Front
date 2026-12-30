@@ -21,7 +21,11 @@ const INSPECTIONS = [
   { id: 501, beehive_id: 11, date: '2026-08-28', frame_space: 10, population: 7, pollen: 2, honey: 6, opened_brood: 3, closed_brood: 3, varroa: 1, american_foulbrood: 0, european_foulbrood: 0, nosema: 0, queen_exists: 1, queen_cells: 0, queen_year: 2024, added_by: { name: 'Maya Lopez', former: false, at: '2026-08-28' } },
   { id: 502, beehive_id: 12, date: '2026-08-28', frame_space: 10, population: 6, pollen: 2, honey: 5, opened_brood: 2, closed_brood: 3, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 0, queen_exists: 1, queen_cells: 0, queen_year: 2024 },
   { id: 503, beehive_id: 13, date: '2026-08-27', frame_space: 8, population: 4, pollen: 1, honey: 2, opened_brood: 2, closed_brood: 1, varroa: 1, american_foulbrood: 0, european_foulbrood: 1, nosema: 0, queen_exists: 0, queen_cells: 1, queen_year: null },
-  { id: 504, beehive_id: 14, date: '2026-08-27', frame_space: 8, population: 3, pollen: 1, honey: 1, opened_brood: 1, closed_brood: 1, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 1, queen_exists: 1, queen_cells: 0, queen_year: 2025 },
+  /* Beehive 14 is a hive that exists: these three inspections were saved through the API on the owner's machine
+     (account "Daniel Hart", 2026-12-30), and DIAGNOSES / DIAGNOSIS_FULL below are what its rules made of them. */
+  { id: 504, beehive_id: 14, date: '2026-11-10', frame_space: 8, population: 3, pollen: 0, honey: 1, opened_brood: 2, closed_brood: 2, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 1, queen_exists: 1, queen_cells: 0, queen_year: 2025 },
+  { id: 507, beehive_id: 14, date: '2026-10-10', frame_space: 8, population: 5, pollen: 1, honey: 2, opened_brood: 2, closed_brood: 2, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 0, queen_exists: 1, queen_cells: 0, queen_year: 2025 },
+  { id: 508, beehive_id: 14, date: '2026-09-05', frame_space: 10, population: 6, pollen: 2, honey: 4, opened_brood: 2, closed_brood: 2, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 0, queen_exists: 1, queen_cells: 0, queen_year: 2025 },
   { id: 505, beehive_id: 11, date: '2026-09-04', frame_space: 10, population: 7, pollen: 2, honey: 6, opened_brood: 3, closed_brood: 3, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 0, queen_exists: 1, queen_cells: 0, queen_year: 2024 },
   { id: 506, beehive_id: 12, date: '2026-09-08', frame_space: 10, population: 6, pollen: 2, honey: 5, opened_brood: 2, closed_brood: 3, varroa: 0, american_foulbrood: 0, european_foulbrood: 0, nosema: 0, queen_exists: 1, queen_cells: 0, queen_year: 2024 },
 ];
@@ -128,32 +132,48 @@ const TEAM = ROLE === 'editor'
       ],
     };
 
-const DIAGNOSIS_RISK = { code: 'colony_starvation', name_en: 'Colony starvation', severity: 'critical' };
+const risk = (code, name_en, severity, category) => ({ code, name_en, name_el: '', severity, category });
+const action = (code, name_en, category) => ({ code, name_en, name_el: '', urgency: 'within_week', category });
+const HIVE_14 = { beehive: { id: 14, number: 14, apiary_id: 1 }, apiary: { id: 1, name: 'Kalamos North' } };
+const HIVE_14_RISKS = [
+  risk('nosema_infection', 'Nosema infection', 'medium', 'disease'),
+  risk('colony_collapse', 'Colony collapse', 'critical', 'population'),
+  risk('colony_starvation', 'Colony starvation', 'critical', 'starvation'),
+  risk('winter_loss', 'Winter colony loss', 'high', 'seasonal'),
+];
 const DIAGNOSES = [
-  { id: 1, record_id: 504, date: '2026-08-27', beehive: { id: 14, number: 14, apiary_id: 1 }, apiary: { id: 1, name: 'Kalamos North' }, level: 'survival', is_current: true, mode: 'survival', top_risks: [DIAGNOSIS_RISK, { code: 'nosema_spread', name_en: 'Nosema spread', severity: 'high' }], risk_count: 2, action_count: 4, first_action: 'Emergency fondant feeding', evaluated_at: '2026-09-06T08:00:00Z' },
+  { id: 1, record_id: 504, date: '2026-11-10', ...HIVE_14, level: 'survival', is_current: true, mode: 'survival', top_risks: HIVE_14_RISKS.slice(0, 3), risk_count: 4, action_count: 8, first_action: 'Apply Nosema treatment', evaluated_at: '2026-11-10T08:00:00Z' },
   { id: 2, record_id: 503, date: '2026-08-27', beehive: { id: 13, number: 13, apiary_id: 1 }, apiary: { id: 1, name: 'Kalamos North' }, level: 'attention', is_current: true, mode: 'normal', top_risks: [{ code: 'queen_loss', name_en: 'Queen loss', severity: 'high' }], risk_count: 1, action_count: 2, first_action: 'Check for eggs in 3 days', evaluated_at: '2026-09-06T08:00:00Z' },
   { id: 3, record_id: 501, date: '2026-08-28', beehive: { id: 11, number: 11, apiary_id: 1 }, apiary: { id: 1, name: 'Kalamos North' }, level: 'watch', is_current: true, mode: 'normal', top_risks: [{ code: 'varroa_load', name_en: 'Varroa load', severity: 'medium' }], risk_count: 1, action_count: 1, first_action: 'Mite count', evaluated_at: '2026-09-06T08:00:00Z' },
   { id: 4, record_id: 502, date: '2026-08-28', beehive: { id: 12, number: 12, apiary_id: 1 }, apiary: { id: 1, name: 'Kalamos North' }, level: 'ok', is_current: true, mode: 'normal', top_risks: [], risk_count: 0, action_count: 1, first_action: 'Routine inspection', evaluated_at: '2026-09-06T08:00:00Z' },
+  // Beehive 14's two earlier inspections: survival already in October, nothing to say in September.
+  { id: 5, record_id: 507, date: '2026-10-10', ...HIVE_14, level: 'survival', is_current: false, mode: 'survival', top_risks: [HIVE_14_RISKS[2], HIVE_14_RISKS[3]], risk_count: 2, action_count: 4, first_action: 'Insulate hive for winter', evaluated_at: '2026-10-10T08:00:00Z' },
+  { id: 6, record_id: 508, date: '2026-09-05', ...HIVE_14, level: 'unknown', is_current: false, mode: 'unknown', top_risks: [], risk_count: 0, action_count: 0, first_action: null, evaluated_at: '2026-09-05T08:00:00Z' },
 ];
 const DIAGNOSIS_FULL = {
   ...DIAGNOSES[0],
-  record: { id: 504, date: '2026-08-27' },
-  confidence: 'high',
-  risks: [
-    { code: 'colony_starvation', name_en: 'Colony starvation', name_el: 'Λιμοκτονία', severity: 'critical', category: 'hard' },
-    { code: 'nosema_spread', name_en: 'Nosema spread', name_el: 'Νοσεμίαση', severity: 'high', category: 'disease' },
-  ],
+  record: { id: 504, date: '2026-11-10' },
+  confidence: 'medium',
+  risks: HIVE_14_RISKS,
   recommended_actions: [
-    { code: 'emergency_fondant_feeding', name_en: 'Emergency fondant feeding', name_el: 'Τάισμα με ζυμαρικό', urgency: 'immediate', category: 'feeding' },
-    { code: 'insulate_hive', name_en: 'Insulate hive for winter', name_el: 'Μόνωση κυψέλης', urgency: 'within_week', category: 'management' },
-    { code: 'minimize_disturbance', name_en: 'Minimise disturbance', name_el: 'Ελάχιστη ενόχληση', urgency: 'within_week', category: 'management' },
-    { code: 'follow_up_inspection', name_en: 'Schedule follow-up inspection in 3 days', name_el: 'Επανέλεγχος σε 3 ημέρες', urgency: 'within_week', category: 'management' },
+    action('apply_nosema_treatment', 'Apply Nosema treatment', 'treatment'),
+    action('consult_expert', 'Consult experienced beekeeper or veterinarian', 'scheduling'),
+    action('replace_old_combs', 'Replace old/dark combs', 'structural'),
+    action('schedule_followup_inspection_7days', 'Schedule follow-up inspection in 7 days', 'scheduling'),
+    action('insulate_hive', 'Insulate hive for winter', 'environmental'),
+    action('pollen_substitute_feeding', 'Pollen substitute feeding', 'feeding'),
+    action('reduce_entrance', 'Reduce hive entrance', 'environmental'),
+    action('sugar_syrup_feeding', 'Sugar syrup feeding', 'feeding'),
   ],
-  forbidden_actions: [{ code: 'sugar_syrup_feeding', name_en: 'Sugar syrup feeding', name_el: 'Σιρόπι' }],
-  reasoning: { en: 'Inspection shows critically low food stores (1 honey frame) with an active colony (3 frames covered by bees). Emergency fondant feeding required.', el: '' },
-  triggered_rule_codes: ['winter_starvation_emergency'],
+  forbidden_actions: [
+    { code: 'full_inspection', name_en: 'Full hive inspection', name_el: '' },
+    { code: 'add_super', name_en: 'Add super', name_el: '' },
+    { code: 'split_hive', name_en: 'Split hive', name_el: '' },
+  ],
+  reasoning: { en: 'Nosema infection detected. Nosema ceranae is a microsporidian that damages the gut epithelium of honeybees, reducing lifespan and foraging capacity. Treat promptly and replace old combs which harbour spores. Colony enters pre-winter (month 11) with only 1 honey frames. A colony needs 15\u201320 kg of honey to survive winter (8\u201310 full frames). Feed heavy 2:1 syrup immediately while temperatures allow evaporation (above 15\u00b0C). Pollen substitute supports brood rearing of winter bees.', el: '' },
+  triggered_rule_codes: ['nosema_detected', 'pre_winter_feeding_critical'],
   trends_applied: [],
-  trends: [{ detector_code: 'population_decline', severity: 'high', direction: 'negative', confidence: 'medium', insight_en: 'Population fell from 6 to 3 frames over the last three inspections.', insight_el: '', window_start: '2026-07-01', window_end: '2026-08-27' }],
+  trends: [],
   feedback: null,
 };
 
@@ -430,8 +450,9 @@ export function mock(method, path) {
   if (route === 'beehives') return ok(BEEHIVES);
   if (/^beehives\/apiary\/\d+$/.test(route)) return ok(BEEHIVES.filter(b => b.apiary_id === Number(route.split('/')[2])));
   if (route === 'inspections') return ok(INSPECTIONS);
-  if (route === 'diagnosis/attention') return ok(DIAGNOSES.filter(d => ['survival', 'attention'].includes(d.level)));
-  if (route === 'diagnosis/beehives') return ok(DIAGNOSES);
+  // Both list a hive's current reading only, as the API does.
+  if (route === 'diagnosis/attention') return ok(DIAGNOSES.filter(d => d.is_current && ['survival', 'attention'].includes(d.level)));
+  if (route === 'diagnosis/beehives') return ok(DIAGNOSES.filter(d => d.is_current));
   if (route === 'diagnosis/records') return ok(DIAGNOSES);
   if (/^diagnosis\/(records|beehives)\/\d+$/.test(route)) return ok(DIAGNOSIS_FULL);
   if (/^diagnosis\/apiaries\/\d+$/.test(route)) return ok(BEEHIVES.filter(b => b.apiary_id === 1).map(b => ({
