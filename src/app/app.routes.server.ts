@@ -6,6 +6,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: '',                   renderMode: RenderMode.Prerender },
   { path: 'features',           renderMode: RenderMode.Prerender },
   { path: 'app',                renderMode: RenderMode.Prerender },
+  { path: 'aristaeus',          renderMode: RenderMode.Prerender },
   { path: 'apiariesandbeehives', renderMode: RenderMode.Prerender },
   { path: 'financial',          renderMode: RenderMode.Prerender },
   { path: 'harvestandfeeding',  renderMode: RenderMode.Prerender },

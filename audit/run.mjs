@@ -27,7 +27,7 @@ const SEEDS = {
 };
 
 const PAGES = [
-  ['none', '/'], ['none', '/features'], ['none', '/app'], ['none', '/pricing'],
+  ['none', '/'], ['none', '/features'], ['none', '/app'], ['none', '/aristaeus'], ['none', '/pricing'],
   ['none', '/apiariesandbeehives'], ['none', '/financial'], ['none', '/harvestandfeeding'],
   ['none', '/inspections'], ['none', '/help'], ['none', '/help/tutorial-treatments'], ['none', '/help/inspections'], ['none', '/help/voice-phrases'], ['none', '/help/plans-and-billing'], ['none', '/about'], ['none', '/contact'],
   ['none', '/privacy'], ['none', '/terms'], ['none', '/delete-account'], ['none', '/blog'], ['none', '/blog/reading-closed-brood'], ['none', '/blog/category/inspections'],

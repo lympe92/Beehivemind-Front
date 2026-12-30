@@ -22,6 +22,10 @@ export const publicRoutes: Routes = [
     loadComponent: () => import('./app-page/app-page').then((m) => m.AppPageComponent),
   },
   {
+    path: 'aristaeus',
+    loadComponent: () => import('./aristaeus/aristaeus').then((m) => m.AristaeusComponent),
+  },
+  {
     path: 'pricing',
     // No seoKey: PricingComponent applies its own, so it can add the FAQPage
     // node built from the questions band.

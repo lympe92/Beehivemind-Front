@@ -408,6 +408,7 @@ BeehiveMind is one account across two clients: a phone app, for Android and iPho
 - [The app](https://beehivemind.tech/app): the voice-driven field app, for Android and iPhone
 - [BeehiveMind on Google Play](${PLAY_STORE_URL}): install the Android app
 - [BeehiveMind on the App Store](${APP_STORE_URL}): install the iPhone app
+- [Aristaeus](https://beehivemind.tech/aristaeus): the assistant on the web dashboard. Fixed rules diagnose every inspection; Aristaeus, a language model, has two modes: it explains one hive's diagnosis from that hive's own records, and, with no hive attached, answers any beekeeping question for the beekeeper's country and season, which is how a new beekeeper learns with it. 10 questions a month on Free, no monthly limit on paid plans
 - [Hive inspections](https://beehivemind.tech/inspections): the fourteen readings recorded per visit
 - [Apiaries and beehives](https://beehivemind.tech/apiariesandbeehives): apiaries on a map, hives in bulk, queen records
 - [Harvest and feeding](https://beehivemind.tech/harvestandfeeding): honey, pollen, propolis, royal jelly; syrup, fondant, patties

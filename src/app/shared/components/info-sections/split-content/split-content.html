@@ -1,13 +1,17 @@
 <div class="container">
   <div class="split-content__row" [class.split-content__row--media-end]="mediaSide() === 'end'">
     <div class="split-content__media" [class.split-content__media--phone]="frame() === 'phone'">
-      <app-image
-        [class.phone-frame]="frame() === 'phone'"
-        [src]="image().src"
-        [alt]="image().alt"
-        [width]="image().width"
-        [height]="image().height"
-        [priority]="image().priority ?? false" />
+      @if (chat(); as example) {
+        <app-chat-example [chat]="example" />
+      } @else if (image(); as picture) {
+        <app-image
+          [class.phone-frame]="frame() === 'phone'"
+          [src]="picture.src"
+          [alt]="picture.alt"
+          [width]="picture.width"
+          [height]="picture.height"
+          [priority]="picture.priority ?? false" />
+      }
     </div>
     <div class="split-content__body">
       <h2>{{ title() }}</h2>
@@ -31,6 +35,11 @@
       }
       @if (note()) {
         <p class="split-content__note">{{ note() }}</p>
+      }
+      @if (cta(); as link) {
+        <p class="split-content__cta">
+          <app-link [routerLink]="link.routerLink" [variant]="link.variant ?? 'outline'" [size]="link.size ?? 'md'">{{ link.label }}</app-link>
+        </p>
       }
     </div>
   </div>

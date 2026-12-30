@@ -1,3 +1,4 @@
+import { ARISTAEUS_EXAMPLE } from '../../../core/data/aristaeus';
 import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { BillingService } from '../../../core/services/billing.service';
@@ -29,6 +30,7 @@ import { storeBadges } from '../../../shared/components/cta-sections/application
 
 interface HomePageConfig {
   hero: HeroConfig;
+  aristaeus: SplitContentConfig;
   ribbon1: RibbonConfig;
   productShot: SplitContentConfig;
   splitAccordion: SplitAccordionConfig;
@@ -92,7 +94,21 @@ export class HomeComponent implements OnInit {
       // /auth/register.
       primaryCta: { label: 'Get Started', routerLink: '/auth/register', variant: 'primary' },
       secondaryCta: { label: 'Need a consultation? »', routerLink: '/contact', variant: 'outline' },
-      proof: ['Records with no signal', 'Hands stay in the hive', 'Android and iOS'],
+      proof: ['Records with no signal', 'Hands stay in the hive', 'Android and iOS', 'An assistant that explains each hive'],
+    },
+    // Right under the hero (owner's choice of a full band, 2026-12-30): the
+    // assistant is the main feature beside the phone app, and a real answer
+    // shows what it does faster than a description.
+    aristaeus: {
+      title: 'Meet Aristaeus, the assistant that knows your hives',
+      description: "Every inspection is read by rules the moment it is saved. Aristaeus explains the result in plain words, with that hive's own readings in front of him, and answers what a beekeeper would ask next.",
+      chat: ARISTAEUS_EXAMPLE,
+      steps: [
+        { title: 'It starts from your hive', body: "Open a hive's diagnosis and ask. Its inspections, its treatments, the weather where it stands: he has read them before you type." },
+        { title: 'He explains, the rules decide', body: 'The diagnosis comes from fixed rules, the same for everyone. Aristaeus tells you why, and what to do first. He never invents a reading.' },
+        { title: 'A teacher for new beekeepers', body: 'His second mode needs no hive: open him from the menu and ask anything, from your first inspection to swarming and varroa. Answered for your country and the time of year.' },
+      ],
+      cta: { label: 'Meet Aristaeus »', routerLink: '/aristaeus', variant: 'outline' },
     },
     ribbon1: {
       mode: 'dark',

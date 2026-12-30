@@ -1,4 +1,5 @@
 import { PricingOffer, PricingTier } from '../../shared/components/cta-sections/pricing-tiers/pricing-tiers.model';
+import { ARISTAEUS_FREE_QUESTIONS } from './aristaeus';
 
 /**
  * The plans as the public pages show them: one hive free, up to fifty for $5 a
@@ -8,7 +9,8 @@ import { PricingOffer, PricingTier } from '../../shared/components/cta-sections/
  * (seo.config.ts), the llms.txt lines in server.ts, Terms §3, the help
  * center's "Plans and billing" and on the API config/billing.php.
  *
- * Every plan has every feature: what a plan buys is hives. A first paid plan
+ * Every plan has every feature: what a plan buys is hives, and questions to
+ * Aristaeus beyond the free plan's ten a month. A first paid plan
  * starts with a 7-day free trial (config/billing.php `trial_days`).
  */
 const FREE: PricingTier = {
@@ -16,12 +18,12 @@ const FREE: PricingTier = {
   price: '$0',
   period: 'forever',
   forWhom: 'One hive, to try it on your own bees.',
-  includes: ['1 hive', 'Every feature, voice included', 'Offline recording', 'Your data exportable at any time'],
+  includes: ['1 hive', 'Every feature, voice included', `Aristaeus, the assistant: ${ARISTAEUS_FREE_QUESTIONS} questions a month`, 'Offline recording', 'Your data exportable at any time'],
   cta: { label: 'Create an account', routerLink: '/auth/register' },
   note: 'No card needed',
 };
 
-const PRO_INCLUDES = ['Up to 50 hives, in any number of apiaries', 'Treatment schedules and reminders', 'Costs and income per hive', 'Weather per apiary', 'QR labels for every hive'];
+const PRO_INCLUDES = ['Up to 50 hives, in any number of apiaries', 'Aristaeus, the assistant, with no monthly limit', 'Treatment schedules and reminders', 'Costs and income per hive', 'Weather per apiary', 'QR labels for every hive'];
 
 const PRO: PricingTier = {
   name: 'Pro',

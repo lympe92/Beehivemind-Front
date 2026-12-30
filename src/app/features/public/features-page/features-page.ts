@@ -35,6 +35,17 @@ export class FeaturesPageComponent {
     },
     splitListsPre: [
       {
+        title: 'An assistant that explains every hive',
+        image: { src: '/assets/img/bee1.webp', alt: 'Ink illustration of a honeybee, wings spread', width: 417, height: 221 },
+        items: [
+          { title: 'A diagnosis for every inspection', description: 'Fixed rules read each inspection the moment it is saved and say which hives need you: OK, watch, attention or survival.' },
+          { title: 'Aristaeus puts it in words', description: "Open a hive's diagnosis and ask. He has that hive's inspections, treatments and local weather in front of him." },
+          { title: 'Actions first, in order', description: 'What to do, what to avoid and why, exactly as the diagnosis lists them, before any opinion of his own.' },
+          { title: 'A teacher for new beekeepers', description: 'A second mode with no hive attached: ask anything about bees and learn as you go, for your country and season.' },
+        ],
+        cta: { label: 'Aristaeus, the beekeeping assistant »', routerLink: '/aristaeus' },
+      },
+      {
         title: 'Tools for effective apiary management',
         image: { src: '/assets/img/hive.webp', alt: 'Ink illustration of a straw-roofed beehive', width: 417, height: 417 },
         items: [

@@ -81,6 +81,7 @@ const CARDS = [
   ['og-blog.jpg',             'Notes on keeping bees with better records',  'Blog'],
   ['og-app.jpg',              'Say what you see, and the inspection is written', 'Beekeeping app'],
   ['og-inspections.jpg',      'Hive inspections, recorded by voice',        'Hive inspections'],
+  ['og-aristaeus.jpg',        'The assistant that knows your hives',        'Aristaeus'],
   ['og-apiaries.jpg',         'Every apiary on a map, every hive on record', 'Apiaries and beehives'],
   ['og-harvest-feeding.jpg',  'Every harvest and feeding, per hive',        'Harvest and feeding'],
   ['og-financial.jpg',        'Beekeeping costs and income, per hive',      'Financial'],

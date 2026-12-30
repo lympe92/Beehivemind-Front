@@ -286,7 +286,7 @@ const ACCOUNT_ARTICLES: HelpArticle[] = [
     summary: 'What each plan holds, how paying works, and how to change or cancel.',
     blocks: [
       { kind: 'heading', text: 'What a plan is' },
-      { kind: 'text', text: 'Every plan has every feature. What a plan adds is hives.' },
+      { kind: 'text', text: 'Every plan has every feature. What a plan adds is hives, and questions to Aristaeus: 10 a month for each person on Free, with no monthly limit on Pro and Pro Unlimited.' },
       {
         kind: 'terms',
         terms: [
@@ -318,6 +318,51 @@ const ACCOUNT_ARTICLES: HelpArticle[] = [
       { kind: 'heading', text: 'Card and invoices' },
       { kind: 'text', text: "Card & invoices opens Stripe's page, where you change the card and download every invoice." },
       { kind: 'open', link: PROFILE },
+    ],
+  },
+  {
+    slug: 'aristaeus',
+    section: 'account',
+    title: 'Aristaeus, the assistant',
+    lead: 'Ask about one of your hives, or about bees in general, and what to expect from the answer.',
+    summary: 'Two modes: one hive from its diagnosis, or any beekeeping question from the menu.',
+    blocks: [
+      { kind: 'heading', text: 'What he is' },
+      { kind: 'text', text: 'Aristaeus is the assistant on the website. He does not diagnose your hives: fixed rules do that, the moment an inspection is saved. He explains a diagnosis in plain words and answers beekeeping questions.' },
+      { kind: 'heading', text: 'The first mode: one of your hives' },
+      {
+        kind: 'list',
+        ordered: true,
+        items: [
+          'Open the hive\'s diagnosis: the Diagnosis button on its row in Beehives or Inspections, or on the dashboard under "Hives needing attention".',
+          'Press Ask Aristaeus. The chat opens with that hive named at the top.',
+          'Ask in your own words, or press one of the suggested questions.',
+          'Ask the next thing. He keeps the conversation, so "and the queen?" is understood.',
+        ],
+      },
+      { kind: 'text', text: 'In that conversation he has the hive\'s latest inspections, what you did to it (treatments, feedings, harvests), where it stands and the weather there, and the diagnosis with its actions. He repeats the app\'s actions in order, then explains.' },
+      { kind: 'heading', text: 'The second mode: learning beekeeping' },
+      { kind: 'text', text: 'New to bees, or meeting something for the first time? Ask him as you would ask an experienced beekeeper: what to learn before the bees arrive, how a first inspection goes, what swarming looks like, when to treat for varroa. One question leads to the next.' },
+      { kind: 'text', text: 'Aristaeus in the menu opens this conversation, with none of your records in it. Inside a conversation about a hive, "Ask without it" does the same. He knows today\'s date and your country from your profile, so the answer fits your season. Without a country he asks where you are first.' },
+      { kind: 'heading', text: 'What to keep in mind' },
+      {
+        kind: 'terms',
+        terms: [
+          { label: 'He can be wrong', text: 'Treat an answer as a second opinion. The app\'s diagnosis and its actions come from rules, not from him.' },
+          { label: 'No doses', text: 'For a medicine he names the approach and the timing and sends you to the product label and your local rules.' },
+          { label: 'Notifiable diseases', text: 'For American foulbrood, small hive beetle or Tropilaelaps he tells you to contact your local authority.' },
+          { label: 'Your conversations', text: 'They are yours alone: a team member does not see them. Delete one from the list beside the chat.' },
+        ],
+      },
+      { kind: 'heading', text: 'How many questions' },
+      { kind: 'text', text: 'On the Free plan, 10 questions a month for each person. On Pro and Pro Unlimited there is no monthly limit. A question he failed to answer is not counted. The count starts again on the first of the month.' },
+      { kind: 'note', label: 'On the website only', text: 'The phone app records; what you record there is what Aristaeus reads here.' },
+      { kind: 'open', link: { label: 'Open Aristaeus', path: '/user/ai-chat' } },
+      { kind: 'related', label: 'Related', slugs: ['tutorial-inspection', 'plans-and-billing'] },
+    ],
+    faq: [
+      { question: 'Does Aristaeus diagnose my hives?', answer: 'No. Fixed rules read every inspection when it is saved and produce the diagnosis. Aristaeus explains it and answers questions.' },
+      { question: 'How many questions can I ask Aristaeus?', answer: '10 a month for each person on the Free plan, with no monthly limit on Pro and Pro Unlimited.' },
     ],
   },
   {

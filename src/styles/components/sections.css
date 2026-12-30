@@ -1469,6 +1469,17 @@ a.post-list__tag:hover {
   color: var(--text-lead);
 }
 
+/* A conversation in the media column sits against the page's edge, as the
+   artwork does: at the end when the media is at the end. */
+.split-content__row--media-end .split-content__media app-chat-example {
+  margin-left: auto;
+}
+
+/* The band's one link, under its steps (the home page's Aristaeus band). */
+.split-content__cta {
+  margin: var(--spacing-xl) 0 0;
+}
+
 /* ---------- Feature pair ---------- */
 .feature-pair__grid {
   display: grid;

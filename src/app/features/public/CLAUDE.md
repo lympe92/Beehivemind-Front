@@ -10,9 +10,10 @@ The logged-out website: product pages, plans, help, legal, blog. No store, no se
 
 | Path | Component | Shape |
 |------|-----------|-------|
-| `/` | `home/` | HeroLeft (proof strip) → Ribbon → SplitContent (product shot, steps) → SplitAccordion → FeaturesRow → Ribbon → SplitList → PricingTiers → ApplicationDownload → InfoColumns → CtaBanner |
-| `/features` | `features-page/` | HeroCenter → SplitList ×3 → Ribbon → SplitList ×2 → CtaBanner (media side alternates across the ribbon) |
+| `/` | `home/` | HeroLeft (proof strip) → SplitContent (the Aristaeus band: a `chat` in place of the image, and a `cta` to `/aristaeus`) → Ribbon → SplitContent (product shot, steps) → SplitAccordion → FeaturesRow → Ribbon → SplitList → PricingTiers → ApplicationDownload → InfoColumns → CtaBanner |
+| `/features` | `features-page/` | HeroCenter → SplitList ×4 (the first is the assistant) → Ribbon → SplitList ×2 → CtaBanner (media side alternates across the ribbon) |
 | `/app` | `app-page/` | HeroApp (store badges, the Record screen) → StepsRow → SplitContent (`frame="phone"`, the readings as `points`) → FeaturePair → ScreensGrid (four website screens, `also`) → SplitAccordion (Common questions) → CtaBanner (with `storeLinks`). No price band, on the owner's word (brief `APP-PAGE-REDESIGN-2026-12-27`) |
+| `/aristaeus` | `aristaeus/` | HeroCenter → SplitContent (mode one, `chat`: a real answer about a hive) → SplitContent (mode two, `chat`: a real answer to a beginner, media at the start) → TextColumns (level 2: Rules decide / Aristaeus explains / You choose) → SplitList (what he sees and never does) → InfoColumns (what each plan gives) → SplitAccordion (Questions about Aristaeus, the FAQPage node) → CtaBanner. In the main menu. Brief `ARISTAEUS-PUBLIC-SITE-2026-12-30` |
 | `/pricing` | `pricing/` | PageIntro → PricingTiers → TextColumns (level 2, the questions band) → CtaBanner |
 | `/apiariesandbeehives`, `/harvestandfeeding` | `apiaries-and-beehives/`, `harvest-and-feeding/` | HeroCenter → SplitContent ×3 (alternating) → SplitAccordion (Common questions) → InfoColumns → CtaBanner |
 | `/inspections` | `inspections/` | HeroCenter → SplitAccordion → FeaturesListCta → SplitAccordion → CtaBanner (pivot) → SplitAccordion (Common questions) → InfoColumns → CtaBanner |
@@ -89,6 +90,9 @@ categories are written in the admin console and read from the API
 - Google no longer shows FAQ rich results for most sites (the Rich Results Test
   lists only Article, Breadcrumbs and Organization for a post); the FAQPage
   markup stays for Bing and the answer engines, which do read it.
+
+## Aristaeus on the public pages
+The assistant is shown, not described: `<app-chat-example>` (`shared/components/ui/chat-example/`) draws one question and its answer as the signed-in app does, with the app's own `.app-msg` bubbles, and `SplitContent` takes it as `chat` in place of `image`. The conversation is `ARISTAEUS_EXAMPLE` in `core/data/aristaeus.ts`: a real answer about one hive, the one the dashboard's help video shows; when the assistant's instructions or the rules change what he says, take it again from a real conversation. `ARISTAEUS_TEACHING_EXAMPLE` is the second mode's (no hive, from the menu, for learners; the owner wants it named as a mode of its own): the production assistant's answer of 2026-12-30 to a beginner in the United Kingdom, word for word. `ARISTAEUS_FREE_QUESTIONS` (10) is the free plan's monthly allowance as the plans, the page and the help article state it: the API's `AI_CHAT_FREE_MONTHLY_LIMIT`. Every sentence on `/aristaeus` is one the API keeps (rules diagnose, the model explains; one hive's data, only from its diagnosis; the EU; web only). **How long an answer takes is not stated anywhere public** (owner, 2026-12-30): a serverless GPU that was off needs minutes for the first one. The help center's article is `aristaeus` in `ACCOUNT_ARTICLES`; `llms.txt` and `SOFTWARE_APPLICATION.featureList` name him.
 
 ## The app page's pictures
 `src/assets/img/app/`: `phone-*.webp` are the Play listing's own screenshots (`beehivemind-Mobile/release/play-assets/screenshots`), resized; `web-*.webp` are the signed-in app at 1440 × 810 with the audit's mocked API and English names, taken by `cd audit && npm run app-shots` (dev server on 4321; it prints the line that turns its PNGs into WebP). When a screen they show changes, take them again. `.phone-frame`, `.browser-frame`, `.store-badges` (`<app-store-badges>`), `.dot-list` and `.band--light` in `sections.css` are the page's shared parts.

@@ -1,0 +1,48 @@
+<main>
+  <section app-hero-center-content
+    [title]="page.hero.title"
+    [subtitle]="page.hero.subtitle"
+    [image]="page.hero.image"
+    [primaryCta]="page.hero.primaryCta"
+    [secondaryCta]="page.hero.secondaryCta"></section>
+
+  <section app-split-content
+    [title]="page.demo.title"
+    [description]="page.demo.description"
+    [steps]="page.demo.steps ?? []"
+    [chat]="page.demo.chat"
+    mediaSide="end"></section>
+
+  <section app-split-content
+    [title]="page.teaching.title"
+    [description]="page.teaching.description"
+    [steps]="page.teaching.steps ?? []"
+    [chat]="page.teaching.chat"
+    mediaSide="start"></section>
+
+  <section app-text-columns
+    [columns]="page.how"
+    [level]="2"></section>
+
+  <section app-split-list
+    [title]="page.limits.title"
+    [items]="page.limits.items"
+    [image]="page.limits.image"
+    [cta]="page.limits.cta"></section>
+
+  <section app-info-columns
+    mode="light"
+    [title]="page.plans.title"
+    [items]="page.plans.items"></section>
+
+  <section app-split-accordion
+    [title]="page.questions.title"
+    [image]="page.questions.image"
+    [items]="page.questions.items"></section>
+
+  <section app-cta-banner
+    [title]="page.ctaBanner.title"
+    [description]="page.ctaBanner.description ?? ''"
+    [cta]="page.ctaBanner.cta"
+    [secondary]="page.ctaBanner.secondary"></section>
+</main>

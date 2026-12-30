@@ -6,6 +6,7 @@
  */
 import { ImageConfig } from '../../shared/components/ui/image/image.model';
 import { CtaLink } from '../../shared/components/ui/link-button/link-button.model';
+import { ChatExample } from '../../shared/components/ui/chat-example/chat-example.model';
 import { RibbonMode } from '../../shared/components/info-sections/ribbon/ribbon';
 import { InfoColumnsMode } from '../../shared/components/info-sections/info-columns/info-columns';
 import { InfoColumnItem } from '../../shared/components/info-sections/info-columns/info-columns.model';
@@ -55,7 +56,10 @@ export interface SplitListConfig {
 export interface SplitContentConfig {
   title: string;
   description: string;
-  image: ImageConfig;
+  /** The artwork, or `chat` in its place. */
+  image?: ImageConfig;
+  chat?: ChatExample;
+  cta?: CtaLink;
   steps?: SplitContentStep[];
   points?: string[];
   note?: string;

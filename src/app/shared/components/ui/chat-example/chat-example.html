@@ -1,0 +1,32 @@
+<figure class="chat-example" [attr.aria-label]="'A conversation with Aristaeus. ' + chat().about">
+  <figcaption class="chat-example__head">
+    <span class="chat-example__name">Aristaeus</span>
+    <span class="chat-example__about">{{ chat().about }}</span>
+  </figcaption>
+
+  <div class="chat-example__thread">
+    <div class="app-msg app-msg--user">
+      <div class="app-msg__bubble">{{ chat().question }}</div>
+    </div>
+    <div class="app-msg app-msg--assistant">
+      <div class="app-msg__bubble">
+        @for (block of chat().answer; track $index) {
+          @if (list(block); as items) {
+            <ol class="chat-example__list">
+              @for (item of items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ol>
+          } @else {
+            <p>{{ text(block) }}</p>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-example__composer" aria-hidden="true">
+    <span class="chat-example__field">{{ chat().placeholder }}</span>
+    <span class="chat-example__send">Send</span>
+  </div>
+</figure>

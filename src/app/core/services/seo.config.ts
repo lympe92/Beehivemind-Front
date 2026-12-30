@@ -34,6 +34,7 @@ const SOFTWARE_APPLICATION: SoftwareApplicationSchema = {
   operatingSystem: 'Android, iOS, Web',
   featureList: [
     'Voice-recorded hive inspections',
+    'A diagnosis for every inspection, explained by the assistant Aristaeus',
     'Offline recording with later sync',
     'Apiary and beehive management',
     'Harvest and feeding records',
@@ -261,6 +262,29 @@ export const SEO_CONFIG: Record<string, SEOModel> = {
       '@type': 'WebPage',
       name: `Help | ${SITE}`,
       url: `${BASE}/help`,
+    },
+  },
+
+  aristaeus: {
+    meta_title: `Aristaeus, the AI Beekeeping Assistant | ${SITE}`,
+    meta_description: 'An AI beekeeping assistant with two modes: it explains the diagnosis of your own hive from its inspections, and teaches beekeeping to beginners.',
+    focus_keyword: 'AI beekeeping assistant, beekeeping AI, learn beekeeping, beekeeping for beginners, hive diagnosis',
+    canonical_url: `${BASE}/aristaeus`,
+    robots: 'index, follow',
+    image_url: `${BASE}/assets/images/og-aristaeus.jpg`,
+    og_title: `Aristaeus, the AI Beekeeping Assistant | ${SITE}`,
+    og_description: 'Rules diagnose each hive. Aristaeus explains what to do first, from that hive\'s own inspections.',
+    og_type: 'website',
+    og_locale: 'en_US',
+    og_site_name: SITE,
+    twitter_card: 'summary_large_image',
+    twitter_title: `Aristaeus, the AI Beekeeping Assistant | ${SITE}`,
+    twitter_description: 'Rules diagnose each hive. Aristaeus explains what to do first, from that hive\'s own inspections.',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: `Aristaeus, the AI Beekeeping Assistant | ${SITE}`,
+      url: `${BASE}/aristaeus`,
     },
   },
 
