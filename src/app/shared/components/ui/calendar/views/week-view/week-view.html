@@ -15,7 +15,7 @@
             class="cal-event"
             [style.background]="chipBg(ev.color)"
             [style.box-shadow]="chipBar(ev.color)"
-            [title]="ev.title"
+            [title]="tooltip(ev)"
             (click)="eventClick.emit(ev)">
             @if (ev.startTime) { {{ ev.startTime }} }
             {{ ev.title }}

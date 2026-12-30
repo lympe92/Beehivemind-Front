@@ -74,12 +74,14 @@ export const PAGE_HELP = page({
 
   calendar: {
     title: 'Calendar',
-    about: 'Your inspections on the days they were made, one entry per hive.',
+    about: 'Your inspections, feedings, harvests and treatment doses on their days, each kind in its own colour. A dose still to come is there too, on the day it is due.',
     video: tour('calendar', 'Moving through the calendar'),
     actions: [
       { label: 'Month, Week, Day', text: 'Changes how much time is on screen.' },
       { label: 'Today and the arrows', text: 'Move through time, or come back to today.' },
-      { label: 'An entry', text: 'Opens Inspections.' },
+      { label: 'Inspections, Feedings, Harvests, Treatments', text: 'The row above the calendar names the colours. Untick a kind to take it off the calendar.' },
+      { label: 'A day', text: 'Opens that day as a list, each line saying what it is.' },
+      { label: 'An entry', text: 'Opens its own page: Inspections, Feeding, Harvest or Treatment sessions.' },
     ],
     tutorial: 'around',
   },
@@ -114,6 +116,7 @@ export const PAGE_HELP = page({
     about: 'Every apiary that has a position, on one map. An apiary gets its position in its Add or Edit form, by pressing the spot on the map there.',
     video: tour('apiaryMap', 'Your apiaries on the map'),
     actions: [
+      { label: 'A marker', text: 'Shows the apiary\'s name, its hives and its place. "Open apiary" there goes to the apiary\'s own page.' },
       { label: 'An apiary is missing', text: 'It has no position yet. Edit it from Apiaries and place it on the map.' },
     ],
     tutorial: 'apiary',
@@ -206,8 +209,9 @@ export const PAGE_HELP = page({
     title: 'Harvest',
     about: 'A harvest is what you took on one day: honey, pollen, royal jelly or propolis, and the total quantity.',
     video: tour('harvest', 'Recording a harvest'),
+    notes: [{ heading: 'Harvest mode on the phone', text: 'In the phone app\'s Harvest mode you say the kilos each hive gave, and each hive is credited with its own. That is the better way for a hive\'s statistics.' }],
     actions: [
-      { label: '+ Add Record', text: 'An apiary, a date, the product, the total quantity and its unit. Leave the hive on "All beehives" to record it for the whole apiary. For honey you can also name the variety, such as thyme.' },
+      { label: '+ Add Record', text: 'An apiary, a date, the product, the total quantity and its unit. Choose a hive and the quantity is that hive\'s alone; leave it on "All beehives" and it is shared equally between the hives of the apiary. For honey you can also name the variety, such as thyme.' },
       { label: 'Edit', text: 'Corrects the record.' },
       { label: 'Delete', text: 'Removes the record. It cannot be undone.', danger: true },
       { label: 'Filter', text: 'Apiary, then hive. The table and the export both follow it.' },

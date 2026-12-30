@@ -206,6 +206,8 @@ const PHONE_ARTICLES: HelpArticle[] = [
           { title: 'Stop and sync', text: 'Press stop when the row is done. The inspection uploads the next time the phone has signal, and appears on the website ready to review.' },
         ],
       },
+      { kind: 'heading', text: 'Harvest mode' },
+      { kind: 'text', text: 'The same screen has a second mode, Harvest. Name the hive and say what it gave, "beehive number three, two kilos honey", and go on to the next. Each hive is credited with its own kilos, which is what makes its statistics true: a total typed on the website for a whole apiary is shared equally between its hives.' },
       { kind: 'related', label: 'Next', slugs: ['voice-phrases', 'voice-troubleshooting', 'voice-sync'] },
     ],
   },

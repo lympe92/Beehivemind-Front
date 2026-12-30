@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import {
   CalendarDay, CalendarEvent,
-  chipBackground, chipBar, getWeekDays, shortWeekday,
+  chipBackground, chipBar, eventTooltip, getWeekDays, shortWeekday,
 } from '../../calendar.model';
 
 /** Week view: seven columns of a day list, not an hour grid. Scrolls sideways below 768. */
@@ -22,4 +22,5 @@ export class WeekViewComponent {
   protected weekday(d: Date): string  { return shortWeekday(d); }
   protected chipBg(c?: string): string { return chipBackground(c); }
   protected chipBar(c?: string): string { return chipBar(c); }
+  protected tooltip(ev: CalendarEvent): string { return eventTooltip(ev); }
 }

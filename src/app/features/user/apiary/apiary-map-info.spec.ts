@@ -33,6 +33,25 @@ describe('apiaryInfoContent', () => {
     expect(el.querySelector('b')).toBeNull();
     expect(el.querySelector('.am-info__name')?.textContent).toBe(name);
     expect(el.querySelector('.am-info__location')?.textContent).toBe(location);
-    expect(el.children.length).toBe(4);
+    expect(el.children.length).toBe(5);
+  });
+
+  it('ends in a link to the apiary\'s page, and hands a plain click to the app', () => {
+    const opened: number[] = [];
+    const el = apiaryInfoContent(apiary({ id: 7 }), document, a => opened.push(a.id));
+    const link = el.querySelector<HTMLAnchorElement>('a.am-info__open')!;
+
+    expect(link.textContent).toBe('Open apiary');
+    expect(link.getAttribute('href')).toBe('/user/apiary/7');
+
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(opened).toEqual([7]);
+
+    const newTab = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    link.addEventListener('click', e => e.preventDefault());
+    link.dispatchEvent(newTab);
+    expect(opened).toEqual([7]);
   });
 });

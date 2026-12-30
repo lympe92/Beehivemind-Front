@@ -26,3 +26,6 @@ Record harvests (συγκομιδές): honey/product type, optional description
 
 ## Related
 [Root](../../../../../CLAUDE.md) · [Inspections](../inspections/CLAUDE.md) (canonical) · [Feeding](../feeding/CLAUDE.md).
+
+## The phone app band
+The same standing `.card-band` as on Inspections (brief `HARVEST-APP-BAND-2026-12-30`): the phone's Harvest mode credits every hive with its own kilos, the better way for a hive's statistics; it links to `/help/voice-recording`, whose "Harvest mode" section explains it. The Add dialog's subtitle says what the Beehive select decides: one hive gets the quantity alone, "All beehives" shares the total equally between the apiary's hives (the API's `distributeHarvest`).

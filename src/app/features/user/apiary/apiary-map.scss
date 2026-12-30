@@ -31,4 +31,10 @@
     font-size: 0.78rem;
     color: var(--app-text-muted);
   }
+
+  // The one control in the popup: the dashboard's small primary button, as a link.
+  &__open {
+    margin-top: 10px;
+    text-decoration: none;
+  }
 }

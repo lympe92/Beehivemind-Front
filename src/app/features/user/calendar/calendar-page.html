@@ -1,3 +1,13 @@
+<div class="cal-kinds checkbox-group__options row" role="group" aria-label="Show on the calendar">
+  @for (kind of kinds; track kind.key) {
+    <label class="checkbox-group__option">
+      <input type="checkbox" [checked]="shown().has(kind.key)" (change)="toggle(kind.key)" />
+      <span class="cal-kinds__swatch" [style.background]="kind.ground" [style.box-shadow]="kind.bar"></span>
+      <span class="checkbox-group__option--label">{{ kind.label }}</span>
+    </label>
+  }
+</div>
+
 <app-calendar
   [events]="events()"
   (eventClick)="onEventClick($event)" />

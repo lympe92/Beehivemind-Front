@@ -1,15 +1,21 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { CalendarComponent } from '../../../shared/components/ui/calendar/calendar';
-import { CalendarEvent } from '../../../shared/components/ui/calendar/calendar.model';
+import { CalendarEvent, chipBackground, chipBar } from '../../../shared/components/ui/calendar/calendar.model';
 import { InspectionsActions } from '../../../store/inspections/inspections.actions';
 import { selectAllInspections } from '../../../store/inspections/inspections.selectors';
+import { FeedingActions } from '../../../store/feeding/feeding.actions';
+import { selectAllFeeding } from '../../../store/feeding/feeding.selectors';
+import { HarvestActions } from '../../../store/harvest/harvest.actions';
+import { selectAllHarvest } from '../../../store/harvest/harvest.selectors';
+import { TreatmentSessionsActions } from '../../../store/treatment-sessions/treatment-sessions.actions';
+import { selectAllTreatmentSessions } from '../../../store/treatment-sessions/treatment-sessions.selectors';
 import { BeehivesActions } from '../../../store/beehives/beehives.actions';
 import { selectAllBeehives } from '../../../store/beehives/beehives.selectors';
-import { beehiveLabel } from '../../../core/models/beehive.model';
 import { inlineErrors } from '../../../core/interceptors/error.interceptor';
 import { RequestService } from '../../../core/services/request.service';
+import { CALENDAR_KINDS, CalendarEventMeta, CalendarKind, calendarEvents } from './calendar-events';
 
 @Component({
   selector: 'app-calendar-page',
@@ -24,34 +30,45 @@ export class CalendarPageComponent implements OnInit {
   private request = inject(RequestService);
 
   private inspections = this.store.selectSignal(selectAllInspections);
+  private feedings    = this.store.selectSignal(selectAllFeeding);
+  private harvests    = this.store.selectSignal(selectAllHarvest);
+  private sessions    = this.store.selectSignal(selectAllTreatmentSessions);
   private beehives    = this.store.selectSignal(selectAllBeehives);
 
-  events = computed<CalendarEvent[]>(() => {
-    const beehiveMap = new Map(this.beehives().map(b => [b.id, b]));
+  /** The legend, which is also the filter: an unticked kind is off the calendar. */
+  readonly kinds = CALENDAR_KINDS.map(k => ({ ...k, ground: chipBackground(k.color), bar: chipBar(k.color) }));
+  readonly shown = signal<ReadonlySet<CalendarKind>>(new Set(CALENDAR_KINDS.map(k => k.key)));
 
-    return this.inspections().map(i => {
-      const beehive = beehiveMap.get(i.beehiveId);
-      return {
-        id:    i.id,
-        title: beehive ? beehiveLabel(beehive) : 'Beehive',
-        date:  i.date,
-        color: 'blue',
-        meta:  { type: 'inspection', id: i.id },
-      } satisfies CalendarEvent;
-    });
-  });
+  readonly events = computed<CalendarEvent[]>(() => calendarEvents({
+    inspections: this.inspections(),
+    feedings:    this.feedings(),
+    harvests:    this.harvests(),
+    sessions:    this.sessions(),
+    beehives:    this.beehives(),
+  }, this.shown()));
 
   ngOnInit(): void {
     this.store.dispatch(InspectionsActions.load());
+    this.store.dispatch(FeedingActions.load());
+    this.store.dispatch(HarvestActions.load());
+    this.store.dispatch(TreatmentSessionsActions.load());
     this.store.dispatch(BeehivesActions.load());
-    // The calendar draws from the store and asks the API for nothing, so this is
+    // The calendar draws from the store and asks the API for nothing of its own, so this is
     // how the admin's activity page knows it was opened. A failure is nobody's news.
     this.request
       .postRequest('user/activity', { page: 'calendar' }, { context: inlineErrors() })
       .subscribe({ error: () => {} });
   }
 
+  toggle(kind: CalendarKind): void {
+    const next = new Set(this.shown());
+    if (!next.delete(kind)) next.add(kind);
+    this.shown.set(next);
+  }
+
   onEventClick(event: CalendarEvent): void {
-    this.router.navigate(['/user/inspections'], { queryParams: { id: event.id } });
+    const meta = event.meta as CalendarEventMeta;
+    const kind = CALENDAR_KINDS.find(k => k.key === meta.kind)!;
+    this.router.navigate([kind.path], meta.kind === 'inspection' ? { queryParams: { id: meta.id } } : {});
   }
 }

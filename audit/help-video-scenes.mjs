@@ -171,23 +171,40 @@ export const SCENES = {
   calendar: {
     path: '/user/todo/calendar',
     async run(v) {
-      await v.say('The calendar: your inspections on the days they were made.', 3400);
+      await v.say('The calendar: your inspections, feedings, harvests and treatments, each on its day.', 3400);
       await v.say('The arrows move through time. "Today" brings you back.');
       const previous = await v.named('Previous');
-      // Back to the last month that has an inspection, however long ago the mock's dates now are.
+      // Back to the last month that has an entry, however long ago the mock's dates now are.
       for (let i = 0; i < 12; i++) {
         await v.click(previous);
         await v.wait(700);
         if (await v.page.$('.cal-event')) break;
       }
       await v.wait(1900);
+      await v.say('The row above names the colours. Untick a kind to take it off the calendar.');
+      const kind = await v.el('.cal-kinds label', 'Inspections');
+      await v.click(kind);
+      await v.wait(1600);
+      await v.click(kind);
+      await v.wait(1200);
+      // On to the month that holds a dose still planned.
+      for (let i = 0; i < 12 && !(await v.page.$('.cal-event[title*="planned"]')); i++) {
+        await v.click(previous);
+        await v.wait(700);
+      }
+      await v.say('A treatment dose still to come is here too, on the day it is due.');
+      await v.point(await v.el('.cal-event[title*="planned"]'));
+      await v.wait(3000);
+      // One month further back the mock has all four colours on screen.
+      await v.click(previous);
+      await v.wait(2600);
       await v.say('"Month", "Week" and "Day" change how much time is on screen.');
       await v.click(await v.el('button', 'Week'));
       await v.wait(2400);
       await v.click(await v.el('button', 'Month'));
       await v.wait(1400);
-      await v.say('Each entry is one hive\'s inspection. Press it to open Inspections.');
-      await v.click(await v.el('.cal-event'));
+      await v.say('Press an entry to open its own page: an inspection opens Inspections.');
+      await v.click(await v.el('.cal-event[title^="Inspection"]'));
       await v.wait(3400);
     },
   },
@@ -523,7 +540,7 @@ export const SCENES = {
       await v.type(await v.field('Honey variety', D), 'Thyme');
       await v.type(await v.field('Total Quantity', D), '48');
       await v.choose(await v.field('Unit', D), 'Kg');
-      await v.say('Leave the hive on "All beehives" to record it for the whole apiary.');
+      await v.say('Choose a hive and the quantity is that hive\'s alone. Leave it on "All beehives" for the whole apiary.');
       await v.point(await v.field('Beehive', D));
       await v.wait(3400);
       await v.say('Save. The total is shared out among the hives of the apiary.');
@@ -533,6 +550,9 @@ export const SCENES = {
         edit: '"Edit" corrects a record.',
         del: '"Delete" removes it. It cannot be undone.',
       });
+      await v.say('The phone app has a Harvest mode: say the kilos each hive gave, and each hive is credited with its own.');
+      await v.point(await v.el('.card-band'));
+      await v.wait(4600);
       await filterAndExport(v);
     },
   },
@@ -949,7 +969,7 @@ Object.assign(SCENES, {
       await v.say('The dashboard lists every hive whose latest diagnosis is serious. The charts under it follow your inspections.');
       await v.click(await guide(v, 'Open the dashboard'));
       await v.wait(4600);
-      await v.say('The calendar shows your inspections on the days they were made.');
+      await v.say('The calendar shows your inspections, feedings, harvests and treatments on their days.');
       await v.click(await guide(v, 'Open the calendar'));
       await v.wait(4200);
       await v.say('Your data, on Profile, downloads the whole account. Each records page has its own Export as well.');

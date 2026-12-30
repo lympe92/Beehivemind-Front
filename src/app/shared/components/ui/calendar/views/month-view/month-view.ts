@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import {
   CalendarDay, CalendarEvent,
-  chipBackground, chipBar, getMonthDays,
+  chipBackground, chipBar, eventTooltip, getMonthDays,
 } from '../../calendar.model';
 
 /** Month grid: 6 rows × 7 cols, Monday first, two events per cell then "+N more". */
@@ -24,4 +24,5 @@ export class MonthViewComponent {
 
   protected chipBg(c?: string): string { return chipBackground(c); }
   protected chipBar(c?: string): string { return chipBar(c); }
+  protected tooltip(ev: CalendarEvent): string { return eventTooltip(ev); }
 }

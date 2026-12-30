@@ -23,7 +23,7 @@
           tabindex="0"
           [style.background]="chipBg(ev.color)"
           [style.box-shadow]="chipBar(ev.color)"
-          [title]="ev.title"
+          [title]="tooltip(ev)"
           (click)="eventClick.emit(ev); $event.stopPropagation()"
           (keydown.enter)="eventClick.emit(ev); $event.stopPropagation()">
           @if (ev.startTime) { {{ ev.startTime }} }

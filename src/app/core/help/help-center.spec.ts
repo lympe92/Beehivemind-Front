@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TUTORIALS } from '../onboarding/tutorials';
 import { HELP_ARTICLES, HELP_SECTIONS, HELP_TOUR, helpArticle, HelpBlock, neighbours, PAGE_LINKS, searchHelp, sectionArticles, tutorialSlug } from './help-center';
 import { helpArticleSeo } from './help-seo';
-import { HELP_VIDEO_SECONDS, videoLength } from './help-video';
+import { HELP_VIDEO_SECONDS, videoLength, YOUTUBE_EXTRA_SECONDS } from './help-video';
 import { PAGE_HELP, PageHelpId, pageHelpSlug } from './page-help';
 
 const slugsIn = (block: HelpBlock): string[] =>
@@ -60,7 +60,8 @@ describe('the help center', () => {
   it('knows how long every video runs', () => {
     for (const video of [HELP_TOUR.video, ...HELP_ARTICLES.flatMap(a => (a.video ? [a.video] : []))]) {
       expect(HELP_VIDEO_SECONDS[video.id], video.id).toBeGreaterThan(0);
-      expect(video.seconds, video.id).toBe(HELP_VIDEO_SECONDS[video.id]);
+      // A video that plays from YouTube runs longer there: the title card and the closing.
+      expect(video.seconds, video.id).toBe(HELP_VIDEO_SECONDS[video.id] + (video.youtube ? YOUTUBE_EXTRA_SECONDS : 0));
     }
     expect(videoLength(47)).toBe('0:47');
     expect(videoLength(68)).toBe('1:08');

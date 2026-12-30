@@ -24,27 +24,26 @@ export interface HelpVideo {
  * the app, built from the files by the generator in the owner's folder; a
  * video recorded again is uploaded again and gets a new id here.
  *
- * FOR NOW these are the ten first uploads of 2026-12-28 (the tour, the seven
- * tutorials, the dashboard, the to-do list), which have no title card and no
- * closing: stand-ins until the final copies are up. The other thirteen have
- * no line and play their files. When the final copies go up, every id here
- * changes and `YOUTUBE_EXTRA_SECONDS` goes back to 11.
+ * These ten (the tour, the seven tutorials, the dashboard, the to-do list)
+ * are the copies of 2026-12-30, with the title card and the closing. The
+ * other thirteen have no line and play their files until they are uploaded
+ * (YouTube takes ten uploads a day from a channel not verified by phone).
  */
 export const HELP_VIDEO_YOUTUBE: Record<string, string> = {
-  welcome: 'Ou-ov_oGZgI',
-  'tutorial-apiary': 'OWeLSf_G8eQ',
-  'tutorial-feeding': 'N-OGG7SUbhc',
-  'tutorial-treatments': 'W4uFPZMGKCw',
-  'tutorial-inspection': 'IujkeLDuGNA',
-  'tutorial-harvest': '7X_F8J9q-8w',
-  'tutorial-costs': 'OgmbkXo_0dk',
-  'tutorial-around': 'bY7XMmxXZ6M',
-  dashboard: 'CE-bK7xTLKY',
-  todoList: 'sCSaftSSRUE',
+  welcome: 'jv17xfvgqTU',
+  'tutorial-apiary': '1vMRFsOQ__g',
+  'tutorial-feeding': 'RElvfg4y53o',
+  'tutorial-treatments': 'c-muj3JPkfU',
+  'tutorial-inspection': 'R9c3FPUknPk',
+  'tutorial-harvest': '8hDhoep1P0M',
+  'tutorial-costs': 'HyGjb8qPMuc',
+  'tutorial-around': '4mVdqb5JqQs',
+  dashboard: 'wcBpd0CiC8Q',
+  todoList: 'IvfKgo3tvkU',
 };
 
-/** What the title card and the closing add to a video on YouTube: 11 once the final copies are up, nothing on the stand-ins. */
-export const YOUTUBE_EXTRA_SECONDS = 0;
+/** What the title card and the closing add to a video on YouTube. */
+export const YOUTUBE_EXTRA_SECONDS = 11;
 
 /**
  * The address of YouTube's player for one video, asked for only once the
@@ -60,11 +59,11 @@ export const youtubeEmbedUrl = (key: string): string =>
  * a video recorded again gets its number changed here.
  */
 export const HELP_VIDEO_SECONDS: Record<string, number> = {
-  welcome: 67,
+  welcome: 68,
   'tutorial-apiary': 45, 'tutorial-feeding': 38, 'tutorial-treatments': 47, 'tutorial-inspection': 54,
   'tutorial-harvest': 35, 'tutorial-costs': 42, 'tutorial-around': 48,
-  dashboard: 106, todoList: 23, calendar: 25, apiaries: 59, apiaryCards: 29, apiaryMap: 28, apiaryView: 37,
-  beehives: 57, treatments: 47, treatmentSessions: 40, inspections: 60, feeding: 41, harvest: 42,
+  dashboard: 106, todoList: 23, calendar: 39, apiaries: 59, apiaryCards: 29, apiaryMap: 28, apiaryView: 37,
+  beehives: 52, treatments: 47, treatmentSessions: 40, inspections: 60, feeding: 41, harvest: 51,
   financial: 50, profile: 39,
 };
 

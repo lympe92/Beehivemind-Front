@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { of } from 'rxjs';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { beehiveLabel, beehiveTag } from '../../../core/models/beehive.model';
 import {
@@ -33,7 +33,7 @@ import { syncValidators } from '../../../shared/components/ui/form/validators.co
 @Component({
   selector: 'app-harvest',
   standalone: true,
-  imports: [DataTableComponent, CardComponent, EmptyStateComponent, FilterBarComponent, ExportMenuComponent, DatePipe],
+  imports: [DataTableComponent, CardComponent, EmptyStateComponent, FilterBarComponent, ExportMenuComponent, DatePipe, RouterLink],
   templateUrl: './harvest.html',
 })
 export class HarvestComponent implements OnInit {
@@ -151,6 +151,8 @@ export class HarvestComponent implements OnInit {
       width: '640px',
       data: {
         title: 'Add Harvest Record',
+        // What the Beehive select decides (the API shares an apiary's total equally between its hives).
+        subtitle: 'Choose a beehive and the quantity is recorded for that hive alone. With all beehives it is shared equally between the hives of the apiary.',
         fields: [
           {
             name: 'apiary_id',

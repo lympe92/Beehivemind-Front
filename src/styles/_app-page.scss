@@ -69,6 +69,14 @@
 
 /* A cell whose value is a name or a date: it reads as one token, never as
    three lines, however many columns sit beside it (the inspections table). */
+// A line under one field of the bar (Beehives: "Choose an apiary to add hives
+// to it.") makes that cell taller. The bar aligns its cells to the bottom, so
+// the other fields dropped by that line; with a note in it the bar aligns to
+// the top instead, and the fields stay where they were.
+.fb:has(.dt__note) {
+  align-items: flex-start;
+}
+
 // A second, quieter line under a cell's value: where a moved hive came from.
 .dt__note {
   font-size: 0.8rem;
@@ -335,4 +343,10 @@ html {
   text-decoration: underline;
   text-underline-offset: 3px;
   white-space: nowrap;
+}
+
+// The day view's gutter names the kind of entry ("Treatment, planned") where it
+// used to hold a time or "All day": wide enough for the longest, so titles align.
+.cal-day__time {
+  min-width: 132px;
 }

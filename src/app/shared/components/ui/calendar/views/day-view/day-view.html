@@ -8,7 +8,7 @@
         class="cal-day__event"
         [style.border-left-color]="color(ev.color)"
         (click)="eventClick.emit(ev)">
-        <span class="cal-day__time">{{ timeRange(ev) || 'All day' }}</span>
+        <span class="cal-day__time">{{ timeRange(ev) || ev.label || 'All day' }}</span>
         <span>{{ ev.title }}</span>
       </button>
     }

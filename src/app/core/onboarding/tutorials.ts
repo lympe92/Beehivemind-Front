@@ -275,8 +275,8 @@ export const TUTORIALS: readonly TutorialDef[] = [
       {
         id: 'around.calendar',
         title: 'See the calendar',
-        text: 'The calendar shows your inspections on the days they were made. It sits beside the To-Do list in the sidebar.',
-        short: 'The calendar shows your inspections on the days they were made.',
+        text: 'The calendar shows your inspections, feedings, harvests and treatments on their days. It sits beside the To-Do list in the sidebar.',
+        short: 'The calendar shows your inspections, feedings, harvests and treatments on their days.',
         button: 'Open the calendar',
         link: { path: '/user/todo/calendar' },
         done: seen('calendar'),

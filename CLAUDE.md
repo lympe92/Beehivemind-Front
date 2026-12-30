@@ -281,7 +281,7 @@ Each row links to that feature's own `CLAUDE.md`.
 | Harvest | `/user/harvest` | `harvest` | [↗](src/app/features/user/harvest/CLAUDE.md) |
 | Treatments | `/user/treatments` (+ `/details`) | `treatmentTypes`, `treatmentSessions` | [↗](src/app/features/user/treatments/CLAUDE.md) |
 | Financial | `/user/financial` | — (services only; `costs/` + `cost-categories/` are child components, not routes) | [↗](src/app/features/user/financial/CLAUDE.md) |
-| Todo / Calendar | `/user/todo/{list,calendar}` | `inspections`, `beehives` | [↗](src/app/features/user/todo/CLAUDE.md) |
+| Todo / Calendar | `/user/todo/{list,calendar}` | `inspections`, `feeding`, `harvest`, `treatmentSessions`, `beehives` | [↗](src/app/features/user/todo/CLAUDE.md) |
 | AI Chat | `/user/ai-chat` (+ `/:id`, `?beehive=`) | `aiChat` (registered on the route) | [↗](src/app/features/user/ai-chat/CLAUDE.md) |
 | Profile | `/user/profile` | `profile`, `team` | [↗](src/app/features/user/profile/CLAUDE.md) |
 | Getting started | — (a popup in `user-layout`; pages take `?add=`) | `onboarding` (registered on `/user`) | [below](#getting-started-tutorials) |

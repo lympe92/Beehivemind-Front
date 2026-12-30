@@ -3,6 +3,8 @@ export type CalendarView = 'month' | 'week' | 'day';
 export interface CalendarEvent {
   id: string | number;
   title: string;
+  /** What kind of entry it is ("Feeding"): the day view's gutter when it has no time, and the chip's tooltip. */
+  label?: string;
   date: Date | string;
   startTime?: string;   // "HH:mm"
   endTime?: string;     // "HH:mm"
@@ -52,8 +54,16 @@ export function chipBar(color?: string): string {
 
 // ── Pure date utilities ──────────────────────────────────────────────────────
 
+/** A date without a time ("2026-08-20") is that day here, not midnight UTC:
+ *  read as UTC it fell on the day before for everyone west of Greenwich. */
 export function toDate(d: Date | string): Date {
-  return d instanceof Date ? d : new Date(d);
+  if (d instanceof Date) return d;
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+  return day ? new Date(+day[1], +day[2] - 1, +day[3]) : new Date(d);
+}
+
+export function eventTooltip(ev: CalendarEvent): string {
+  return ev.label ? `${ev.label} · ${ev.title}` : ev.title;
 }
 
 export function isSameDay(a: Date, b: Date): boolean {

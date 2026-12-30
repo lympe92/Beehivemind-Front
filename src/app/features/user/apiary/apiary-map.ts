@@ -1,4 +1,5 @@
 import { Component, DestroyRef, effect, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { GoogleMapsLoaderService } from '../../../core/services/google-maps-loader.service';
 import { ApiariesActions } from '../../../store/apiaries/apiaries.actions';
@@ -15,6 +16,7 @@ import { apiaryInfoContent } from './apiary-map-info';
 })
 export class ApiaryMapComponent implements OnInit {
   private store      = inject(Store);
+  private router     = inject(Router);
   private mapsLoader = inject(GoogleMapsLoaderService);
   private destroyRef = inject(DestroyRef);
 
@@ -123,7 +125,7 @@ export class ApiaryMapComponent implements OnInit {
       this.markers.push(marker);
 
       marker.addListener('click', () => {
-        this.infoWindow!.setContent(apiaryInfoContent(apiary, document));
+        this.infoWindow!.setContent(apiaryInfoContent(apiary, document, a => this.router.navigate(['/user/apiary', a.id])));
         this.infoWindow!.open(this.map!, marker);
       });
     });
