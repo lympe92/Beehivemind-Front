@@ -246,8 +246,8 @@ pass no title); the badge `shared/components/ui/diagnosis-badge/`. Its
 model (`/user/ai-chat?beehive=ID`): the chat explains a diagnosis, it never
 produces one. The button, the sidebar link and the chat's composer exist only
 where the API takes messages: `AiAssistantStatusService` asks `GET ai/status`
-once per session (the API's `AI_CHAT_ENABLED`, off until Ollama and a worker
-run on the server), and unknown counts as off. See [`features/user/ai-chat/CLAUDE.md`](src/app/features/user/ai-chat/CLAUDE.md).
+once per session (the API's `AI_CHAT_ENABLED`; on in production since
+2026-12-30, the model on RunPod Serverless: the API's guide says how), and unknown counts as off. See [`features/user/ai-chat/CLAUDE.md`](src/app/features/user/ai-chat/CLAUDE.md).
 
 ## Domain Glossary
 
