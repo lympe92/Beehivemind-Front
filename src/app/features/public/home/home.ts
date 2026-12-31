@@ -117,25 +117,26 @@ export class HomeComponent implements OnInit {
       // the weakest form of proof there is.
       author: 'Google Play review',
     },
-    // The product, shown: a real screen recording of the inspection table,
-    // first after the hero because nothing else on the page pictured the
-    // software.
+    // The product, shown: the inspection table as it is today (taken by
+    // audit/app-page-shots.mjs), first after the hero because nothing else on
+    // the page pictured the software.
     productShot: {
       title: 'Everything you recorded, in one row',
       description:
-        'Fourteen readings make up an inspection. They land in a single line you can scan, compare against last month, or correct without leaving the table.',
+        'Fourteen readings make up an inspection. They land in a single line you can scan, compare against last month, or correct in a few seconds.',
       steps: [
         { title: 'One row per visit', body: "Every reading across, dates down the side. A hive's whole season reads top to bottom." },
-        { title: 'Fix a figure in place', body: 'Click the cell and type. No dialog, and no re-entering the rest of the row to change one number.' },
+        { title: 'Fix a figure in seconds', body: 'Press Edit on the row, change the number and save. The rest of the visit stays as you recorded it.' },
         { title: 'Nothing to transcribe', body: "What you said in the field is already here. The evening's paperwork is reading it, not typing it up." },
       ],
       // Not `priority`: the band sits below the first screen on every width,
-      // and an eager 83 KB GIF competed with the hero image for bandwidth.
+      // and an eager image competed with the hero image for bandwidth. The
+      // file is twice the size it is drawn at, so it stays sharp.
       image: {
-        src: '/assets/img/inspections.webp',
-        alt: 'The BeehiveMind hive inspection table, with a row being edited in place',
-        width: 477,
-        height: 213,
+        src: '/assets/img/app/home-inspections.webp',
+        alt: 'The BeehiveMind hive inspection table: one row per visit, each with its status and its readings',
+        width: 896,
+        height: 446,
       },
     },
     // The home page is the strongest page on the site, so its links are where

@@ -43,5 +43,21 @@ for (const [name, path] of SHOTS) {
   await page.screenshot({ path: `shots/app-page/web-${name}.png` });
   console.log('wrote', name, new URL(page.url()).pathname);
 }
+
+// The home page's "Everything you recorded, in one row": the inspections table
+// alone, no sidebar, at twice the density because it is drawn at half a column.
+await page.setViewport({ width: Number(process.env.HOME_WIDTH || 1200), height: 900, deviceScaleFactor: 2 });
+await page.goto(BASE + '/user/inspections', { waitUntil: 'networkidle0' });
+await page.evaluate(() => document.fonts.ready);
+await new Promise((r) => setTimeout(r, 1500));
+// Rows without a reading have no Diagnosis button and say nothing here.
+const box = await page.evaluate(() => {
+  const card = document.querySelector('.dt__table').closest('.card');
+  for (const row of card.querySelectorAll('tbody tr')) if (!/Diagnosis/.test(row.textContent)) row.remove();
+  const r = card.getBoundingClientRect();
+  return { x: r.x, y: r.y, width: r.width, height: r.height };
+});
+await page.screenshot({ path: 'shots/app-page/home-inspections.png', clip: box, captureBeyondViewport: false });
+console.log('wrote home-inspections', box);
 await browser.close();
-console.log('then: python -c "from PIL import Image; [Image.open(f\'shots/app-page/web-{n}.png\').convert(\'RGB\').save(f\'../src/assets/img/app/web-{n}.webp\', quality=82, method=6) for n in [\'dashboard\',\'inspections\',\'treatments\',\'financial\']]"');
+console.log('then: python -c "from PIL import Image; [Image.open(f\'shots/app-page/web-{n}.png\').convert(\'RGB\').save(f\'../src/assets/img/app/web-{n}.webp\', quality=82, method=6) for n in [\'dashboard\',\'inspections\',\'treatments\',\'financial\']]; Image.open(\'shots/app-page/home-inspections.png\').convert(\'RGB\').save(\'../src/assets/img/app/home-inspections.webp\', quality=82, method=6)"');
