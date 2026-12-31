@@ -29,7 +29,9 @@ interface FinancialPageConfig {
 
 // The mark is a bullet here, repeated six times: decorative, so no alt text.
 const LOGO: ImageConfig = { src: '/assets/img/logo1.webp', alt: '', width: 105, height: 105 };
-const FINANCIAL_GIF: ImageConfig = { src: '/assets/img/financial.webp', alt: 'BeehiveMind cost categories beside the costs table, each cost with a date, category and amount', width: 477, height: 213 };
+// Today's Financials page, taken by audit/app-page-shots.mjs at twice the size they are drawn at.
+const COSTS_SHOT: ImageConfig = { src: '/assets/img/app/web-costs.webp', alt: 'BeehiveMind cost categories beside the costs table, each cost with a date, category and amount', width: 1256, height: 361 };
+const PIES_SHOT: ImageConfig = { src: '/assets/img/app/web-costs-pies.webp', alt: 'Three BeehiveMind charts: income against outgoing, income by category and outgoing by category', width: 896, height: 341 };
 
 /**
  * Applies its own SEO rather than the route's `seoKey`, like `/pricing` and
@@ -56,12 +58,12 @@ export class FinancialComponent {
       {
         title: 'Personalize your financial profile',
         subtitle: 'Set cost categories adding their name, description and type. Then use our financial tool to insert your business costs including cost category and amount.',
-        image: FINANCIAL_GIF,
+        image: COSTS_SHOT,
       },
       {
         title: 'Get a clear view of your business',
         subtitle: 'The easy to use dashboard will help you measure your business profitability and reduce unnecessary expenses every month. Use the income and outgoing category pies to rocket up your financial.',
-        image: FINANCIAL_GIF,
+        image: PIES_SHOT,
       },
     ],
     // Six items, so the three-up grid has no orphan.

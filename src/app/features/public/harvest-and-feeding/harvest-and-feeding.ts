@@ -47,17 +47,17 @@ export class HarvestAndFeedingComponent {
         // financial tab." Nothing does that — a cost is only ever created from
         // the financial tab (the API's Costs module) — so the promise is gone.
         description: 'Input feedings for all your beehives individually or massively. Select the apiary or beehive that you want to add a feeding, insert the feeding type and the quantity.',
-        image: { src: '/assets/img/feeding.webp', alt: 'BeehiveMind feeding records: date, feeding type, food type and quantity per beehive', width: 477, height: 213 },
+        image: { src: '/assets/img/app/web-feeding-table.webp', alt: 'BeehiveMind feeding records: date, feeding type, food type and quantity per beehive', width: 896, height: 253 },
       },
       {
         title: 'Record harvest data on the go using your voice',
         description: 'Easily note how much honey you harvested from each hive using our voice recognition beekeeping app. Just explore the BeehiveMind App and use voice commands to describe how much honey you harvest from each hive.',
-        image: { src: '/assets/img/inspections.webp', alt: 'The BeehiveMind records table that a voice recording fills in, one row per visit', width: 477, height: 213 },
+        image: { src: '/assets/img/app/web-harvest-table.webp', alt: 'The BeehiveMind harvest table that a voice recording fills in: one row per hive, with the kilos it gave', width: 896, height: 312 },
       },
       {
         title: 'Add harvest data with input form',
         description: "If you don't want to use our app, you can insert all harvest data with the help of harvest tab. Just select the apiary or beehive, type the harvest type and the total quantity. Then a new harvest log will be created.",
-        image: { src: '/assets/img/harvest.webp', alt: 'BeehiveMind harvest records: date, harvest type, honey description and total quantity', width: 477, height: 213 },
+        image: { src: '/assets/img/app/web-harvest-form.webp', alt: 'The Add Harvest Record form: apiary, beehive, date, type, honey variety, total quantity and unit', width: 640, height: 518 },
       },
     ],
     // The harvest types, units and the apiary-wide feeding are what the forms

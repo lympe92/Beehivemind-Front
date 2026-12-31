@@ -44,20 +44,42 @@ for (const [name, path] of SHOTS) {
   console.log('wrote', name, new URL(page.url()).pathname);
 }
 
-// The home page's "Everything you recorded, in one row": the inspections table
-// alone, no sidebar, at twice the density because it is drawn at half a column.
-await page.setViewport({ width: Number(process.env.HOME_WIDTH || 1200), height: 900, deviceScaleFactor: 2 });
-await page.goto(BASE + '/user/inspections', { waitUntil: 'networkidle0' });
-await page.evaluate(() => document.fonts.ready);
-await new Promise((r) => setTimeout(r, 1500));
-// Rows without a reading have no Diagnosis button and say nothing here.
-const box = await page.evaluate(() => {
-  const card = document.querySelector('.dt__table').closest('.card');
-  for (const row of card.querySelectorAll('tbody tr')) if (!/Diagnosis/.test(row.textContent)) row.remove();
-  const r = card.getBoundingClientRect();
-  return { x: r.x, y: r.y, width: r.width, height: r.height };
-});
-await page.screenshot({ path: 'shots/app-page/home-inspections.png', clip: box, captureBeyondViewport: false });
-console.log('wrote home-inspections', box);
+// The public pages' product pictures: one card of a page alone, no sidebar, at
+// twice the density because each is drawn at half a column.
+//   home-inspections   the home page's "Everything you recorded, in one row"
+//   web-feeding-table, web-harvest-table, web-harvest-form   /harvestandfeeding
+//   web-costs, web-costs-pies                                /financial
+async function cardShot(name, path, { keep, dialog, title, row, width = 1200 } = {}) {
+  await page.setViewport({ width, height: 900, deviceScaleFactor: 2 });
+  await page.goto(BASE + path, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => document.fonts.ready);
+  await new Promise((r) => setTimeout(r, 1500));
+  if (dialog) {
+    await page.evaluate((label) => [...document.querySelectorAll('button')].find((b) => b.textContent.includes(label)).click(), dialog);
+    await new Promise((r) => setTimeout(r, 1200));
+    // A white ground behind the dialog: its round corners would otherwise show the dimmed page.
+    await page.evaluate(() => { document.activeElement?.blur(); for (const el of document.querySelectorAll('.cdk-overlay-backdrop')) { el.style.background = '#fff'; el.style.opacity = '1'; } });
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  const box = await page.evaluate((keep, dialog, title, row) => {
+    // `title` names a card by its heading; `row` takes the whole row of cards it sits in.
+    const named = title && [...document.querySelectorAll('app-card')].find((c) => c.querySelector('.card__title, .card__header')?.textContent.trim().toLowerCase().startsWith(title.toLowerCase()));
+    const card = dialog ? document.querySelector('.modal-panel') : named ? (row ? named.parentElement : named.querySelector('.card')) : document.querySelector('.dt__table').closest('.card');
+    card.scrollIntoView({ block: 'start' });
+    // Rows that say nothing in a picture (an inspection with no reading).
+    if (keep) for (const row of card.querySelectorAll('tbody tr')) if (!row.textContent.includes(keep)) row.remove();
+    const r = card.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  }, keep ?? null, dialog ?? null, title ?? null, row ?? false);
+  await page.screenshot({ path: `shots/app-page/${name}.png`, clip: box, captureBeyondViewport: false });
+  console.log('wrote', name, Math.round(box.width), Math.round(box.height));
+}
+await cardShot('home-inspections', '/user/inspections', { keep: 'Diagnosis' });
+await cardShot('web-feeding-table', '/user/feeding');
+await cardShot('web-harvest-table', '/user/harvest');
+await cardShot('web-harvest-form', '/user/harvest', { dialog: 'Add Record' });
+// The two cards side by side need the room of a wide window.
+await cardShot('web-costs', '/user/financial', { title: 'Cost Categories', row: true, width: 1560 });
+await cardShot('web-costs-pies', '/user/financial', { title: 'Income by Category', row: true });
 await browser.close();
-console.log('then: python -c "from PIL import Image; [Image.open(f\'shots/app-page/web-{n}.png\').convert(\'RGB\').save(f\'../src/assets/img/app/web-{n}.webp\', quality=82, method=6) for n in [\'dashboard\',\'inspections\',\'treatments\',\'financial\']]; Image.open(\'shots/app-page/home-inspections.png\').convert(\'RGB\').save(\'../src/assets/img/app/home-inspections.webp\', quality=82, method=6)"');
+console.log('then: python -c "from PIL import Image; [Image.open(f\'shots/app-page/{n}.png\').convert(\'RGB\').save(f\'../src/assets/img/app/{n}.webp\', quality=82, method=6) for n in [\'web-dashboard\',\'web-inspections\',\'web-treatments\',\'web-financial\',\'home-inspections\',\'web-feeding-table\',\'web-harvest-table\',\'web-harvest-form\',\'web-costs\',\'web-costs-pies\']]"');
