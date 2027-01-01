@@ -24,10 +24,9 @@ export interface HelpVideo {
  * the app, built from the files by the generator in the owner's folder; a
  * video recorded again is uploaded again and gets a new id here.
  *
- * These ten (the tour, the seven tutorials, the dashboard, the to-do list)
- * are the copies of 2026-12-30, with the title card and the closing. The
- * other thirteen have no line and play their files until they are uploaded
- * (YouTube takes ten uploads a day from a channel not verified by phone).
+ * All twenty-three are on YouTube, with the title card and the closing: the
+ * first ten (the tour, the seven tutorials, the dashboard, the to-do list)
+ * since 2026-12-30, the other thirteen since 2027-01-01.
  */
 export const HELP_VIDEO_YOUTUBE: Record<string, string> = {
   welcome: 'jv17xfvgqTU',
@@ -40,6 +39,19 @@ export const HELP_VIDEO_YOUTUBE: Record<string, string> = {
   'tutorial-around': '4mVdqb5JqQs',
   dashboard: 'wcBpd0CiC8Q',
   todoList: 'IvfKgo3tvkU',
+  calendar: '_tww2a7SBHM',
+  apiaries: 'r4rXWw1EmPQ',
+  apiaryCards: 'eCw63yrHOQA',
+  apiaryMap: 'WWYyz6BY5zA',
+  apiaryView: 'Mu-IEFd0FYY',
+  beehives: 'M6Ua9XKgSbE',
+  treatments: 'qxOoJX5MM-M',
+  treatmentSessions: 'sO7NuAuYD5k',
+  inspections: 'SYRwlLChnHc',
+  feeding: 'RP0snTS7fpM',
+  harvest: 'zhThfilcSbI',
+  financial: 'kuAZkRAaEv4',
+  profile: 'PAYfbg7Cuas',
 };
 
 /** What the title card and the closing add to a video on YouTube. */

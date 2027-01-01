@@ -2,10 +2,11 @@ import { HELP_VIDEO_SECONDS, helpVideo, YOUTUBE_EXTRA_SECONDS, youtubeEmbedUrl }
 
 describe('helpVideo', () => {
   it('plays its file when it has no id on YouTube', () => {
-    const video = helpVideo('feeding', 'Feeding', undefined);
+    // Every video of today has an id, so this is one recorded but not uploaded yet.
+    const video = helpVideo('not-uploaded', 'A new page');
     expect(video.youtube).toBeUndefined();
-    expect(video.src).toBe('/assets/help/feeding.mp4');
-    expect(video.seconds).toBe(HELP_VIDEO_SECONDS['feeding']);
+    expect(video.src).toBe('/assets/help/not-uploaded.mp4');
+    expect(video.seconds).toBe(HELP_VIDEO_SECONDS['not-uploaded']);
   });
 
   it('names its YouTube id and counts the title card and the closing in its length', () => {
